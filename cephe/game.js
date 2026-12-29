@@ -357,6 +357,7 @@ async function begin(ids) {
   $("home").hidden = true;
   $("lobby").close();
   $("hud").hidden = false;
+  controlLayout.apply();
   playing = true;
   last = lastPacket = performance.now();
   requestAnimationFrame(frame);
@@ -567,6 +568,7 @@ function hudUpdate() {
   $("status").innerText = "✚ " + me.hp;
   $("ammo").innerText = ammo + " / " + reserve;
   $("bombCount").textContent = me.frags ?? 3;
+  $("fragInfo").textContent = "G · " + (me.frags ?? 3);
   $("grenade").classList.toggle("empty", me.frags === 0);
 
   if (!me.hp && !me.life) message("Eşitleniyor…");
@@ -647,7 +649,14 @@ function stopGame(reason) {
     ending = true;
     delist();
   } else if (paused) return;
+  if (ending) controlLayout.cancel();
+  $("pauseControls").hidden = ending;
   stopUse();
+  pointers = {};
+  keys = {};
+  sprint = false;
+  jx = jz = 0;
+  $("pad").firstElementChild.style.transform = "none";
   paused = true;
   fire = false;
   document.exitPointerLock?.();
@@ -701,11 +710,14 @@ onmousemove = (e) => {
   if (playing && !paused && document.pointerLockElement)
     look(e.movementX, e.movementY);
 };
+document.addEventListener("pointerlockchange", () => {
+  if (!document.pointerLockElement && playing && !paused) stopGame();
+});
 let pointers = {};
 onpointerdown = (e) => {
   if (!playing || paused) return;
   let el = e.target,
-    id = el.id,
+    id = el.closest(".touchKey")?.id || el.id,
     x = e.clientX,
     y = e.clientY;
   if (id === "pause" || !me.hp) return;
@@ -718,7 +730,7 @@ onpointerdown = (e) => {
   if (el.closest("#knife")) return takeAction(2);
   if (id === "scope") return scope();
   if (id === "reload") return reloadGun();
-  if (e.pointerType === "mouse") {
+  if (e.pointerType === "mouse" && !el.closest(".touchKey")) {
     if (e.button === 2) return scope();
     if (!document.pointerLockElement) render.domElement.requestPointerLock?.();
     fire = true;
@@ -729,7 +741,7 @@ onpointerdown = (e) => {
       ? "fire"
       : id === "run"
         ? "run"
-        : x < innerWidth * 0.4
+        : id === "pad" || controlLayout.moveArea(x)
           ? "move"
           : "look";
   if (type === "fire") fire = true;
@@ -767,7 +779,7 @@ onpointerup = onpointercancel = (e) => {
 };
 
 function openLink() {
-  $("gameURL").value = location.origin + location.pathname + "?v=9";
+  $("gameURL").value = location.origin + location.pathname + "?v=10";
   $("sendGame").hidden = !navigator.share;
   $("copyGame").textContent = "LİNKİ KOPYALA";
   panel("linkBox");

@@ -4,13 +4,13 @@
     name="viewport"
     content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"
   /><title>BASKIN • Hakan Aytaş</title
-  ><link rel="stylesheet" href="stil.css?v=9" />
+  ><link rel="stylesheet" href="stil.css?v=10" />
   <link rel="icon" type="image/svg+xml" href="cephe.svg" />
   <link rel="apple-touch-icon" href="cephe-180.png" />
   <meta name="apple-mobile-web-app-title" content="Baskın" /><meta
     name="description"
     content="Baskın basanındır. AKIN ve KALE ile çevrimiçi takım maçı ve bomba modu."
-  /><link rel="manifest" href="manifest.webmanifest?v=9" /><meta
+  /><link rel="manifest" href="manifest.webmanifest?v=10" /><meta
     name="theme-color"
     content="#061620"
   />
@@ -159,6 +159,9 @@
     </dialog>
     <dialog id="settings">
       <h2>Maç ayarları</h2>
+      <button class="openControls">
+        Kontrolleri özelleştir <span>❯</span>
+      </button>
       <label
         >Süre<select id="mins">
           <option>3</option>
@@ -186,10 +189,11 @@
           checked /></label
       ><label>Ses efektleri<input id="sound" type="checkbox" checked /></label>
       <p>
-        Sol taraf hareket, sağ taraf bakış. Ateş tuşunu sürükleyerek nişan al.
-        Bilgisayarda WASD, fare, sağ tık, R, Shift ve Esc. G ile bomba at, V ile
-        bıçak kullan. Sarı radar işaretleri ikmal sandıklarını gösterir. Sandığa
-        yaklaşınca bir şarjör ve bir bomba alırsın.
+        Hareket çubuğunu sürükle. Diğer tarafta parmağını kaydırarak bak. Ateş
+        tuşunu sürükleyerek nişan al. Bilgisayarda WASD, fare, sağ tık, R, Shift
+        ve Esc. G ile bomba at, V ile bıçak kullan. Sarı radar işaretleri ikmal
+        sandıklarını gösterir. Sandığa yaklaşınca bir şarjör ve bir bomba
+        alırsın.
       </p>
       <button
         class="gold"
@@ -307,6 +311,7 @@
       <div id="msg"></div>
       <div id="status"></div>
       <div id="ammo"></div>
+      <div id="fragInfo"></div>
       <div id="pad"><em></em></div>
       <button id="fire">◎</button><button id="scope">⌖</button
       ><button id="reload">⟳</button><button id="run">❯❯</button>
@@ -322,18 +327,47 @@
       </div>
       <div id="report" hidden></div>
       <button id="resume" class="gold">DEVAM ET</button
-      ><button id="quit" onclick="exit()">ANA MENÜ</button>
+      ><button id="pauseControls" class="openControls">KONTROLLER</button>
+      <button id="quit" onclick="exit()">ANA MENÜ</button>
+    </dialog>
+    <dialog id="layoutEditor" aria-label="Kontrolleri özelleştir">
+      <div id="tools">
+        <div class="toolRow">
+          <select aria-label="Dokunmatik kontroller" id="touchMode">
+            <option value="auto">Otomatik</option>
+            <option value="show">Göster</option>
+            <option value="hide">Gizle</option>
+          </select>
+          <button id="layoutReset">Sıfırla</button
+          ><button id="layoutCancel">İptal</button
+          ><button id="layoutSave">Kaydet</button>
+        </div>
+        <div class="toolRow">
+          <select id="keyChoice" aria-label="Tuş seç"></select>
+          <input
+            type="range"
+            id="keySize"
+            min="75"
+            max="150"
+            step="5"
+            aria-label="Tuş boyutu"
+          /><output id="keyPercent"></output>
+          <button id="moveTools" aria-label="Paneli taşı">⇅</button>
+        </div>
+        <div id="layoutHint"></div>
+      </div>
     </dialog>
     <script src="vendor/three.js"></script>
     <script src="vendor/app.js"></script>
     <script src="vendor/auth.js"></script>
     <script src="vendor/database.js"></script>
-    <script src="arena.js?v=9"></script>
-    <script src="net.js?v=9"></script>
-    <script src="saha.js?v=9"></script>
-    <script src="terrain.js?v=9"></script>
-    <script src="combat.js?v=9"></script>
-    <script src="mission.js?v=9"></script>
-    <script src="game.js?v=9"></script>
+    <script src="arena.js?v=10"></script>
+    <script src="net.js?v=10"></script>
+    <script src="saha.js?v=10"></script>
+    <script src="terrain.js?v=10"></script>
+    <script src="combat.js?v=10"></script>
+    <script src="mission.js?v=10"></script>
+    <script src="game.js?v=10"></script>
+    <script src="controls.js?v=10"></script>
   </body>
 </html>

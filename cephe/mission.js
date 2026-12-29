@@ -67,7 +67,7 @@ function updateRoster() {
   const sig = list.map((p) => [
     p.side,
     p.n,
-    p.hp ? 0 : Math.max(1, Math.ceil(p.respawn || 0)),
+    p.hp || !p.life ? 0 : Math.max(1, Math.ceil(p.respawn || 0)),
     p === me,
   ]);
   const key = JSON.stringify(sig);
@@ -77,23 +77,28 @@ function updateRoster() {
     const root = $("roster" + side),
       rows = sig.filter((r) => r[0] === side);
     root.replaceChildren();
-    let title = document.createElement("b");
-    title.textContent =
+    root.setAttribute(
+      "aria-label",
       colors[side] +
-      "  " +
-      rows.filter((r) => !r[2]).length +
-      "/" +
-      rows.length;
-    root.append(title);
+        " • " +
+        rows.filter((r) => !r[2]).length +
+        "/" +
+        rows.length,
+    );
     for (let [, name, dead, self] of rows) {
-      let row = document.createElement("div"),
-        nick = document.createElement("span"),
-        icon = document.createElement("b");
-      row.className = dead ? "out" : "";
-      nick.textContent = (self ? "★ " : "") + name;
-      icon.textContent = dead ? "✕ " + dead + " sn" : "●";
-      row.append(nick, icon);
-      root.append(row);
+      const slot = document.createElement("div"),
+        nick = document.createElement("span");
+      slot.classList.toggle("self", self);
+      slot.classList.toggle("out", !!dead);
+      slot.title = name + (dead ? " • " + dead + " sn" : "");
+      nick.textContent = name;
+      slot.append(nick);
+      if (dead) {
+        const mark = document.createElement("b");
+        mark.textContent = "✕ " + dead;
+        slot.append(mark);
+      }
+      root.append(slot);
     }
   }
 }
@@ -199,6 +204,8 @@ function updateTask() {
   $("task").classList.toggle("armed", o.armed);
   let button = $("interact");
   button.hidden = !working || !atSite(me);
+  if (!button.hidden && !actor && $("hud").classList.contains("hideKeys"))
+    $("task").textContent = action + " • E BASILI TUT";
   button.textContent =
     actor && actor !== me
       ? actor.n + " • " + Math.floor(o.progress * 100) + "%"
