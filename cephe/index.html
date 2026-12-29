@@ -4,13 +4,13 @@
     name="viewport"
     content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"
   /><title>BASKIN • Hakan Aytaş</title
-  ><link rel="stylesheet" href="stil.css?v=11" />
+  ><link rel="stylesheet" href="stil.css?v=12" />
   <link rel="icon" type="image/svg+xml" href="cephe.svg" />
   <link rel="apple-touch-icon" href="cephe-180.png" />
   <meta name="apple-mobile-web-app-title" content="Baskın" /><meta
     name="description"
     content="Baskın basanındır. AKIN ve KALE ile çevrimiçi takım maçı ve bomba modu."
-  /><link rel="manifest" href="manifest.webmanifest?v=11" /><meta
+  /><link rel="manifest" href="manifest.webmanifest?v=12" /><meta
     name="theme-color"
     content="#061620"
   />
@@ -98,7 +98,34 @@
         <button class="gold" id="start">MAÇA BAŞLA <span>❯❯</span></button>
         <div id="notice"></div>
       </section>
+      <button id="agentButton" aria-label="Ajan seç">
+        <i class="agentPortrait" id="miniAgent"></i>
+        <div><small>AJAN SEÇ</small><strong id="agentLabel"></strong></div>
+        ❯
+      </button>
     </main>
+    <dialog id="agentSelect">
+      <div class="cast">
+        <div class="agentIntro">
+          <div class="agentPortrait" id="heroFace"></div>
+          <div class="agentInfo">
+            <small id="agentRole"></small>
+            <h2 id="agentName"></h2>
+            <p id="quip"></p>
+          </div>
+        </div>
+        <div class="selection">
+          <div class="castTop">
+            <b>AJANINI SEÇ</b><button id="agentWeapon"></button>
+          </div>
+          <div id="agentGrid"></div>
+          <div class="castActions">
+            <button onclick="$('agentSelect').close()">GERİ</button
+            ><button id="agentConfirm" class="gold"></button>
+          </div>
+        </div>
+      </div>
+    </dialog>
     <dialog id="identity">
       <form method="dialog">
         <div class="profileHead">
@@ -242,6 +269,7 @@
     </dialog>
     <dialog id="picker">
       <h2 id="title"></h2>
+      <div id="packTabs" hidden></div>
       <div id="cards"></div>
       <button onclick="picker.close()">GERİ</button>
     </dialog>
@@ -398,14 +426,15 @@
     <script src="vendor/app.js"></script>
     <script src="vendor/auth.js"></script>
     <script src="vendor/database.js"></script>
-    <script src="arena.js?v=11"></script>
-    <script src="net.js?v=11"></script>
-    <script src="saha.js?v=11"></script>
-    <script src="terrain.js?v=11"></script>
-    <script src="combat.js?v=11"></script>
-    <script src="profiles.js?v=11"></script>
-    <script src="mission.js?v=11"></script>
-    <script src="game.js?v=11"></script>
-    <script src="controls.js?v=11"></script>
+    <script src="arena.js?v=12"></script>
+    <script src="net.js?v=12"></script>
+    <script src="saha.js?v=12"></script>
+    <script src="terrain.js?v=12"></script>
+    <script src="combat.js?v=12"></script>
+    <script src="profiles.js?v=12"></script>
+    <script src="mission.js?v=12"></script>
+    <script src="agents.js?v=12"></script>
+    <script src="game.js?v=12"></script>
+    <script src="controls.js?v=12"></script>
   </body>
 </html>

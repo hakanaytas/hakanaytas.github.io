@@ -231,6 +231,7 @@ const profiles = (() => {
   }
   function packet(v) {
     v.i = saved.i;
+    v.j = agentId;
     if (!queue.length) return JSON.stringify(v);
     const item = queue[0];
     let msg = JSON.stringify({ ...v, h: item });
@@ -239,6 +240,7 @@ const profiles = (() => {
         n: v.n,
         w: v.w,
         i: v.i,
+        j: v.j,
         h: item,
         m: [v.x, v.z, v.a, v.cmd, v.u, v.r, v.life, v.y, v.shot],
       });

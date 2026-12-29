@@ -374,7 +374,7 @@ function fieldOverlay() {
   if (!me.hp) return;
   let eyeY = groundAt(me) + 1.52,
     scale =
-      (H * 0.5) / Math.tan(((zoom ? (wp === 2 ? 23 : 43) : 66) * pi) / 360);
+      (H * 0.5) / Math.tan(((zoom ? (scoped(wp) ? 23 : 43) : 66) * pi) / 360);
   function project(p, h) {
     let dx = p.x - me.x,
       dz = p.z - me.z,

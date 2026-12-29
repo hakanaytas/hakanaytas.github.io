@@ -2,9 +2,9 @@
 
 **Baskın basanındır.**
 
-Hakan Aytaş • [Oyna](https://hakanaytas.github.io/cephe/?v=11)
+Hakan Aytaş • [Oyna](https://hakanaytas.github.io/cephe/?v=12)
 
-Tarayıcı tabanlı, 5’e 5 takım FPS oyunu. Klasörü bir HTTP sunucusuyla açın. WebGL bulunmadığında oyun otomatik olarak Canvas moduna geçer. Sekiz arena, dört silah ve üç bot zorluğu bulunur. Takım maçında süre bittiğinde en çok eleme yapan takım kazanır. Puanlar eşitse maç berabere biter. Dost ateşi kapalıdır.
+Tarayıcı tabanlı, 5’e 5 takım FPS oyunu. Klasörü bir HTTP sunucusuyla açın. WebGL bulunmadığında oyun otomatik olarak Canvas moduna geçer. Sekiz arena, üç pakette on iki silah ve üç bot zorluğu bulunur. Takım maçında süre bittiğinde en çok eleme yapan takım kazanır. Puanlar eşitse maç berabere biter. Dost ateşi kapalıdır.
 
 **Telefon** — Solda hareket edin, sağda sürükleyerek bakın. Büyük daire ateş eder, hedef simgesi yakınlaştırır, dairesel ok şarjör değiştirir. Tam ekran ve yatay kilit tarayıcı desteğine bağlıdır.
 
@@ -47,3 +47,9 @@ Otomatik seçeneği fareli bilgisayarlarda dokunmatik tuşları gizler. Göster 
 ## Caps kadrosu
 
 Ana menüde takma adınıza dokunup 10 sabit karikatürden birini ve çerçeve rengini seçin. Portreler yapay zekâ ile çizilmiştir. Fotoğraf seç düğmesiyle kendi görselinizi de kullanabilirsiniz. Yakınlaştırmak için kaydırıcıyı, kadrajı değiştirmek için önizlemeyi sürükleyin. Kaydet düğmesi profilinizi bu tarayıcıya kaydeder. Çevrimiçi odalarda diğer oyuncular takma adınızı ve seçtiğiniz portreyi görür. Kişisel fotoğraflar için yalnızca kırpılmış küçük önizleme paylaşılır.
+
+### Ajan ve silah seçimi
+
+Maçtan önce 15 ajandan birini seçin. Ajanın görünümü ve yürüyüşü değişir. Can, hız ve isabet alanı tüm ajanlarda aynıdır. Seçiminiz bu tarayıcıda saklanır ve çevrim içi odada diğer oyunculara aktarılır. Skor şeridindeki profil resmi ayrı kalır.
+
+Silah Değiştir düğmesinden Klasik, Neon veya Fırtına paketini açıp silahların şarjör kapasitesini, hasarını ve atış hızını karşılaştırabilirsiniz. Aynı odadaki herkesin güncel sürümü açması önerilir.

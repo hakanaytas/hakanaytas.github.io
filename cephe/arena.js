@@ -381,7 +381,7 @@ function draw() {
   weaponView(performance.now());
   if (render.paint) return render.paint();
   let t = performance.now(),
-    fov = zoom ? (wp === 2 ? 23 : 43) : 66;
+    fov = zoom ? (scoped(wp) ? 23 : 43) : 66;
   cam.fov = fov;
   cam.updateProjectionMatrix();
   cam.position.set(me.x, groundAt(me) + 1.52 + Math.sin(step) * 0.022, me.z);
@@ -488,7 +488,8 @@ async function setupCanvas(index) {
       let W = c.width,
         H = c.height,
         f =
-          (H * 0.5) / Math.tan(((zoom ? (wp === 2 ? 23 : 43) : 66) * pi) / 360),
+          (H * 0.5) /
+          Math.tan(((zoom ? (scoped(wp) ? 23 : 43) : 66) * pi) / 360),
         mid = H * 0.5 + Math.tan(pitch) * f + sin(step) * 2,
         S = sin(me.a),
         C = cos(me.a);

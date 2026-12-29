@@ -413,7 +413,7 @@ h1 {
 }
 #loadout:before {
   content: "";
-  background: url(silah.webp) var(--pos) / 200% 200%;
+  background: var(--sheet) var(--pos) / 200% 200%;
 }
 .row button {
   min-height: 85px;
@@ -674,7 +674,7 @@ h1 {
   background:
     linear-gradient(90deg, #03121ac9 0%, #06192250 38%, transparent 62%),
     linear-gradient(0deg, #020d15a6, transparent 40%),
-    url(hakan.webp) 71% 25% / cover;
+    url(iskele.webp) 71% 25% / cover;
   padding: 0 6vw;
   overflow: auto;
   touch-action: pan-y;
@@ -934,7 +934,7 @@ h1 {
   #home {
     background:
       linear-gradient(0deg, #05141b 23%, #04121b9c 48%, transparent 67%),
-      url(hakan.webp) 80% 0 / auto 72% no-repeat,
+      url(iskele.webp) 80% 0 / auto 72% no-repeat,
       #05141b;
     align-items: flex-end;
     padding: 0 5vw max(5vh, env(safe-area-inset-bottom));
@@ -1743,5 +1743,244 @@ h1 {
   }
   #identity #nick {
     padding: 8px;
+  }
+}
+/* Pre-match selection and arsenal */
+#agentButton {
+  position: absolute;
+  bottom: 6%;
+  right: 6%;
+  padding: 5px 13px 5px 5px;
+  background: #05141de8;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-align: left;
+  border-color: #ffbf5d9e;
+  font-size: 16px;
+  box-shadow: 0 4px 20px #0004;
+}
+#agentButton small {
+  font-size: 9px;
+  margin-bottom: 2px;
+}
+.agentPortrait {
+  background-image: url(kadro.webp);
+  background-size: 500% 300%;
+  aspect-ratio: 1;
+  display: block;
+  border-radius: 5px;
+}
+#miniAgent {
+  width: clamp(38px, 6vw, 64px);
+}
+#agentSelect {
+  width: min(940px, 96vw);
+  padding: clamp(10px, 2vw, 22px);
+  border-radius: 12px;
+  background: linear-gradient(140deg, #163443, #07151e 74%);
+  overflow: auto;
+  touch-action: pan-y;
+}
+.cast {
+  display: grid;
+  grid-template-columns: 31% 1fr;
+  gap: 3%;
+  align-items: center;
+}
+#heroFace {
+  width: 100%;
+  border-radius: 8px;
+  border: 1px solid #ffc26d70;
+}
+.agentInfo {
+  margin-top: 12px;
+}
+#agentRole {
+  color: #ffc05a;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+#agentName {
+  font-size: clamp(25px, 4vw, 44px);
+  letter-spacing: -1px;
+  margin: 3px 0;
+}
+#quip {
+  margin: 0;
+  letter-spacing: 0;
+  font-size: 13px;
+  font-style: italic;
+}
+.selection {
+  min-width: 0;
+}
+.castActions,
+.castTop,
+#packTabs {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+.castTop b {
+  color: #ffc267;
+  letter-spacing: 2px;
+}
+.castTop button,
+.castActions button,
+#packTabs button {
+  font-size: 11px;
+  padding: 10px;
+  letter-spacing: 0.5px;
+}
+.castActions .gold {
+  text-align: center;
+  font-size: 15px;
+}
+#agentGrid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: clamp(4px, 1vh, 8px);
+  margin: 12px 0;
+}
+#agentGrid button {
+  position: relative;
+  min-width: 0;
+  padding: 0 1px 4px;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  letter-spacing: 0;
+  font-size: clamp(10px, 1.5vw, 14px);
+  text-shadow: 0 1px 3px #000;
+  box-shadow: inset 0 -30px 22px -10px #03121dfc;
+  color: #fff;
+}
+#agentGrid button[aria-pressed="true"],
+#agentGrid button:hover {
+  outline: 2px solid #ffc058;
+  color: #ffdc91;
+  outline-offset: -1px;
+}
+#agentGrid button[aria-pressed="true"]:after {
+  content: "✓";
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 2px 5px;
+  background: #ffbe53;
+  color: #04161e;
+  text-shadow: none;
+  border-radius: 0 3px 0 5px;
+}
+#picker {
+  overflow: auto;
+  touch-action: pan-y;
+}
+#packTabs {
+  margin-bottom: 10px;
+}
+#packTabs button {
+  flex: 1;
+}
+#cards.weapons {
+  grid-template-columns: repeat(4, 1fr);
+}
+#cards.weapons button {
+  min-width: 0;
+  letter-spacing: 0;
+  text-align: center;
+  line-height: 1.35;
+}
+.gunInfo {
+  font-size: 11px;
+  color: #b2c5cf;
+  margin-top: 6px;
+}
+.gunpic {
+  width: min(100%, 112px);
+  height: auto;
+  aspect-ratio: 1;
+}
+@media (orientation: landscape) and (max-height: 620px) {
+  #agentSelect {
+    width: min(96vw, 189dvh);
+    padding: 10px 14px;
+  }
+  .cast {
+    grid-template-columns: 32% 1fr;
+  }
+  #agentGrid {
+    margin: 7px 0;
+    gap: 4px;
+  }
+  #agentGrid button {
+    font-size: 11px;
+  }
+  #heroFace {
+    width: min(100%, 54dvh);
+  }
+  .agentInfo {
+    margin-top: 6px;
+  }
+  #agentName {
+    font-size: 24px;
+  }
+  .castTop button,
+  .castActions button,
+  #packTabs button {
+    padding: 7px;
+  }
+  #agentSelect .castActions .gold {
+    font-size: 13px;
+  }
+  #picker {
+    padding: 10px 14px;
+  }
+  #picker h2 {
+    margin-bottom: 6px;
+    font-size: 20px;
+  }
+  .gunpic {
+    width: min(100%, 25vh);
+  }
+}
+@media (orientation: portrait) {
+  #agentButton {
+    bottom: auto;
+    top: 13%;
+    left: 5%;
+    right: auto;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .cast {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    align-items: stretch;
+  }
+  .agentIntro {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  #heroFace {
+    width: 32%;
+  }
+  #agentGrid button {
+    font-size: clamp(9px, 2.55vw, 13px);
+  }
+  .castTop b {
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+  .castTop button {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+  #cards.weapons {
+    grid-template-columns: 1fr 1fr;
   }
 }

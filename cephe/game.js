@@ -3,9 +3,17 @@ const guns = [
   ["AK-47", 30, 0.134, 36, "Güçlü • Otomatik"],
   ["AWP", 8, 0.76, 82, "Dürbünlü • Ağır"],
   ["MP5", 40, 0.08, 21, "Seri • Hafif"],
+  ["Yıldırım", 32, 0.103, 26, "Hızlı tüfek"],
+  ["Akıntı", 36, 0.071, 18, "Hafif makineli"],
+  ["Ufuk", 12, 0.37, 54, "Dürbünlü tüfek"],
+  ["Kor", 25, 0.145, 39, "Ağır tüfek"],
+  ["Boran", 60, 0.128, 27, "Destek"],
+  ["Ayaz", 14, 0.204, 44, "Ağır tabanca"],
+  ["Gece", 5, 1.1, 100, "Keskin nişancı"],
+  ["Kıyam", 8, 0.71, 96, "Yakın mesafe"],
 ];
 let mi = 0,
-  wp = 0,
+  wp = preference("gun", guns.length),
   online = false,
   nickname,
   team = {},
@@ -41,11 +49,7 @@ function sync() {
   city($("district"), mi);
   $("place").textContent = places[mi];
   $("privacy").hidden = !!$("code").value.trim();
-  $("loadout").style.setProperty(
-    "--pos",
-    (wp % 2) * 100 + "% " + Math.floor(wp / 2) * 100 + "%",
-  );
-
+  syncAgent();
   $("mapname").innerText = maps[mi][0];
   $("weapon").innerText = guns[wp][0];
   $("duration").innerText = $("mins").value + " dk";
@@ -75,10 +79,22 @@ if (location.hash.length === 10) {
 }
 sync();
 initProfile();
-function pick(map) {
+function pick(map, pack = Math.floor(wp / 4)) {
+  $("packTabs").hidden = map;
+  $("packTabs").replaceChildren();
+  if (!map)
+    packs.forEach((name, i) => {
+      let b = document.createElement("button");
+      b.textContent = name;
+      b.classList.toggle("on", pack === i);
+      b.onclick = () => pick(false, i);
+      $("packTabs").append(b);
+    });
+  $("cards").classList.toggle("weapons", !map);
   $("title").innerText = map ? "Harita seç" : "Silah seç";
   $("cards").replaceChildren();
   (map ? maps : guns).forEach((v, i) => {
+    if (!map && Math.floor(i / 4) !== pack) return;
     let el = document.createElement("button");
     el.innerText = v[0];
     el.className = i === (map ? mi : wp) ? "on" : "";
@@ -89,20 +105,28 @@ function pick(map) {
       el.innerText = v[0] + " • " + places[i];
     } else {
       pic.className = "gunpic";
-      pic.style.backgroundPosition =
-        (i % 2) * 100 + "% " + Math.floor(i / 2) * 100 + "%";
-      el.innerText += "  /  " + v[1] + " mermi\n" + v[4];
+      pic.style.backgroundPosition = gunPos(i);
+      pic.style.backgroundImage = sheet(i);
+      el.innerText += " • " + v[1] + " mermi";
+      let info = document.createElement("div");
+      info.className = "gunInfo";
+      info.textContent =
+        v[4] + " · " + v[3] + " hasar · " + Math.round(60 / v[2]) + " atış/dk";
+      el.append(info);
     }
     el.prepend(pic);
     el.onclick = () => {
       if (map) mi = i;
-      else wp = i;
+      else {
+        wp = i;
+        rememberChoice("gun", i);
+      }
       sync();
       $("picker").close();
     };
     $("cards").append(el);
   });
-  panel("picker");
+  if (!$("picker").open) panel("picker");
 }
 $("choose").onclick = () => pick(true);
 $("loadout").onclick = () => pick(false);
@@ -113,7 +137,8 @@ async function full() {
     await screen.orientation.lock("landscape");
   } catch {}
 }
-$("start").onclick = async () => {
+$("start").onclick = () => showAgents(true);
+async function startMatch() {
   full();
   ac ??= new AudioContext();
   ac.resume();
@@ -142,7 +167,7 @@ $("start").onclick = async () => {
     warn(e.code ? "Bağlantı kurulamadı. " + e.code : e.message);
     $("start").disabled = false;
   }
-};
+}
 async function exit() {
   playing = false;
   if (joined) {
@@ -275,6 +300,12 @@ function recruit(id, n, w, side, bot = false) {
     w,
     side,
     bot,
+    agent: bot
+      ? (agentId + 1 + Object.values(team).filter((q) => q.bot).length) %
+        agents.length
+      : id === uid
+        ? agentId
+        : agentIndex(live[id]?.j),
     life: 0,
     hp: 0,
     k: 0,
@@ -294,7 +325,7 @@ function fillBots() {
     let need = 5 - Object.values(team).filter((p) => p.side === side).length;
     for (let j = side * 5; need > 0 && j < side * 5 + 5; j++) {
       if (team["bot" + j]) continue;
-      recruit("bot" + j, botNames[j], 0, side, true);
+      recruit("bot" + j, botNames[j], (j + mi) % guns.length, side, true);
       need--;
     }
   }
@@ -419,9 +450,9 @@ function shoot(p, y) {
     ammo--;
     serial++;
     kick = 1;
-    audio(0.55, 0.25);
-    audio(0.17, 0.17, 140);
-    pitch = Math.min(1, pitch + 0.009);
+    audio(0.5, Math.min(0.37, 0.11 + weapon[2]));
+    audio(0.17, 0.17, 188 - weapon[3]);
+    pitch = Math.min(1, pitch + weapon[3] * 0.0003);
   }
   if (!host) return;
   let target,
@@ -447,7 +478,15 @@ function shoot(p, y) {
       head = h > 1.58;
     }
   }
-  if (target) damage(p, target, weapon[3] * (head ? 2 : 1));
+  if (target) {
+    const power =
+      p.w === 11
+        ? Math.max(0.08, 1 - Math.max(0, len - 4) / 12)
+        : [3, 5, 9].includes(p.w)
+          ? Math.max(0.6, 1 - Math.max(0, len - 15) * 0.02)
+          : 1;
+    damage(p, target, Math.round(weapon[3] * power * (head ? 2 : 1)));
+  }
 }
 function botAI(p, dt) {
   let foes = Object.values(team)
@@ -779,7 +818,7 @@ onpointerup = onpointercancel = (e) => {
 };
 
 function openLink() {
-  $("gameURL").value = location.origin + location.pathname + "?v=11";
+  $("gameURL").value = location.origin + location.pathname + "?v=12";
   $("sendGame").hidden = !navigator.share;
   $("copyGame").textContent = "LİNKİ KOPYALA";
   panel("linkBox");

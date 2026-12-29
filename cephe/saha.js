@@ -11,6 +11,10 @@ const places = [
 ];
 const poses = new Map();
 function pose(p, t) {
+  const k = agentIndex(p.agent),
+    [, , , shirt, build, height, hat, hair, gait] = agents[k];
+  const girth = Math.sqrt(build),
+    sway = (build - 1) * 0.14;
   let m = poses.get(p.id);
   if (!m || p.life !== m.life) {
     m = {
@@ -45,22 +49,32 @@ function pose(p, t) {
     a = m.a,
     C = cos(a),
     S = sin(a),
-    phase = m.phase,
+    phase = m.phase * gait,
     stride = m.walk,
     bob = 0.036 * stride * sin(phase * 2) + 0.008 * sin(t * 0.004);
   let black = 0x191d20,
-    olive = 0x59604b,
+    olive = shirt,
     vest = 0x393c33,
     trim = 0x82765e,
     orange = p.side === 0 ? 0x20baff : 0xff2921;
   let footHeight = groundAt(m);
   let point = (x, y, z) => [
-    m.x + x * C - z * S,
-    y + footHeight,
-    m.z - x * S - z * C,
+    m.x + x * girth * C - z * S,
+    y * height + footHeight,
+    m.z - x * girth * S - z * C,
   ];
   function shape(color, x, y, z, w, h, d, tilt = 0, roll = 0, box = false) {
-    parts.push({ pos: point(x, y, z), color, w, h, d, tilt, roll, box, a });
+    parts.push({
+      pos: point(x, y, z),
+      color,
+      w: w * girth,
+      h: h * height,
+      d: d * girth,
+      tilt,
+      roll,
+      box,
+      a,
+    });
   }
   function limb(col, x, y, z, X, Y, Z, r) {
     let l = Math.hypot(X - x, Y - y, Z - z);
@@ -81,9 +95,9 @@ function pose(p, t) {
     let x = 0.132 * side,
       sw = side * sin(phase) * stride,
       up = Math.max(0, side * cos(phase)) * stride;
-    let footZ = 0.36 * sw + 0.105 * side * (1 - stride),
+    let footZ = (0.36 / gait) * sw + 0.105 * side * (1 - stride),
       footY = 0.11 + 0.19 * up,
-      kneeZ = 0.13 + 0.19 * sw + 0.12 * up,
+      kneeZ = 0.13 + (0.19 / gait) * sw + 0.12 * up,
       kneeY = 0.48 + 0.1 * up + bob;
     limb(olive, x, hip, 0, x * 1.1, kneeY, kneeZ, 0.235);
     limb(olive, x * 1.1, kneeY, kneeZ, x * 1.24, footY, footZ, 0.185);
@@ -106,9 +120,32 @@ function pose(p, t) {
   let y = hip + 0.41,
     z = 0.065 + 0.062 * stride - 0.05 * recoil;
   shape(olive, 0, hip, 0.01, 0.5, 0.29, 0.33);
-  shape(olive, 0, y, z, 0.52, 0.69, 0.38, -0.14);
+  shape(
+    olive,
+    0,
+    y,
+    z,
+    0.52 * girth,
+    0.69,
+    0.38 * girth,
+    -0.14,
+    sway * stride * sin(phase),
+  );
+  if (build > 1.1)
+    shape(
+      olive,
+      0,
+      y - 0.15,
+      z + 0.085,
+      0.55 * girth,
+      0.45,
+      0.46 * girth,
+      -0.11,
+    );
+  shape(shirt, 0, y + 0.16, z - 0.015, 0.62, 0.318, 0.39);
+  shape(hat, 0, y + 0.2, z, 0.39, 0.095, 0.397);
   shape(black, 0, hip + 0.085, 0, 0.49, 0.093, 0.345, 0, 0, true);
-  shape(vest, 0, y + 0.015, z, 0.447, 0.467, 0.352, -0.14, 0, true);
+  shape(vest, 0, y + 0.015, z, 0.36, 0.29, 0.352, -0.14, 0, true);
   shape(vest, 0, y, z - 0.197, 0.37, 0.46, 0.16);
   for (let j = -1; j <= 1; j++)
     shape(
@@ -123,12 +160,82 @@ function pose(p, t) {
       0,
       true,
     );
-  shape(black, 0, y + 0.365, z + 0.059, 0.289, 0.363, 0.294, -0.14);
-  shape(0x343833, 0, y + 0.482, z + 0.059, 0.346, 0.242, 0.374, -0.08);
-  shape(0x111719, 0, y + 0.382, z + 0.194, 0.274, 0.096, 0.111);
-  shape(0x95714d, 0, y + 0.392, z + 0.242, 0.202, 0.042, 0.022);
-  shape(orange, 0, y + 0.466, z + 0.059, 0.365, 0.072, 0.394);
-  shape(black, 0, y + 0.5, z + 0.235, 0.084, 0.071, 0.065, 0, 0, true);
+  // Face, hair and accessories are articulated with the neck.
+  const skin = [0xe0a06b, 0xcb8e61, 0xc98e65, 0xe5a374, 0x9e5f3f][k % 5];
+  const lean = 0.018 * stride * sin(phase) + 0.006 * sin(t * 0.003),
+    chin = y + 0.35 + 0.014 * recoil;
+  function face(col, x, h, f, w, H, d, roll = 0, box = false) {
+    shape(col, x + lean, chin + h, z + 0.065 + f, w, H, d, 0, roll, box);
+  }
+  face(skin, 0, -0.12, -0.02, 0.152, 0.165, 0.154);
+  face(skin, 0, 0.008, 0, 0.306, 0.379, 0.308);
+  face(skin, 0, -0.059, 0.013, 0.281, 0.235, 0.289);
+  face(skin, 0, -0.012, 0.149, 0.061, 0.086, 0.064);
+  face(0x633323, 0, -0.079, 0.151, 0.098, 0.017, 0.018);
+  for (let side of [-1, 1]) {
+    face(skin, side * 0.145, -0.012, 0.003, 0.052, 0.089, 0.059);
+    face(black, side * 0.06, 0.023, 0.145, 0.035, 0.035, 0.016);
+    face(black, side * 0.062, 0.057, 0.14, 0.076, 0.016, 0.016, -side * 0.14);
+    if ([0, 2, 10].includes(k)) {
+      face(
+        k === 2 ? 0xf5bc49 : black,
+        side * 0.069,
+        0.02,
+        0.153,
+        0.137,
+        0.103,
+        0.044,
+      );
+      face(
+        k === 0 ? 0x955018 : 0x253441,
+        side * 0.069,
+        0.023,
+        0.169,
+        0.117,
+        0.08,
+        0.022,
+      );
+      face(0xf5cd99, side * 0.069 - 0.018, 0.041, 0.181, 0.039, 0.007, 0.005);
+    }
+    if ([0, 1, 2, 5, 8, 14].includes(k))
+      face(
+        hair,
+        side * 0.058,
+        -0.047,
+        0.152,
+        k === 1 ? 0.115 : 0.159,
+        k === 1 ? 0.024 : 0.063,
+        0.047,
+        side * 0.17,
+      );
+    if ([3, 6, 10, 13].includes(k))
+      face(hair, side * 0.137, 0.007, -0.056, 0.083, 0.295, 0.19);
+    if (k === 13) face(0x252036, side * 0.18, 0, 0.005, 0.099, 0.151, 0.139);
+  }
+  if ([4, 11, 12].includes(k))
+    face(hair, 0, -0.098, 0.051, 0.302, k === 11 ? 0.32 : 0.219, 0.254);
+  if (![2, 4].includes(k)) {
+    face(hair, 0, 0.103, -0.035, 0.331, 0.197, 0.323);
+    face(hat, 0, 0.138, 0, 0.346, 0.169, 0.343);
+    if ([0, 1, 5, 8, 9, 12, 14].includes(k))
+      face(hat, 0, 0.111, 0, 0.353, 0.066, 0.367, 0, true);
+    if (k === 1) face(hat, 0, 0.18, 0.005, 0.274, 0.169, 0.282, 0, true);
+    if ([3, 8, 9, 11, 12].includes(k))
+      face(k === 8 ? black : hat, 0, 0.106, 0.142, 0.336, 0.036, 0.232);
+    if (k === 5 || k === 7)
+      for (let i = -1; i <= 1; i++)
+        face(
+          hat,
+          i * 0.105,
+          k === 5 ? 0.224 : 0.152,
+          0.02,
+          0.203,
+          0.193,
+          0.317,
+        );
+    if (k === 6 || k === 10) face(hair, 0, 0.055, -0.207, 0.193, 0.359, 0.22);
+    if (k === 13) face(hair, -0.038, 0.182, 0.046, 0.342, 0.138, 0.241, 0.28);
+  }
   for (let side of [-1, 1]) {
     shape(
       trim,
@@ -142,7 +249,7 @@ function pose(p, t) {
       0,
       true,
     );
-    shape(black, side * 0.157, y + 0.369, z + 0.059, 0.063, 0.127, 0.127);
+
     shape(
       black,
       side * 0.226,
@@ -168,9 +275,9 @@ function pose(p, t) {
         0,
         true,
       );
-    let x = side * 0.262,
+    let x = side * 0.262 * girth,
       ex = x * 1.26,
-      ey = y - 0.086,
+      ey = y - 0.086 + 0.025 * stride * sin(phase) * side,
       ez = z + (side > 0 ? 0.11 : 0.235);
     limb(olive, x, y + 0.173, z, ex, ey, ez, 0.173);
     shape(orange, x * 1.097, y + 0.09, z + 0.054, 0.204, 0.108, 0.204);
@@ -206,6 +313,19 @@ function pose(p, t) {
     0,
     true,
   );
+  shape(
+    gunPaint[p.w],
+    0.084,
+    y + 0.231,
+    z + 0.48,
+    0.104,
+    0.074,
+    p.w === 9 ? 0.21 : 0.44,
+    -recoil * 0.1,
+    0,
+    true,
+  );
+  if (scoped(p.w)) shape(black, 0.084, y + 0.312, z + 0.406, 0.09, 0.09, 0.39);
   shape(black, 0.084, y + 0.117, z + 0.429, 0.071, 0.185, 0.112, 0.18, 0, true);
   shape(0x343837, 0.084, y + 0.295, z + 0.352, 0.072, 0.075, 0.151, 0, 0, true);
   shape(
@@ -255,7 +375,7 @@ function drawActors(t) {
         i === 2
           ? new T.MeshBasicMaterial({ transparent: true, opacity: 0.46 })
           : new T.MeshStandardMaterial({ roughness: 0.72, map: fabric });
-      let mesh = new T.InstancedMesh(geo, mat, 720);
+      let mesh = new T.InstancedMesh(geo, mat, 1000);
       mesh.frustumCulled = false;
       scene.add(mesh);
       return mesh;
@@ -322,17 +442,22 @@ function paintActor(g, p, f, mid, W, S, C) {
   }
 }
 function weaponView(t) {
-  let scope = zoom && wp === 2;
+  let scope = zoom && scoped(wp);
   $("optic").hidden = !scope;
   $("hands").hidden = scope || !me.hp;
   if (scope) return;
   let reload = sin((pi * Math.max(0, loading)) / 1.46),
     breath = sin(t * 0.0022) * 0.6;
-  $("rifle").style.backgroundPosition =
-    (wp % 2) * 100 + "% " + Math.floor(wp / 2) * 100 + "%";
+  if ($("rifle").dataset.gun !== String(wp)) {
+    $("rifle").dataset.gun = wp;
+    $("rifle").style.backgroundImage = sheet(wp);
+    $("rifle").style.backgroundPosition = gunPos(wp);
+    $("burst").style.left =
+      [13, 7, 6, 13, 21, 24, 16, 21, 20, 27, 15, 20][wp] + "%";
+    $("burst").style.top =
+      [18, 21, 18, 25, 23, 24, 20, 22, 22, 28, 20, 22][wp] + "%";
+  }
   $("burst").hidden = kick < 0.63;
-  $("burst").style.left = [13, 7, 6, 13][wp] + "%";
-  $("burst").style.top = [18, 21, 18, 25][wp] + "%";
   $("hands").style.transform =
     "translate(" +
     ((zoom ? -11 : 0) + 1.2 * sin(step) + breath) +

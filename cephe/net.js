@@ -75,7 +75,10 @@ function lobbyList() {
       member.className = "member";
       member.append(
         profiles.icon(profiles.code({ id }), id),
-        (id === uid ? "★ " : "") + live[id].n,
+        (id === uid ? "★ " : "") +
+          live[id].n +
+          " · " +
+          agents[agentIndex(live[id].j)][0],
       );
       button.append(member);
     }
@@ -386,6 +389,7 @@ function network(t) {
       a,
       hp,
       respawn,
+      agent,
       stock,
       frags,
       k,
@@ -403,6 +407,7 @@ function network(t) {
         z: +z.toFixed(2),
         a: +a.toFixed(3),
         hp,
+        agent,
         stock,
         frags,
         respawn: hp ? undefined : respawn,
