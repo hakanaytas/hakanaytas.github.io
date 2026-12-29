@@ -135,7 +135,7 @@ let blocks,
   eye,
   materials = [];
 async function setup(i, w) {
-  blocks = plan(i);
+  blocks = extendMap(i, plan(i));
   const canvas = document.createElement("canvas");
   if (
     !canvas.getContext("webgl2", { antialias: true }) &&
@@ -292,39 +292,19 @@ async function setup(i, w) {
       new T.Matrix4().makeScale(w, h, d).setPosition(x, y, z),
     );
   }
+  addTerrain(tex, box, i);
   box(
     0,
-    -0.15,
-    0,
-    42,
-    0.3,
-    42,
-    i === 2 ? 0xffffff : i % 2 ? 0xffe2bf : 0xb9bfbd,
-    0,
-    11,
-    11,
-  );
-  // Extend the landscape below the playable boundary for the aerial camera.
-  const waterfront = i === 0 || i === 4;
-  box(
-    0,
-    -1.25,
+    -3.6,
     0,
     150,
-    0.5,
+    1,
     150,
-    waterfront ? 0x256077 : i === 7 ? 0x39573d : 0x777169,
+    i === 0 || i === 4 ? 0x256077 : 0x514c46,
     0,
-    21,
-    21,
+    20,
+    20,
   );
-  if (!waterfront)
-    for (let a of [-1, 1])
-      for (let n = -5; n <= 5; n++) {
-        let h = 1.4 + 0.5 * cos(n * 7 + i);
-        box(a * 29, h / 2 - 1, n * 6, 6, h, 5.6, 0x686462, 1);
-        box(n * 6, h / 2 - 1, a * 29, 5.6, h, 6, 0x766457, 1);
-      }
   scenery(i, box);
   for (let { mat, items } of Object.values(batches)) {
     let mesh = new T.InstancedMesh(cube, mat, items.length);
@@ -385,7 +365,11 @@ function draw() {
     if (render.paint) return render.above(view);
     cam.fov = 66;
     cam.updateProjectionMatrix();
-    cam.position.set(me.x * view.focus, view.height, me.z * view.focus);
+    cam.position.set(
+      me.x * view.focus,
+      view.height + groundAt(me),
+      me.z * view.focus,
+    );
     cam.rotation.set(view.tilt, view.yaw, 0, "YXZ");
     drawActors(performance.now());
     waveFlags(performance.now());
@@ -400,7 +384,7 @@ function draw() {
     fov = zoom ? (wp === 2 ? 23 : 43) : 66;
   cam.fov = fov;
   cam.updateProjectionMatrix();
-  cam.position.set(me.x, 1.52 + Math.sin(step) * 0.022, me.z);
+  cam.position.set(me.x, groundAt(me) + 1.52 + Math.sin(step) * 0.022, me.z);
   cam.rotation.set(pitch, me.a, 0, "YXZ");
   drawActors(t);
   sky.position.x = me.x;
@@ -449,9 +433,10 @@ async function setupCanvas(index) {
       g.scale(zoom, zoom);
       g.rotate(-view.yaw);
       g.translate(-me.x * view.focus, -me.z * view.focus);
-      for (let x = -20; x < 20; x += 5)
-        for (let z = -20; z < 20; z += 5)
-          g.drawImage(tex, 5, 6, 495, 495, x, z, 5.02, 5.02);
+      for (let [x, z, w, d] of floorZones)
+        g.drawImage(tex, 5, 6, 495, 495, x - w / 2, z - d / 2, w, d);
+      for (let r of bridges)
+        g.drawImage(tex, 5, 530, 495, 460, r.x - 6, r.z - r.d / 2, 12, r.d);
       for (let b of blocks) {
         let x = b.x - b.w / 2,
           z = b.z - b.d / 2;
@@ -579,7 +564,7 @@ async function setupCanvas(index) {
           crate = k === 4,
           stone = k === 2 && [1, 3, 6].includes(index),
           height = (f * h) / best,
-          y = mid + ((1.52 - h) * f) / best;
+          y = mid + ((1.52 + groundAt(me) - groundAt(obj) - h) * f) / best;
         let a = side ? (me.z + best * dz - z) / d : (me.x + best * dx - x) / w;
         let sx = (a + 0.5) * (crate ? 1 : Math.ceil((side ? d : w) / 4));
         if (k >= 7) {
@@ -618,6 +603,7 @@ async function setupCanvas(index) {
         g.fillStyle = "#273036";
         g.fillRect(u, y, stride, height * 0.035);
         g.fillRect(u, y + height * 0.965, stride, height * 0.035);
+        bridgeStrip(g, me.x, me.z, dx, dz, best, u, stride, f, mid);
       }
       let others = [];
       for (let p of Object.values(team)) {

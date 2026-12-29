@@ -53,7 +53,12 @@ function pose(p, t) {
     vest = 0x393c33,
     trim = 0x82765e,
     orange = p.side === 0 ? 0x20baff : 0xff2921;
-  let point = (x, y, z) => [m.x + x * C - z * S, y, m.z - x * S - z * C];
+  let footHeight = groundAt(m);
+  let point = (x, y, z) => [
+    m.x + x * C - z * S,
+    y + footHeight,
+    m.z - x * S - z * C,
+  ];
   function shape(color, x, y, z, w, h, d, tilt = 0, roll = 0, box = false) {
     parts.push({ pos: point(x, y, z), color, w, h, d, tilt, roll, box, a });
   }
@@ -272,7 +277,7 @@ function drawActors(t) {
       obj.rotation.set(v.tilt, v.a, v.roll, "YXZ");
       put(rigs[+v.box], v.color);
     }
-    obj.position.set(p.x, 0.015, p.z);
+    obj.position.set(p.x, groundAt(p) + 0.015, p.z);
     obj.scale.set(1, 1, 1);
     obj.rotation.set(-pi / 2, 0, 0);
     put(rigs[2], 0);
@@ -290,7 +295,7 @@ function paintActor(g, p, f, mid, W, S, C) {
     z -= me.z;
     v.dz = -x * S - z * C;
     v.px = ((x * C - z * S) * f) / v.dz + W / 2;
-    v.py = mid + ((1.52 - y) * f) / v.dz;
+    v.py = mid + ((1.52 + groundAt(me) - y) * f) / v.dz;
   }
   for (let v of parts.sort((a, b) => b.dz - a.dz)) {
     if (v.dz < 0.06) continue;
@@ -347,6 +352,32 @@ function scenery(i, box) {
   let basalt = i === 1,
     stone = basalt ? 0x585963 : 0xd5c59e;
   blocks.forEach(({ x, z, w, d, h, k }, j) => {
+    if (k === 0 || Math.abs(x) > 18 || Math.abs(z) > 18) {
+      const steps = Math.ceil(Math.max(w, d) / 1.5),
+        dx = w > d ? w / steps : 0,
+        dz = w > d ? 0 : d / steps;
+      for (let n = 0; n < steps; n++) {
+        let xx = x + dx * (n - (steps - 1) / 2),
+          zz = z + dz * (n - (steps - 1) / 2);
+        let top = elevation(xx, zz) + h;
+        if (k === 4) {
+          box(x, top - h / 2, z, w, h, d, 0xffffff, 3);
+          break;
+        }
+        box(
+          xx,
+          (top - 3) / 2,
+          zz,
+          dx || w,
+          top + 3,
+          dz || d,
+          k === 0 ? stone : 0x928778,
+          1,
+        );
+        box(xx, top, zz, (dx || w) + 0.04, 0.11, (dz || d) + 0.04, 0x56534d);
+      }
+      return;
+    }
     if (k >= 7) {
       box(x, h / 2, z, w, h, d, 0xffffff, k - 3);
       box(
@@ -432,8 +463,8 @@ function scenery(i, box) {
   let flag = new T.CanvasTexture(f);
   flag.colorSpace = T.SRGBColorSpace;
   for (let side of [-1, 1]) {
-    for (let x of [-17, -8, 0, 8, 17]) {
-      let z = side * 19.45;
+    for (let x of [-7, 0, 7]) {
+      let z = side * 25.48;
       box(x, 2, z, 0.085, 4, 0.085, 0x252c31);
       box(x, 3.9, z, 0.33, 0.5, 0.33, 0xffe5a6);
       box(x, 4.2, z, 0.5, 0.13, 0.5, 0x252c31);
@@ -466,8 +497,8 @@ function scenery(i, box) {
       }
     }
     for (let n of [-1, 1]) {
-      let x = 16 * n,
-        z = 19.48 * side;
+      let x = (north - 1) * n,
+        z = 25.48 * side;
       box(x, 3.6, z, 0.075, 7.2, 0.075, 0x999999);
       let obj = new T.Mesh(
         new T.PlaneGeometry(2.4, 1.6, 16, 3),
@@ -484,13 +515,13 @@ function scenery(i, box) {
         new T.CylinderGeometry(3.4, 3.8, 7, 20),
         new T.MeshLambertMaterial({ color: 0x535050 }),
       );
-      tower.position.set(x, 3.5, 25);
+      tower.position.set(x, 3.5, 33);
       scene.add(tower);
       for (let j = 0; j < 12; j++)
         box(
           x + 3.1 * sin((j * pi) / 6),
           7.4,
-          25 + 3.1 * cos((j * pi) / 6),
+          33 + 3.1 * cos((j * pi) / 6),
           0.85,
           0.88,
           0.84,
@@ -501,9 +532,9 @@ function scenery(i, box) {
   }
   if (i === 0 || i === 4) {
     for (let j = -9; j < 10; j++)
-      box(j * 2, 0.013, 0, 0.067, 0.018, 39, 0x706356);
+      box(j * 2, 0.013, 0, 0.067, 0.018, 35, 0x706356);
     for (let j = -4; j <= 4; j++)
-      box(0, 0.014, j * 4, 39, 0.018, 0.046, 0x71675b);
+      box(0, 0.014, j * 4, 35, 0.018, 0.046, 0x71675b);
   }
 }
 function waveFlags(t) {

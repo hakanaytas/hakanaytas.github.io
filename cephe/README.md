@@ -19,3 +19,11 @@ Three.js r160 (MIT), Firebase JS SDK 10.14.1 (Apache 2.0). Lisanslar vendor klas
 Aktif Odalar ekranında açık odaların harita, insan ve bot sayıları ile maç durumu görünür. Oda dolu değilse devam eden maça da katılabilirsiniz. Arkadaşlar sekmesindeki menüden özel oda seçilirse oda listelenmez. Ayrılmak için maçta duraklatma simgesine dokunun. Ev sahibi ayrıldığında oda kapanır. Liste son 85 saniyedir güncellenmemiş odaları gizler.
 
 Boğaz İskelesi, Sur İçi, Palandöken, Taş Sokak, Kordon, Atakule, Balat ve Çay Vadisi gerçek yerlerden esinlenmiş özgün oyun alanlarıdır. Kent görselleri ve silah çizimleri oyun için üretilmiştir. Karakterler iki çizim modunda da ortak eklem animasyonlarını kullanır.
+
+## İkmal ve maç raporu
+
+Oyuncu adları takım renginde görünür. Sekiz haritada da eğimli yan yollar, iki köprü altı ve altı ikmal noktası bulunur. Telefonun titreşim desteği varsa yakındaki patlamalar titreşim verir. Aynı alt geçitte etki güçlenir. Ayarlardan sarsıntıyı kapatabilirsiniz.
+
+Bomba simgesi veya G ile bomba atın. Maça üç bombayla başlarsınız. Yeniden doğmak bombaları yenilemez. Bıçak simgesi veya V ile yakındaki rakibe 65 hasar verirsiniz. Altın işaretli sandıkların yanına giderek bir şarjör ve bir bomba alabilirsiniz. En fazla üç yedek şarjör ve üç bomba taşıyabilirsiniz. Sandık 22 saniye sonra yeniden kullanılabilir.
+
+Maç sonunda takım karşılaştırması, oyuncu tablosu ve açılır eleme kaydı bulunur. Eleme 100 puan, son sekiz saniyede hasar vererek yapılan asist 40 puan getirir. Puanlar eşitse önce yüksek hasar, ardından düşük ölüm sayısı öne geçer. Takım zaferini toplam eleme sayısı belirler.

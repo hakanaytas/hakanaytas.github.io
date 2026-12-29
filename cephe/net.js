@@ -7,7 +7,7 @@ firebase.initializeApp({
     "https://cephe-fps-default-rtdb.europe-west1.firebasedatabase.app",
 });
 const db = firebase.database();
-let session;
+let session, finalData;
 function login() {
   return (session ??= signIn().catch((e) => {
     session = null;
@@ -317,6 +317,8 @@ async function connect() {
           if (performance.now() - window.waiting > 5000) fail("Oda dolu.");
           return;
         }
+        applyKit(data.kit);
+        finalData = data.summary;
         scores = data.scores;
         team = data.team;
         me = team[uid];
@@ -351,7 +353,13 @@ function network(t) {
         p.z = v.z;
         p.a = v.a;
       }
-      if (Number.isInteger(v.shot) && v.shot > p.seq && p.cd <= 0) {
+      specialAttack(p, v.cmd, v.y);
+      if (
+        p.delay <= 0 &&
+        Number.isInteger(v.shot) &&
+        v.shot > p.seq &&
+        p.cd <= 0
+      ) {
         p.seq = v.shot;
         shoot(p, v.y);
       }
@@ -363,6 +371,8 @@ function network(t) {
       a,
       hp,
       respawn,
+      stock,
+      frags,
       k,
       d,
       id,
@@ -378,6 +388,8 @@ function network(t) {
         z: +z.toFixed(2),
         a: +a.toFixed(3),
         hp,
+        stock,
+        frags,
         respawn: hp ? undefined : respawn,
         k,
         d,
@@ -391,7 +403,15 @@ function network(t) {
       };
     room
       .child("s")
-      .set(JSON.stringify({ time: left, scores, team: data }))
+      .set(
+        JSON.stringify({
+          time: left,
+          scores,
+          team: data,
+          kit: kitState(),
+          summary: left <= 0 ? report() : undefined,
+        }),
+      )
       .catch(() => fail("Bağlantı kesildi."));
   } else {
     let { x, z, a, life } = me;
@@ -401,9 +421,11 @@ function network(t) {
         JSON.stringify({
           x: +x.toFixed(2),
           z: +z.toFixed(2),
-          a: +a.toFixed(4),
+          a: +(a % (2 * pi)).toFixed(4),
+          cmd: special,
+          r: reserve < guns[wp][1] * 3 ? 1 : 0,
           life,
-          n: nickname,
+          n: nickname.slice(0, 14),
           w: wp,
           y: +pitch.toFixed(4),
           shot: serial,

@@ -191,7 +191,7 @@ function audio(vol, dur, freq) {
 }
 function free(x, z, r = 0.38) {
   return (
-    Math.max(Math.abs(x), Math.abs(z)) < 19.5 - r &&
+    inside(x, z, r) &&
     !blocks.some(
       (q) => Math.abs(x - q.x) < q.w / 2 + r && Math.abs(z - q.z) < q.d / 2 + r,
     )
@@ -200,6 +200,21 @@ function free(x, z, r = 0.38) {
 function clear(a, b, r = 0) {
   let dx = b.x - a.x || 1e-8,
     dz = b.z - a.z || 1e-8;
+  if (
+    r < 0.1 &&
+    (Math.abs(a.x) > 17 ||
+      Math.abs(a.z) > 17 ||
+      Math.abs(b.x) > 17 ||
+      Math.abs(b.z) > 17)
+  ) {
+    let start = groundAt(a) + 1.52,
+      end = groundAt(b) + 1.52;
+    for (let j = 1; j < 15; j++) {
+      let t = j / 15;
+      if (elevation(a.x + dx * t, a.z + dz * t) > start + t * (end - start))
+        return false;
+    }
+  }
   return !blocks.some((o) => {
     let x = (o.x - a.x) / dx,
       z = (o.z - a.z) / dz,
@@ -229,6 +244,8 @@ function route(p, target) {
 }
 function resetGun() {
   ammo = guns[wp][1];
+  reserve = ammo * 2;
+  special = actionTime = 0;
   loading = pitch = serial = 0;
   zoom = false;
   $("scope").classList.remove("on");
@@ -263,7 +280,10 @@ function recruit(id, n, w, side, bot = false) {
     z: 0,
     a: 0,
   });
-  if (host) spawn(p);
+  if (host) {
+    enlist(p);
+    spawn(p);
+  }
 }
 function fillBots() {
   for (let side of [0, 1]) {
@@ -295,6 +315,9 @@ function spawn(p) {
   }
   p.a = Math.atan2(p.x, p.z);
   p.hp = 100;
+  p.hits = new Map();
+  p.action = 0;
+  p.delay = 0;
   p.life++;
   p.immune = 1.6;
   p.cd = 0.25;
@@ -305,13 +328,14 @@ function spawn(p) {
 async function begin(ids) {
   started = true;
   await setup(mi, wp);
-  for (let x = -18; x <= 18; x += 1.5)
-    for (let z = -18; z <= 18; z += 1.5)
+  for (let x = -28.5; x <= 28.5; x += 1.5)
+    for (let z = -24; z <= 24; z += 1.5)
       if (free(x, z, 0.44)) grid.push({ x, z });
   for (let v of grid)
     v.edges = grid.filter(
       (q) => q !== v && dist(q, v) < 2.2 && clear(q, v, 0.4),
     );
+  makeCrates();
   if (!online) recruit(uid, nickname, wp, 0);
   else if (host) {
     for (let [id, side] of Object.entries(ids))
@@ -348,7 +372,7 @@ function message(s) {
   clearTimeout(timer);
   timer = setTimeout(() => ($("msg").textContent = ""), 1200);
 }
-function damage(p, q, n) {
+function damage(p, q, n, method = guns[p.w][0]) {
   if (p.side === q.side || q.immune > 0 || q.hp <= 0) return;
   if (q === me) hurt();
   if (p === me) {
@@ -365,6 +389,7 @@ function damage(p, q, n) {
     );
     audio(0.04, 0.09, 820);
   }
+  credit(p, q, n, method);
   q.hp = Math.max(0, q.hp - n);
   if (!q.hp) {
     scores[p.side]++;
@@ -398,7 +423,7 @@ function shoot(p, y) {
       z = q.z - p.z,
       l = -x * sin(p.a) - z * cos(p.a),
       side = Math.abs(x * cos(p.a) - z * sin(p.a)),
-      h = 1.52 + Math.tan(y) * l;
+      h = 1.52 + groundAt(p) - groundAt(q) + Math.tan(y) * l;
     if (
       l > 0 &&
       l < len &&
@@ -444,6 +469,10 @@ function botAI(p, dt) {
   }
 }
 function reloadGun() {
+  if (!reserve) {
+    message("Mermi yok • İkmal sandığı bul");
+    return;
+  }
   if (!loading && ammo < guns[wp][1]) {
     loading = 1.46;
     audio(0.16, 0.15);
@@ -483,16 +512,22 @@ function frame(t) {
     if (loading > 0) {
       loading -= dt;
       if (loading <= 0) {
-        ammo = guns[wp][1];
+        let add = Math.min(guns[wp][1] - ammo, reserve);
+        reserve -= add;
+        ammo += add;
         loading = 0;
         audio(0.1, 0.1);
       }
-    } else if (fire && me.cd <= 0) {
+    } else if (fire && me.cd <= 0 && actionTime <= 0) {
       if (ammo) shoot(me, pitch);
-      else reloadGun();
+      else {
+        reloadGun();
+        fire = false;
+      }
     }
   }
-  network(t);
+  combatTick(dt);
+  if (left > 0) network(t);
   if (left <= 0) {
     if (host && joined) {
       lastNet = -100;
@@ -501,6 +536,7 @@ function frame(t) {
     return stopGame("Maç sonu");
   }
   draw();
+  fieldOverlay();
   hudUpdate();
   if (paused) scoreBoard();
 }
@@ -513,14 +549,17 @@ function hudUpdate() {
   $("mySide").textContent = colors[me.side] + " • " + me.k + " ✦";
   $("mySide").className = "t" + me.side;
   $("status").innerText = "✚ " + me.hp;
-  $("ammo").innerText = ammo + " / " + guns[wp][1];
+  $("ammo").innerText = ammo + " / " + reserve;
+  $("bombCount").textContent = me.frags ?? 3;
+  $("grenade").classList.toggle("empty", me.frags === 0);
+
   if (!me.hp && !me.life) message("Eşitleniyor…");
   let g = $("radar").getContext("2d");
   g.fillStyle = "#061319";
   g.fillRect(0, 0, 160, 160);
   g.save();
   g.translate(80, 80);
-  g.scale(4, 4);
+  g.scale(2.55, 2.55);
   g.fillStyle = "#42565b";
   for (let b of blocks) g.fillRect(b.x - b.w / 2, b.z - b.d / 2, b.w, b.d);
   for (let q of Object.values(team))
@@ -534,6 +573,9 @@ function hudUpdate() {
       g.arc(q.x, q.z, 0.79, 0, pi * 2);
       g.fill();
     }
+  g.fillStyle = "#ffdf75";
+  for (let c of crates)
+    if (!c.cool) g.fillRect(c.x - 0.95, c.z - 0.95, 1.9, 1.9);
   g.translate(me.x, me.z);
   g.rotate(-me.a);
   g.fillStyle = "#fff";
@@ -584,8 +626,11 @@ function stopGame(reason) {
         : colors[Number(scores[1] > scores[0])] + " KAZANDI"
       : reason || (joined ? "Maç devam ediyor" : "Duraklatıldı");
   scoreBoard();
+  if (reason === "Maç sonu" && (host || finalData))
+    showReport(host ? report() : finalData);
   $("resume").hidden = ending;
   if (!$("result").open) panel("result");
+  $("result").scrollTop = 0;
 }
 $("resume").onclick = () => {
   paused = false;
@@ -605,6 +650,8 @@ function look(x, y) {
 onkeydown = (e) => {
   if (!playing || paused) return;
   if (!me.hp && e.code !== "Escape") return;
+  if (!e.repeat && e.code === "KeyG") takeAction(1);
+  if (!e.repeat && e.code === "KeyV") takeAction(2);
   keys[e.code] = 1;
   if (e.code === "KeyR") reloadGun();
   if (e.code === "Escape") stopGame();
@@ -629,6 +676,8 @@ onpointerdown = (e) => {
     x = e.clientX,
     y = e.clientY;
   if (id === "pause" || !me.hp) return;
+  if (el.closest("#grenade")) return takeAction(1);
+  if (el.closest("#knife")) return takeAction(2);
   if (id === "scope") return scope();
   if (id === "reload") return reloadGun();
   if (e.pointerType === "mouse") {
@@ -679,7 +728,7 @@ onpointerup = onpointercancel = (e) => {
 };
 
 function openLink() {
-  $("gameURL").value = location.origin + location.pathname + "?v=6";
+  $("gameURL").value = location.origin + location.pathname + "?v=7";
   $("sendGame").hidden = !navigator.share;
   $("copyGame").textContent = "LİNKİ KOPYALA";
   panel("linkBox");

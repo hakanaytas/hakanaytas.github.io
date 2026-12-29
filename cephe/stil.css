@@ -981,3 +981,198 @@ h1 {
     font-size: 9px;
   }
 }
+#labels {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#slash {
+  pointer-events: none;
+  width: min(58vh, 68vw);
+  left: 45%;
+  bottom: -8%;
+  opacity: 0;
+}
+#hud #grenade,
+#hud #knife {
+  width: 49px;
+  height: 49px;
+  bottom: 3%;
+  border: 1.5px solid #ffeac5aa;
+  background: #061019ba;
+}
+#hud #grenade {
+  right: calc(4% + 174px);
+}
+#hud #knife {
+  right: calc(4% + 115px);
+}
+#hud button svg {
+  width: 25px;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  fill: none;
+  pointer-events: none;
+}
+#hud #grenade.empty {
+  opacity: 0.52;
+}
+#bombCount,
+#hud kbd {
+  position: absolute;
+  bottom: -2px;
+  right: -3px;
+  font: 900 13px Arial;
+  background: #ffbd51;
+  color: #161c1d;
+  padding: 2px 5px;
+  border-radius: 6px;
+}
+#hud kbd {
+  bottom: auto;
+  top: -1px;
+  left: -3px;
+  right: auto;
+  background: #17232e;
+  color: white;
+  font-size: 10px;
+}
+@media (pointer: coarse) {
+  #hud kbd {
+    display: none;
+  }
+}
+@media (orientation: portrait) {
+  #hud #knife {
+    bottom: 13%;
+    right: 6%;
+  }
+  #hud #grenade {
+    bottom: 13%;
+    right: calc(6% + 60px);
+  }
+  #reload {
+    bottom: 24%;
+  }
+}
+@media (max-height: 370px) {
+  #hud #reload {
+    bottom: 22%;
+  }
+  #hud #grenade,
+  #hud #knife {
+    width: 43px;
+    height: 43px;
+  }
+}
+#result.final {
+  width: min(680px, 96vw);
+  padding: 16px;
+  overflow: auto;
+  max-height: 94dvh;
+  touch-action: pan-y;
+}
+#report {
+  font-size: 13px;
+  letter-spacing: 0;
+}
+#report .mvp {
+  padding: 13px 14px;
+  border-left: 4px solid #ffb947;
+  background: linear-gradient(100deg, #584027, #14242b);
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+#report .duel {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 10px 0;
+}
+#report section {
+  background: #06151e;
+  width: auto;
+  margin: 0;
+  border: 1px solid;
+  padding: 9px;
+  line-height: 1.55;
+}
+#report section strong {
+  font-size: 17px;
+}
+#report section div {
+  color: #d5e2e6;
+}
+#report table {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  border-collapse: collapse;
+  text-align: right;
+}
+#report td,
+#report th {
+  padding: 8px 5px;
+  border-bottom: 1px solid #ffffff15;
+}
+#report tr:nth-child(even) {
+  background: #ffffff06;
+}
+#report th {
+  color: #abc0ca;
+}
+#report :is(td, th):first-child {
+  text-align: left;
+  overflow-wrap: anywhere;
+  max-width: 145px;
+}
+#report td:last-child {
+  color: white;
+}
+#report details {
+  background: #081418;
+  margin: 12px 0;
+  padding: 10px;
+}
+#report summary {
+  color: #ffbd54;
+  cursor: pointer;
+}
+#report .event {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 0;
+  overflow-wrap: anywhere;
+}
+#report .event b,
+#report time {
+  font-size: 11px;
+  color: #b4c6ce;
+}
+#report .legend {
+  font-size: 12px;
+}
+@media (max-width: 480px) {
+  #result.final {
+    padding: 10px;
+  }
+  #report {
+    font-size: 11px;
+  }
+  #report td,
+  #report th {
+    padding: 7px 3px;
+  }
+  #report :is(td, th):first-child {
+    max-width: 85px;
+  }
+}
+#report .mvp small {
+  display: block;
+  margin-bottom: 4px;
+}
+#heading:focus {
+  outline: none;
+}

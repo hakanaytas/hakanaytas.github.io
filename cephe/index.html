@@ -4,7 +4,13 @@
     name="viewport"
     content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"
   /><title>CEPHE • Hakan Aytaş</title
-  ><link rel="stylesheet" href="stil.css?v=6" />
+  ><link rel="stylesheet" href="stil.css?v=7" />
+  <link rel="icon" type="image/svg+xml" href="cephe.svg" />
+  <link rel="apple-touch-icon" href="cephe-180.png" />
+  <link rel="manifest" href="manifest.webmanifest" /><meta
+    name="theme-color"
+    content="#061620"
+  />
   <body>
     <main id="home">
       <header>
@@ -127,10 +133,17 @@
           min="3"
           max="20"
           value="10" /></label
+      ><label
+        >Patlama sarsıntısı ve titreşim<input
+          id="vibrate"
+          type="checkbox"
+          checked /></label
       ><label>Ses efektleri<input id="sound" type="checkbox" checked /></label>
       <p>
         Sol taraf hareket, sağ taraf bakış. Ateş tuşunu sürükleyerek nişan al.
-        Bilgisayarda WASD, fare, sağ tık, R, Shift ve Esc.
+        Bilgisayarda WASD, fare, sağ tık, R, Shift ve Esc. G ile bomba at, V ile
+        bıçak kullan. Sarı radar işaretleri ikmal sandıklarını gösterir. Sandığa
+        yaklaşınca bir şarjör ve bir bomba alırsın.
       </p>
       <button
         class="gold"
@@ -195,6 +208,38 @@
       <div id="burst"></div>
     </div>
     <div id="hud" hidden>
+      <canvas id="labels"></canvas>
+      <svg id="slash" viewBox="0 0 260 260" aria-hidden="true">
+        <path
+          d="M29 5Q25 72 120 175L160 140Z"
+          fill="#92a5b1"
+          stroke="#243d46"
+          stroke-width="4"
+        />
+        <path d="M29 5Q25 72 120 175L132 158Z" fill="#faffff" />
+        <path d="M115 190L175 125" stroke="#161f26" stroke-width="16" />
+        <path d="M141 156L250 255" stroke="#332f28" stroke-width="44" />
+        <path
+          d="M141 156L250 255"
+          stroke="#605949"
+          stroke-dasharray="7 5"
+          stroke-width="39"
+        />
+      </svg>
+      <button id="grenade" aria-label="Bomba at" title="Bomba (G)">
+        <svg viewBox="0 0 32 32">
+          <path
+            d="M11 12V7h9l5 2 4 9M13 6a3 3 0 1 0-6 0 3 3 0 1 0 6 0ZM10 12h11l4 5v8l-4 4H10l-4-4v-8Zm-3 6h17M7 23h17m-11-10v15m5-15v15"
+          /></svg
+        ><b id="bombCount">3</b><kbd>G</kbd>
+      </button>
+      <button id="knife" aria-label="Bıçak kullan" title="Bıçak (V)">
+        <svg viewBox="0 0 32 32">
+          <path
+            d="M11 18 26 3l3-1-1 7-12 14M8 16l11 11M13 21l-8 8-3-3 8-8M17 18l8-9"
+          /></svg
+        ><kbd>V</kbd>
+      </button>
       <div id="revive" hidden>
         YENİDEN DOĞUŞ <b id="seconds"></b>
         <div id="progress"></div>
@@ -217,12 +262,15 @@
       ><button id="reload">⟳</button><button id="run">❯❯</button>
     </div>
     <dialog id="result">
-      <h2 id="heading"></h2>
-      <small>5v5 ELEME / ÖLÜM ★ SEN • BOT</small>
-      <div class="teams">
-        <pre class="t0" id="side0"></pre>
-        <pre class="t1" id="side1"></pre>
+      <h2 tabindex="-1" autofocus id="heading"></h2>
+      <div id="regular">
+        <small>5v5 ELEME / ÖLÜM ★ SEN • BOT</small>
+        <div class="teams">
+          <pre class="t0" id="side0"></pre>
+          <pre class="t1" id="side1"></pre>
+        </div>
       </div>
+      <div id="report" hidden></div>
       <button id="resume" class="gold">DEVAM ET</button
       ><button id="quit" onclick="exit()">ANA MENÜ</button>
     </dialog>
@@ -230,9 +278,11 @@
     <script src="vendor/app.js"></script>
     <script src="vendor/auth.js"></script>
     <script src="vendor/database.js"></script>
-    <script src="arena.js?v=6"></script>
-    <script src="net.js?v=6"></script>
-    <script src="saha.js?v=6"></script>
-    <script src="game.js?v=6"></script>
+    <script src="arena.js?v=7"></script>
+    <script src="net.js?v=7"></script>
+    <script src="saha.js?v=7"></script>
+    <script src="terrain.js?v=7"></script>
+    <script src="combat.js?v=7"></script>
+    <script src="game.js?v=7"></script>
   </body>
 </html>
