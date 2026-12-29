@@ -2,7 +2,7 @@
 
 Hakan Aytaş • [Oyna](https://hakanaytas.github.io/cephe/)
 
-Tarayıcı tabanlı, herkesin birbirine karşı oynadığı FPS. Klasörü bir HTTP sunucusuyla açın. WebGL gerekir. Sekiz arena, üç silah ve üç bot zorluğu bulunur. Süre bittiğinde en çok eleme yapan kazanır. Eşitlikte daha az ölüm öne geçer.
+Tarayıcı tabanlı, herkesin birbirine karşı oynadığı FPS. Klasörü bir HTTP sunucusuyla açın. WebGL bulunmadığında oyun otomatik olarak Canvas moduna geçer. Sekiz arena, üç silah ve üç bot zorluğu bulunur. Süre bittiğinde en çok eleme yapan kazanır. Eşitlikte daha az ölüm öne geçer.
 
 **Telefon** — Solda hareket edin, sağda sürükleyerek bakın. Büyük daire ateş eder, hedef simgesi yakınlaştırır, dairesel ok şarjör değiştirir. Tam ekran ve yatay kilit tarayıcı desteğine bağlıdır.
 

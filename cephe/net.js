@@ -77,6 +77,9 @@ async function connect() {
   $("lobby").showModal();
   $("share").onclick = async () => {
     let url = location.href.split("#")[0] + "#" + id;
+    $("invite").hidden = false;
+    $("invite").value = url;
+    $("invite").select();
     try {
       await navigator.clipboard.writeText(url);
       $("share").textContent = "KOPYALANDI ✓";

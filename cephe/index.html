@@ -92,6 +92,14 @@
       <small>ÖZEL ODA • 6 OYUNCU</small>
       <h2 id="roomid"></h2>
       <button id="share">DAVET LİNKİNİ KOPYALA</button>
+      <input
+        hidden
+        id="invite"
+        readonly
+        aria-label="Davet bağlantısı"
+        onclick="this.select()"
+        style="width: 100%; user-select: text; font-size: 12px"
+      />
       <p id="players"></p>
       <button id="launch" class="gold">MAÇI BAŞLAT</button
       ><button onclick="exit()">AYRIL</button>
@@ -119,8 +127,8 @@
     <script src="vendor/app.js"></script>
     <script src="vendor/auth.js"></script>
     <script src="vendor/database.js"></script>
-    <script src="net.js"></script>
-    <script src="arena.js"></script>
+    <script src="net.js?v=2"></script>
+    <script src="arena.js?v=2"></script>
     <script src="game.js"></script>
   </body>
 </html>

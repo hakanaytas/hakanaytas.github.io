@@ -100,10 +100,21 @@ function preview(c, i) {
 }
 async function setup(i, w) {
   blocks = plan(i);
-  render = new T.WebGLRenderer({
-    antialias: true,
-    powerPreference: "high-performance",
-  });
+  const canvas = document.createElement("canvas");
+  if (
+    !canvas.getContext("webgl2", { antialias: true }) &&
+    !canvas.getContext("webgl", { antialias: true })
+  )
+    return setupCanvas(i);
+  try {
+    render = new T.WebGLRenderer({
+      canvas,
+      antialias: true,
+      powerPreference: "high-performance",
+    });
+  } catch {
+    return setupCanvas(i);
+  }
   document.body.append(render.domElement);
   render.autoClear = false;
   scene = new T.Scene();
@@ -342,6 +353,7 @@ async function setup(i, w) {
   gun.add(flash);
 }
 function draw() {
+  if (render.paint) return render.paint();
   let t = performance.now(),
     fov = zoom ? (wp === 2 ? 23 : 43) : 66;
   cam.fov = fov;
@@ -412,4 +424,204 @@ function draw() {
   render.render(scene, cam);
   render.clearDepth();
   if (!zoom || wp !== 2) render.render(layer, eye);
+}
+
+// Software projection for devices without a WebGL driver.
+async function setupCanvas(index) {
+  let c = document.createElement("canvas"),
+    g = c.getContext("2d");
+  document.body.append(c);
+  onresize = () => {
+    let ratio = Math.min(
+      1050 / innerWidth,
+      680 / innerHeight,
+      devicePixelRatio,
+    );
+    c.width = innerWidth * ratio;
+    c.height = innerHeight * ratio;
+    c.style.width = "100vw";
+    c.style.height = "100dvh";
+  };
+  onresize();
+  let [tex, men] = await Promise.all(
+    ["doku.webp", "tim.webp"].map(async (src) => {
+      let img = new Image();
+      img.src = src;
+      await img.decode();
+      return img;
+    }),
+  );
+  let [, sky, tint] = maps[index],
+    depth = new Float32Array(1100);
+  render = {
+    domElement: c,
+    paint() {
+      let W = c.width,
+        H = c.height,
+        f =
+          (H * 0.5) / Math.tan(((zoom ? (wp === 2 ? 23 : 43) : 66) * pi) / 360),
+        mid = H * 0.5 + Math.tan(pitch) * f + sin(step) * 2,
+        S = sin(me.a),
+        C = cos(me.a);
+      let bg = g.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, sky);
+      bg.addColorStop(0.6, index === 5 ? "#535566" : "#f0d9b9");
+      bg.addColorStop(1, "#998777");
+      g.fillStyle = bg;
+      g.fillRect(0, 0, W, H);
+      let ground = g.createLinearGradient(0, mid, 0, mid + H * 0.65);
+      ground.addColorStop(0, "#b3aa97");
+      ground.addColorStop(1, index === 2 ? "#dae1ed" : "#493f36");
+      g.fillStyle = ground;
+      g.fillRect(0, mid, W, H * 4);
+      for (let k = 1; k < 55; k++) {
+        g.fillStyle = "#0002";
+        g.fillRect(0, mid + (1.52 * f) / k, W, 1);
+      }
+      const stride = 2;
+      for (let u = 0; u < W; u += stride) {
+        let t = (u - W / 2) / f,
+          dx = C * t - S || 1e-7,
+          dz = -C - S * t || 1e-7,
+          best = 100,
+          obj,
+          side;
+        for (let o of blocks) {
+          let a = (o.x - me.x) / dx,
+            b = (o.z - me.z) / dz,
+            da = Math.abs(o.w / 2 / dx),
+            db = Math.abs(o.d / 2 / dz),
+            d = Math.max(a - da, b - db);
+          if (d > 0 && d < best && d <= Math.min(a + da, b + db)) {
+            best = d;
+            obj = o;
+            side = a - da > b - db;
+          }
+        }
+        depth[u] = best;
+        if (!obj) continue;
+        let { x, z, k, h, w, d } = obj,
+          crate = k === 4,
+          stone = k === 2 && [1, 3, 6].includes(index),
+          height = (f * h) / best,
+          y = mid + ((1.52 - h) * f) / best;
+        let a = side ? (me.z + best * dz - z) / d : (me.x + best * dx - x) / w;
+        let sx = (a + 0.5) * (crate ? 1 : Math.ceil((side ? d : w) / 4));
+        g.drawImage(
+          tex,
+          (crate || stone ? 512 : 0) + 5 + (sx - Math.floor(sx)) * 499,
+          stone ? 6 : 520,
+          2,
+          494,
+          u,
+          y,
+          stride,
+          height,
+        );
+        g.globalAlpha = crate ? 0.05 : 0.44;
+        g.fillStyle = stone ? tint : k % 2 ? tint : "#384c54";
+        g.fillRect(u, y, stride, height);
+        g.globalAlpha = Math.min(0.64, (side ? 0.25 : 0.02) + best * 0.009);
+        g.fillStyle = "#0a1623";
+        g.fillRect(u, y, stride, height);
+        g.globalAlpha = 1;
+        g.fillStyle = "#273036";
+        g.fillRect(u, y, stride, height * 0.035);
+        g.fillRect(u, y + height * 0.965, stride, height * 0.035);
+      }
+      let others = [];
+      for (let p of Object.values(team)) {
+        if (p === me || !p.hp) continue;
+        let dx = p.x - me.x,
+          dz = p.z - me.z,
+          d = -dx * S - dz * C;
+        if (d > 0.15)
+          others.push({ p, d, u: W / 2 + (f * (dx * C - dz * S)) / d });
+      }
+      for (let { p, d, u } of others.sort((a, b) => b.d - a.d)) {
+        let size = f / d,
+          left = u - size * 0.5,
+          y = mid - 0.4 * size,
+          j =
+            cos(Math.atan2(me.x - p.x, me.z - p.z) - p.a) > 0
+              ? 3
+              : sin(performance.now() * 0.013) > 0
+                ? 1
+                : 0;
+        g.save();
+        g.beginPath();
+        for (
+          let i = Math.max(0, Math.floor(left / 2) * 2);
+          i < Math.min(W, left + size);
+          i += stride
+        )
+          if (depth[i] > d) g.rect(i, 0, stride, H);
+        g.clip();
+        g.drawImage(
+          men,
+          [0, 442, 0, 1410][j],
+          40,
+          [430, 355, 0, 360][j],
+          806,
+          left,
+          y,
+          size,
+          size * 1.93,
+        );
+        g.restore();
+      }
+      if (zoom && wp === 2) return;
+      g.save();
+      g.translate(W * 0.5, H * 0.5);
+      g.scale(H / 400, H / 400);
+      g.translate(
+        zoom ? -28 : sin(step) * 3,
+        loading > 0 ? 120 : kick * 12 + cos(step) * 2,
+      );
+      function poly(color, ...points) {
+        g.fillStyle = color;
+        g.beginPath();
+        for (let i = 0; i < points.length; i += 2)
+          g.lineTo(points[i], points[i + 1]);
+        g.closePath();
+        g.fill();
+      }
+      if (kick > 0.65) poly("#ffd983", 18, 48, -2, 4, 26, 23, 38, -5, 44, 48);
+      poly("#171c20", 17, 30, 38, 30, 254, 205, 75, 205);
+      poly(
+        ["#535855", "#353b44", "#916e46"][wp],
+        28,
+        45,
+        47,
+        45,
+        243,
+        200,
+        120,
+        200,
+      );
+      poly("#0e1216", 30, 44, 51, 44, 254, 190, 159, 188);
+      for (let j = 0; j < 18; j++) {
+        let n = j * 6;
+        poly(
+          "#4a5052",
+          33 + n,
+          46 + n,
+          51 + 1.5 * n,
+          46 + n,
+          54 + 1.5 * n,
+          49 + n,
+          36 + n,
+          49 + n,
+        );
+      }
+      poly("#423e31", -37, 210, 30, 102, 67, 99, 86, 144, 48, 210);
+      poly("#232527", 19, 125, 22, 83, 55, 74, 84, 114, 68, 142);
+      g.lineWidth = 9;
+      g.strokeStyle = "#242729";
+      g.strokeRect(49, 36, 53, 47);
+      g.fillStyle = "orange";
+      g.fillRect(71, 57, 4, 4);
+      g.restore();
+    },
+  };
 }
