@@ -2,9 +2,9 @@
 
 **Baskın basanındır.**
 
-Hakan Aytaş • [Oyna](https://hakanaytas.github.io/cephe/?v=13)
+Hakan Aytaş • [Oyna](https://hakanaytas.github.io/cephe/?v=14)
 
-Tarayıcı tabanlı, 5’e 5 takım FPS oyunu. Klasörü bir HTTP sunucusuyla açın. WebGL bulunmadığında oyun otomatik olarak Canvas moduna geçer. İki arena, üç pakette on iki silah ve üç bot zorluğu bulunur. Takım maçında süre bittiğinde en çok eleme yapan takım kazanır. Puanlar eşitse maç berabere biter. Dost ateşi kapalıdır.
+Tarayıcı tabanlı, 5’e 5 takım FPS oyunu. Klasörü bir HTTP sunucusuyla açın. WebGL bulunmadığında oyun otomatik olarak Canvas moduna geçer. Dört arena, üç pakette on iki silah ve üç bot zorluğu bulunur. Takım maçında süre bittiğinde en çok eleme yapan takım kazanır. Puanlar eşitse maç berabere biter. Dost ateşi kapalıdır.
 
 **Telefon** — Solda hareket edin, sağda sürükleyerek bakın. Büyük daire ateş eder, hedef simgesi yakınlaştırır, dairesel ok şarjör değiştirir. Tam ekran ve yatay kilit tarayıcı desteğine bağlıdır.
 
@@ -24,7 +24,7 @@ Aktif Odalar ekranında açık odaların harita, oyuncu sayısı ile maç durumu
 
 ## İkmal ve maç raporu
 
-Oyuncu adları takım renginde görünür. Her iki haritada da eğimli yan yollar, iki köprü altı ve altı ikmal noktası bulunur. Telefonun titreşim desteği varsa yakındaki patlamalar titreşim verir. Aynı alt geçitte etki güçlenir. Ayarlardan sarsıntıyı kapatabilirsiniz.
+Oyuncu adları takım renginde görünür. Haritalarda eğimli yan yollar ve altı ikmal noktası bulunur. Telefonun titreşim desteği varsa yakındaki patlamalar titreşim verir. Aynı alt geçitte etki güçlenir. Ayarlardan sarsıntıyı kapatabilirsiniz.
 
 Bomba simgesi veya G ile bomba atın. Maça üç bombayla başlarsınız. Yeniden doğmak bombaları yenilemez. Bıçak simgesi veya V ile yakındaki rakibe 65 hasar verirsiniz. Altın işaretli sandıkların yanına giderek bir şarjör ve bir bomba alabilirsiniz. En fazla üç yedek şarjör ve üç bomba taşıyabilirsiniz. Sandık 22 saniye sonra yeniden kullanılabilir.
 
@@ -55,3 +55,11 @@ Maçtan önce 15 ajandan birini seçin. Ajanın görünümü ve yürüyüşü de
 Silah Değiştir düğmesinden Klasik, Neon veya Fırtına paketini açıp silahların şarjör kapasitesini, hasarını ve atış hızını karşılaştırabilirsiniz. Aynı odadaki herkesin güncel sürümü açması önerilir.
 
 Menü müziği ve ortama özgü sesler ilk dokunuşla başlar. Ayarlar ekranında iki ses seviyesini ayrı ayrı ayarlayabilirsiniz. Müzik maçta durur.
+
+## Diyarbakır • Mahalle ve köprü
+
+Yeşil Duvar, dar sokaklar ve avlu geçişleriyle yakın mesafe maçlarına uygundur. İstasyon Köprüsü’nde geniş kavşak, yükselen yol, araçlar ve iki yan geçit bulunur. İki harita da sokak görüntülerinden esinlenen özgün oyun düzenleridir. Binaların ölçüleri ve yolların bağlantıları oynanışa göre tasarlandı. Ayrıntılı çevre modelleri WebGL ile görünür. Canvas modunda daha sade çizim kullanılır.
+
+![Yeşil Duvar](yesil-oyun.webp)
+
+![İstasyon Köprüsü](istasyon-oyun.webp)

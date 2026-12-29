@@ -122,7 +122,10 @@ async function browse() {
         let update = () => {
           let rows = Object.entries(snap.val() || {})
             .filter(
-              ([id, v]) => Number.isInteger(v.m) && maps[v.m] && Date.now() + serverOffset - v.t < 85000,
+              ([id, v]) =>
+                Number.isInteger(v.m) &&
+                maps[v.m] &&
+                Date.now() + serverOffset - v.t < 85000,
             )
             .sort((a, b) => Number(a[1].s) - Number(b[1].s) || b[1].n - a[1].n);
           $("counts").textContent =

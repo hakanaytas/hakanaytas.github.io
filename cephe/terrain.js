@@ -10,14 +10,15 @@ function elevation(x, z) {
     const t = clamp01((v - 17.5) / 8);
     return t * t * (3 - 2 * t);
   };
+  if (mi === 3) return 2.35 * slope(z + 10) - 1.15 * slope(x);
   return 2.65 * slope(-x) - 1.85 * slope(x) + 1.65 * slope(Math.abs(z));
 }
 const groundAt = (p) => elevation(p.x, p.z);
 function extendMap(i, original) {
   let list = original.slice(4);
-  west = [14, 10][i];
-  east = [12, 14][i];
-  north = [11, 13][i];
+  west = [14, 10, 11, 15][i];
+  east = [12, 14, 13, 14][i];
+  north = [11, 13, 10, 14][i];
   floorZones = [
     [0, 0, 40, 40],
     [-25, 0, 10, west * 2],
@@ -48,6 +49,7 @@ function extendMap(i, original) {
       });
       list.push({ x: j * (north - 3), z: sign * 22.5, w: 2, d: 2, h: 2, k: 4 });
     }
+    if (i === 2) continue;
     let z = sign * ((i % 3) - 1) * 2;
     let roof = {
       x: sign * 24,
@@ -96,7 +98,8 @@ function addTerrain(tex, box, i) {
       mesh,
       new T.MeshLambertMaterial({
         map,
-        color: i === 2 ? 0xffffff : i % 2 ? 0xffe2bf : 0xb9bfbd,
+        color:
+          i === 3 ? 0x74777d : i === 2 ? 0xffe4ca : i % 2 ? 0xffe2bf : 0xb9bfbd,
       }),
     );
     surface.position.set(x, 0, z);

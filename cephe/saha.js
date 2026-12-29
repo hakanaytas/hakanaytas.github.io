@@ -1,8 +1,5 @@
 // Articulated poses in metres, shared by WebGL and the software renderer.
-const places = [
-  "İSTANBUL",
-  "DİYARBAKIR",
-];
+const places = ["İSTANBUL", "DİYARBAKIR", "DİYARBAKIR", "DİYARBAKIR"];
 const poses = new Map();
 function pose(p, t) {
   const k = agentIndex(p.agent),
@@ -471,6 +468,7 @@ function scenery(i, box) {
   let basalt = i === 1,
     stone = basalt ? 0x585963 : 0xd5c59e;
   blocks.forEach(({ x, z, w, d, h, k }, j) => {
+    if (blocks[j].tile != null || blocks[j].stairs || blocks[j].car) return;
     if (k === 0 || Math.abs(x) > 18 || Math.abs(z) > 18) {
       const steps = Math.ceil(Math.max(w, d) / 1.5),
         dx = w > d ? w / steps : 0,

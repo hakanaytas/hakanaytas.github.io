@@ -41,6 +41,12 @@ function panel(id) {
   $(id).showModal();
 }
 function city(el, i) {
+  el.style.backgroundImage = i >= 2 ? 'url("semt.webp")' : "";
+  el.style.backgroundSize = i >= 2 ? "100% 200%" : "";
+  if (i >= 2) {
+    el.style.backgroundPosition = "50% " + (i - 2) * 100 + "%";
+    return;
+  }
   el.style.backgroundPosition =
     (i % 2) * 100 + "% " + (Math.floor(i / 2) * 100) / 3 + "%";
 }
@@ -116,8 +122,10 @@ function pick(map, pack = Math.floor(wp / 4)) {
     }
     el.prepend(pic);
     el.onclick = () => {
-      if (map) { mi = i; menuAudio.update(); }
-      else {
+      if (map) {
+        mi = i;
+        menuAudio.update();
+      } else {
         wp = i;
         rememberChoice("gun", i);
       }
@@ -231,7 +239,8 @@ function clear(a, b, r = 0) {
     dz = b.z - a.z || 1e-8;
   if (
     r < 0.1 &&
-    (Math.abs(a.x) > 17 ||
+    (mi === 3 ||
+      Math.abs(a.x) > 17 ||
       Math.abs(a.z) > 17 ||
       Math.abs(b.x) > 17 ||
       Math.abs(b.z) > 17)
@@ -820,7 +829,7 @@ onpointerup = onpointercancel = (e) => {
 };
 
 function openLink() {
-  $("gameURL").value = location.origin + location.pathname + "?v=13";
+  $("gameURL").value = location.origin + location.pathname + "?v=14";
   $("sendGame").hidden = !navigator.share;
   $("copyGame").textContent = "LİNKİ KOPYALA";
   panel("linkBox");

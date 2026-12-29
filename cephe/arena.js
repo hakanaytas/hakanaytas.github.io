@@ -5,16 +5,10 @@ const T = THREE,
   cos = Math.cos,
   dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const maps = [
-  [
-    "Boğaz İskelesi",
-    "#92becb",
-    "#dc7041",
-  ],
-  [
-    "Sur İçi",
-    "#ecc78e",
-    "#eec58d",
-  ],
+  ["Boğaz İskelesi", "#92becb", "#dc7041"],
+  ["Sur İçi", "#ecc78e", "#eec58d"],
+  ["Yeşil Duvar", "#87bcef", "#e5b27a"],
+  ["İstasyon Köprüsü", "#aacde3", "#b4bec6"],
 ];
 function plan(i) {
   let blocks = [],
@@ -23,6 +17,7 @@ function plan(i) {
     add(s, 0, 1, 40, 0.97, 0);
     add(0, s, 40, 1, 0.97, 0);
   }
+  if (i >= 2) return blocks.concat(districtPlan(i));
   const house = (x, z, w, d, h, k) => add(x, z, w, d, h, k + 7);
   if (i === 0) {
     house(-14, -6, 6, 7, 6, 0);
@@ -148,11 +143,11 @@ async function setup(i, w) {
   strip
     .getContext("2d")
     .drawImage(
-      panorama.image,
-      (i % 2) * 887 + 2,
-      Math.floor(i / 2) * 221.75 + 3,
-      883,
-      216,
+      i >= 2 ? await districtPhoto() : panorama.image,
+      i === 2 ? 0 : i === 3 ? 80 : (i % 2) * 887 + 2,
+      i >= 2 ? 516 : 3,
+      i === 2 ? 670 : i === 3 ? 730 : 883,
+      i === 2 ? 202 : i === 3 ? 287 : 216,
       0,
       0,
       884,
@@ -237,6 +232,7 @@ async function setup(i, w) {
       new T.Matrix4().makeScale(w, h, d).setPosition(x, y, z),
     );
   }
+  if (i >= 2) await districtArt(tex, box, i);
   addTerrain(tex, box, i);
   box(
     0,
@@ -363,6 +359,8 @@ async function setupCanvas(index) {
       return img;
     }),
   );
+  const tiles = index >= 2 ? await neighborhoodTiles() : null;
+  const localSky = index >= 2 ? await districtPhoto() : null;
   let [, sky, tint] = maps[index],
     depth = new Float32Array(1100);
   render = {
@@ -457,9 +455,9 @@ async function setupCanvas(index) {
           g.scale(-1, 1);
         }
         g.drawImage(
-          pano,
-          (index % 2) * 887 + 3,
-          Math.floor(index / 2) * 221.75 + 3,
+          localSky || pano,
+          localSky ? 0 : (index % 2) * 887 + 3,
+          localSky ? 517 : 3,
           881,
           216,
           0,
@@ -513,7 +511,38 @@ async function setupCanvas(index) {
           y = mid + ((1.52 + groundAt(me) - groundAt(obj) - h) * f) / best;
         let a = side ? (me.z + best * dz - z) / d : (me.x + best * dx - x) / w;
         let sx = (a + 0.5) * (crate ? 1 : Math.ceil((side ? d : w) / 4));
-        if (k >= 7) {
+        if (obj.car) {
+          let u0 = a + 0.5;
+          let front = side === !!obj.cross;
+          let van = obj.car === 2;
+          let tint = ["", "#dddcd4", "#eeeadd", "#55677a", "#f8a913"][obj.car];
+          g.fillStyle = tint;
+          g.fillRect(u, y, stride, height * 0.88);
+          if (u0 > 0.065 && u0 < 0.935 && (front || Math.abs(a) > 0.035)) {
+            g.fillStyle = "#304352";
+            g.fillRect(u, y + height * 0.08, stride, height * 0.34);
+          }
+          g.fillStyle = "#242628";
+          g.fillRect(u, y + height * 0.84, stride, height * 0.16);
+          if (front) {
+            g.fillStyle = Math.abs(a) > 0.25 ? "#fbdfab" : "#474540";
+            g.fillRect(u, y + height * 0.61, stride, height * 0.12);
+          }
+        } else if (obj.tile != null) {
+          const tile = tiles[obj.tile],
+            pos = (side ? (dx > 0 ? a : -a) : dz < 0 ? a : -a) + 0.5;
+          g.drawImage(
+            tile,
+            Math.min(510, pos * 512),
+            0,
+            2,
+            512,
+            u,
+            y,
+            stride,
+            height,
+          );
+        } else if (k >= 7) {
           let face = k - 7,
             ratio = side ? 1 - a - 0.5 : a + 0.5;
           g.drawImage(
