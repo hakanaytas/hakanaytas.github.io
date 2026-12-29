@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Tam Tadım • Kendi lezzetini yap</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:#fffaf1;color:#322018;font:16px Arial,sans-serif;--r:#df3822;--line:#eddfce}button,a,input,textarea{font:inherit;color:inherit}button,a{border:0;cursor:pointer;font-weight:700;background:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:transform .15s}button:active{transform:scale(.94)}button:disabled{opacity:.43;cursor:default}svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}header,nav,main,.bar,.row{display:flex;align-items:center;gap:12px}header,nav,main{margin:auto;max-width:1170px;padding:0 24px}header{height:84px}.logo,h1,h2{font-family:'Arial Rounded MT Bold',Arial,sans-serif;font-weight:1000;letter-spacing:-.055em;margin:0}.logo{color:var(--r);font-size:32px;font-style:italic;letter-spacing:-2px;display:flex;align-items:center;gap:6px;-webkit-text-stroke:1px}.logo svg{width:42px;height:42px;transform:rotate(-12deg)}.push{margin-left:auto}.red,.dark,.circle,.step{border-radius:50px;padding:0 20px;height:46px;color:white;background:var(--r)}.dark{background:#322018}.dark b{color:#322018;background:#ffca43;padding:4px 7px;border-radius:20px;font-size:13px}.circle{padding:0;width:40px;height:40px;color:#322018;background:white;border:1px solid var(--line)}
+nav{margin:10px auto 24px}nav button{flex:1;background:white;border:1px solid var(--line);border-radius:19px;height:78px;font-size:19px;gap:14px}nav img{width:60px;mix-blend-mode:multiply}button.on{background:#fff0e8;color:#c52a14;border-color:var(--r);box-shadow:inset 0 0 0 1px var(--r)}
+main{align-items:stretch;gap:38px}.stage{flex:1;min-width:0;position:relative;border-radius:32px;background:radial-gradient(circle,#ffe593,#ffc239);overflow:hidden;display:grid;place-items:center;min-height:530px}.stage:after{content:'';position:absolute;bottom:0;width:100%;height:28px;background:repeating-conic-gradient(#fff6 0 25%,transparent 0 50%) 0 0/28px 28px}
+#dish{width:85%;touch-action:none;filter:drop-shadow(0 13px 8px #77240051);z-index:1;margin:55px 0 73px}.tools,.hint{position:absolute;display:flex;align-items:center;gap:7px;z-index:2}.tools{top:17px;right:18px;left:18px}.tools strong{background:#fff9e9;padding:10px 16px;border-radius:30px;font-size:19px}.tools button{border:0}.hint{bottom:42px;font-weight:bold;font-size:14px;pointer-events:none}.doodle{position:absolute;width:100%;height:100%;stroke:white;stroke-width:4;opacity:.85}
+section{flex:1;min-width:0;padding:10px 0;display:flex;flex-direction:column}h1{font-size:clamp(32px,3.35vw,48px)}h1 span{color:var(--r)}p{line-height:1.5;color:#795f50;margin:8px 0 16px}.tabs{display:flex;border-bottom:2px solid var(--line);gap:22px;margin-bottom:16px}.tabs button{padding:12px 2px;border-bottom:3px solid transparent;margin-bottom:-2px}.tabs .active{color:var(--r);border-color:currentColor}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;align-content:start;flex:1}.tile{position:relative;flex-direction:column;border:1px solid var(--line);border-radius:17px;background:white;font-size:13px;gap:5px;padding:10px 0;touch-action:none;user-select:none}.tile img{width:60%;max-width:61px;pointer-events:none;filter:drop-shadow(0 3px 2px #56240024)}.tile b{position:absolute;right:-3px;top:-5px;background:var(--r);color:white;border-radius:14px;min-width:21px;line-height:21px}.tile:hover{border-color:#ee917c}.bar{margin-top:20px}.step{background:white;border:1px solid var(--line);color:inherit;display:flex;align-items:center;padding:0;height:55px}.step button{width:42px;height:100%;font-size:21px}.step strong{min-width:20px;text-align:center}.bar .red{height:55px;flex:1;font-size:17px}.bar b{border-left:1px solid #fff7;padding-left:12px;margin-left:5px;white-space:nowrap}footer{text-align:center;padding:25px;color:#987965;font-size:13px}
+dialog{width:min(94%,480px);max-height:90dvh;border:0;border-radius:24px;padding:24px;background:#fffaf1;color:inherit}dialog::backdrop{background:#28150888;backdrop-filter:blur(4px)}.line{border-bottom:1px solid var(--line);padding:15px 0;font-size:14px}.line img{width:85px}.line div{flex:1}.line small{display:block;line-height:1.5;margin:6px 0;color:#765540}.line button{color:var(--r);padding:6px}.wide,input,textarea{width:100%;margin-top:12px}input,textarea{border:1px solid #d7c8b8;border-radius:12px;padding:12px;background:white}.green{background:#14784b}#msg{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#322018;color:white;padding:13px 20px;border-radius:25px;z-index:6;pointer-events:none;white-space:nowrap}#ghost{position:fixed;width:62px;transform:translate(-50%,-65%);z-index:9;pointer-events:none;filter:drop-shadow(0 7px 6px #5322)}
+@media(max-width:850px){
+header,nav,main{padding:0 14px;max-width:580px}header{height:61px;gap:7px}.logo{font-size:25px}.logo svg{width:32px;height:32px}.dark{height:38px;font-size:13px;padding:0 12px;gap:5px}.circle{width:35px;height:35px}nav{gap:7px;margin:2px auto 10px}nav button{flex-direction:column;height:68px;gap:1px;font-size:13px;border-radius:15px}nav img{width:40px}main{display:block}.stage{border-radius:23px;min-height:0;height:clamp(235px,37dvh,390px);position:sticky;top:0;z-index:3}#dish{margin:0 0 29px;width:min(75%,clamp(198px,32dvh,345px))}.tools{inset:10px 10px auto;align-items:flex-start}.tools strong{font-size:14px;padding:8px 10px}.tools button:last-child{position:absolute;right:0;top:42px}.hint{bottom:21px;font-size:12px}.stage:after{height:12px;background-size:24px 24px}.doodle{stroke-width:5}section{padding:4px 0}h1,section>p{display:none}.tabs{margin-bottom:11px}.tabs button{font-size:15px;padding:11px 0}#grid{gap:7px;grid-template-columns:repeat(4,1fr)}.tile{font-size:12px;padding:6px 0;border-radius:14px;gap:2px}.tile img{width:45px}.bar{position:fixed;bottom:0;left:0;right:0;z-index:4;background:#fffaf1;padding:10px 14px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -4px 20px #65320010;gap:8px}.bar .red,.step{height:50px;font-size:15px;padding:0 5px;gap:4px}.step button{width:30px}.bar b{padding-left:7px}.bar svg{width:18px}footer{padding-bottom:105px}}
+@media(max-width:360px){.bar svg,.dark svg{display:none}.tile{font-size:11px}}
+</style>
+<header><div class="logo"><svg viewBox="0 0 32 32"><path d="M7 21C-2 19 0 6 9 8C11 0 22 0 23 8C33 6 34 20 25 21V28Q16 31 7 28Z M7 24H25 M13 21L12 16 M19 21L20 16" stroke-width="2.6"/></svg>Tam Tadım</div><button class="circle push" aria-label="Bilgi" onclick="info()" id="about"></button><button class="dark" onclick="basket()" id="cart"></button></header>
+<nav id="nav"></nav>
+<main><div class="stage">
+<svg class="doodle" viewBox="0 0 500 500" preserveAspectRatio="none"><path d="M48 110q14 0 17-22q2 21 16 22q-16 2-17 21q-2-20-16-21M435 370q15 0 18-20q1 19 17 20q-16 2-18 22q-2-21-17-22M46 361l-14 7m22 6-10 14m25-8-2 13M417 108l7-15m5 24 15-10M31 239q-19-20-19 0t19 24q31-30 14-33q-9-1-14 9"/></svg>
+<div class="tools"><strong id="price"></strong><button class="circle push" id="undo" aria-label="Geri al" onclick="back()"></button><button class="circle" id="clearAll" aria-label="Malzemeleri temizle" onclick="change([])"></button></div>
+<canvas width="720" height="720" id="dish" aria-label="Yemeğini burada hazırla"></canvas><div class="hint" id="hint"></div></div>
+<section><h1 id="title"></h1><p id="desc"></p><div class="tabs"><button id="ings" onclick="tab(false)">Malzemeler</button><button id="sauces" onclick="tab(true)">Soslar</button></div><div id="grid"></div><div class="bar"><div class="step"><button aria-label="Azalt" onclick="qty(-1)">−</button><strong id="num"></strong><button aria-label="Artır" onclick="qty(1)">+</button></div><button class="red" onclick="add()" id="addBtn"></button></div></section></main>
+<footer><button onclick="info()">CodeBug Limited · Hakan Aytaç</button></footer>
+<dialog id="modal"></dialog><div hidden id="msg"></div><img hidden id="ghost">
+<script src="assets.js"></script>
+<script>
+const $=id=>document.getElementById(id),icons={cart:'M2 4h3l3 12h11l3-9H6M10 20h.1m8 0h.1',undo:'M3 10l6-6m-6 6 6 6M4 10h10q8 0 7 6t-10 5',clearAll:'M3 6h18M6 6l1 15h10l1-15M9 6V3h6v3m-5 4v7m4-7v7',about:'M12 11v6m0-10v.2M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0',plus:'M12 3v18M3 12h18',close:'M6 6l12 12M6 18L18 6',hand:'M8 13V5a2 2 0 0 1 4 0v6q2-3 4 0q6-1 5 5l-2 6H9l-6-8q-1-4 5-1'}
+function icon(k){return '<svg viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>'}
+for(let k of ['undo','clearAll','about'])$(k).innerHTML=icon(k)
+const products=['Pizza','Tost','Burger','Dürüm'],bases=['Mozzarella ve domates sosu','Kaşarlı tost ekmeği','Dana köfte ve cheddar','Izgara tavuklu lavaş'],prices=[220,115,195,155],names=['Sucuk','Mantar','Zeytin','Biber','Mısır','Domates','Fesleğen','Soğan','Turşu','Mozzarella','Marul','Tavuk','Cheddar','Ketçap','Mayonez','Hardal','Barbekü','Acı sos'],colors=['#dc2411','#fff4cd','#ffbc00','#703019','#ff5921'],sizes=[.18,.16,.1,.19,.11,.22,.14,.2,.14,.16,.27,.21,.33],pics=[],urls=[],c=$('dish'),ctx=c.getContext('2d'),dlg=$('modal')
+let p=0,states=products.map(()=>({a:[],h:[],q:1})),s=states[0],sauce=-1,drag=null,cart=[],editing=-1,timer
+try{cart=JSON.parse(localStorage.tadim2||'[]')}catch{}
+function say(t){$('msg').textContent=t;$('msg').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('msg').hidden=true,1800)}
+async function init(){
+let imgs=await Promise.all(files.map(async src=>{let i=new Image;i.src=src;await i.decode();return i}))
+for(let j=-1;j<16;j++){
+let el=document.createElement('canvas'),w=el.width=el.height=j<0?512:256,x=el.getContext('2d')
+if(j<0)x.drawImage(imgs[0],0,0);else x.drawImage(imgs[1],j%4*256,Math.floor(j/4)*256,256,256,0,0,256,256)
+let d=x.getImageData(0,0,w,w),a=d.data
+for(let i=0;i<a.length;i+=4){let m=Math.min(a[i],a[i+1],a[i+2]);a[i+3]=Math.max(0,Math.min(255,(249-m)*9))}
+x.putImageData(d,0,0);pics.push(el);urls.push(el.toDataURL())
+}
+$('nav').innerHTML=products.map((n,i)=>'<button onclick="choose('+i+')"><img alt="" src="'+urls[i]+'">'+n+'</button>').join('')
+choose(0);save()
+}
+function choose(i){if(i!==p)editing=-1;p=i;s=states[p];[...$('nav').children].forEach((b,j)=>b.classList.toggle('on',j===p))
+$('title').innerHTML=['Pizzanı','Tostunu','Burgerini','Dürümünü'][p]+' <span>hazırla!</span>';$('desc').textContent=bases[p]+' • Malzemeler fiyata dahil.';$('price').textContent=prices[p]+' ₺';tab(false);qty(0);paint()}
+function tab(b){sauce=-1;$('ings').className=b?'':'active';$('sauces').className=b?'active':'';let list=b?[13,14,15,16,17]:[0,1,2,3,4,5,6,7,8,9,10,11,12]
+$('grid').innerHTML=list.map(i=>'<button class="tile" data-i="'+i+'">'+(b?'<svg style="width:50px;height:60px;stroke:#54210020" viewBox="0 0 50 70"><path fill="'+colors[i-13]+'" d="M22 2h6l2 13h5v7q8 4 7 14v26q0 5-6 5H14q-6 0-6-5V36q-1-10 7-14v-7h5z"/><path fill="white" d="M14 38h22v15H14zM15 16h20v6H15z"/></svg>':'<img draggable="false" alt="" src="'+urls[4+i]+'">')+names[i]+'<b hidden></b></button>').join('')
+for(let el of $('grid').children){let i=+el.dataset.i;el.onpointerdown=e=>{if(i<13)start(e,{i,from:true})};el.onclick=e=>{if(i>=13){sauce=sauce===i?-1:i;counts()}else if(!e.detail&&e.pointerType==null)place(i)}}
+counts()}
+function counts(){for(let el of $('grid').children){let i=+el.dataset.i,n=s.a.filter(o=>o.i===i).length;el.lastChild.hidden=!n;el.lastChild.textContent=n;el.classList.toggle('on',sauce===i)}
+$('hint').innerHTML=icon('hand')+(sauce>=0?names[sauce]+' için parmağınla çiz':$('sauces').className?'Sos seç, üzerine çiz':s.a.length?'Taşı veya silmek için dokun':'Malzemeye dokun veya sürükle')
+$('undo').disabled=!s.h.length;$('clearAll').disabled=!s.a.length}
+function qty(d){s.q=Math.max(1,Math.min(20,s.q+d));$('num').textContent=s.q;$('addBtn').innerHTML=icon('cart')+(editing<0?'Sepete ekle':'Güncelle')+'<b>'+s.q*prices[p]+' ₺</b>'}
+function render(x,k,list){
+let w=x.canvas.width;x.clearRect(0,0,w,w);x.drawImage(pics[k],0,0,w,w)
+for(let o of list){x.save();x.shadowColor='#48170066';x.shadowBlur=w*.008;x.shadowOffsetY=w*.006
+if(o.pts){x.lineJoin=x.lineCap='round';x.beginPath();o.pts.forEach(([a,b])=>x.lineTo(a*w,b*w));x.lineTo(o.pts.at(-1)[0]*w+.1,o.pts.at(-1)[1]*w);x.strokeStyle=colors[o.i-13];x.lineWidth=w*.029;x.stroke();x.shadowColor='transparent';x.strokeStyle='#ffffff44';x.lineWidth=w*.008;x.stroke()}
+else{let z=w*o.z;x.translate(o.x*w,o.y*w);x.rotate(o.r);x.drawImage(pics[4+o.i],-z/2,-z/2,z,z)}
+x.restore()}}
+function paint(list=s.a){render(ctx,p,list);counts()}
+function change(a){s.h.push(s.a);if(s.h.length>40)s.h.shift();s.a=a;paint()}
+function back(){if(s.h.length){s.a=s.h.pop();paint()}}
+function inside(x,y,r=0){return (p===1?Math.max(Math.abs(x-.5),Math.abs(y-.5)):.0+Math.hypot(x-.5,y-.5))<([.43,.415,.435,.45][p]-r)}
+function place(i,x,y){
+let z=sizes[i]*(p?1.28:1)
+if(x==null){let best=-1;for(let j=0;j<80;j++){let a=.12+Math.random()*.76,b=.12+Math.random()*.76;if(!inside(a,b,z*.4))continue;let score=Math.min(.55-Math.hypot(a-.5,b-.5)*.5,...s.a.filter(o=>!o.pts).map(o=>Math.hypot(a-o.x,b-o.y)-o.z*.4));if(score>best){best=score;x=a;y=b}}}
+if(!inside(x,y))return say('Malzemeyi yemeğin üzerine bırak')
+change([...s.a,{i,x,y,z,r:Math.random()*2-1}])}
+function point(e){let b=c.getBoundingClientRect();return [(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height]}
+function start(e,o){if(drag||e.button!==0)return;e.currentTarget.setPointerCapture(e.pointerId);drag={...o,id:e.pointerId,a:e.clientX,b:e.clientY}}
+c.onpointerdown=e=>{let [x,y]=point(e);if(!inside(x,y))return
+if(sauce>=0)start(e,{line:{i:sauce,pts:[[x,y]]}})
+else{let idx=s.a.findLastIndex(o=>!o.pts&&Math.hypot(x-o.x,y-o.y)<Math.max(.055,o.z*.46));if(idx>=0)start(e,{idx})}}
+window.onpointermove=e=>{let d=drag;if(!d||d.id!==e.pointerId)return
+let [x,y]=point(e);if(Math.hypot(e.clientX-d.a,e.clientY-d.b)>6)d.moved=true
+if(d.from&&d.moved){let g=$('ghost');if(g.hidden)g.src=urls[4+d.i];g.hidden=false;g.style.left=e.clientX+'px';g.style.top=e.clientY+'px'}
+else if(d.line&&inside(x,y)&&d.line.pts.length<600){d.line.pts.push([x,y]);render(ctx,p,[...s.a,d.line])}
+else if(d.idx!=null&&d.moved&&inside(x,y))render(ctx,p,s.a.map((o,i)=>i===d.idx?{...o,x,y}:o))}
+window.onpointerup=e=>{let d=drag;if(!d||d.id!==e.pointerId)return;drag=null;$('ghost').hidden=true;let [x,y]=point(e)
+if(d.from)d.moved?place(d.i,x,y):place(d.i)
+else if(d.line)change([...s.a,d.line])
+else if(!d.moved)change(s.a.filter((_,i)=>i!==d.idx))
+else if(inside(x,y))change(s.a.map((o,i)=>i===d.idx?{...o,x,y}:o))
+else paint()}
+window.onpointercancel=()=>{drag=null;$('ghost').hidden=true;paint()}
+function save(){try{localStorage.tadim2=JSON.stringify(cart)}catch{say('Sepet bu oturumda saklanıyor')}$('cart').innerHTML=icon('cart')+' Sepetim <b>'+cart.reduce((n,o)=>n+o.q,0)+'</b>'}
+function add(){let item={p,a:s.a,q:s.q},edit=editing>=0;if(edit)cart[editing]=item;else cart.push(item);editing=-1;save();s=states[p]={a:[],h:[],q:1};choose(p);if(edit)basket();else say('Sepete eklendi ✓')}
+function show(title,html){dlg.innerHTML='<div class="row"><h2>'+title+'</h2><button class="circle push" aria-label="Kapat" onclick="dlg.close()">'+icon('close')+'</button></div>'+html;if(!dlg.open)dlg.showModal()}
+function info(){show('Tam Tadım','<p>Malzemeye her dokunduğunda bir parça eklenir. İstersen sürükleyip yerini kendin seç. Parçaya dokunarak kaldırabilir, sosları parmağınla çizebilirsin.</p><p>Fiyatlar örnektir. Tüm malzemeler fiyata dahil. Siparişini WhatsApp üzerinden paylaşırken restoranı kendin seçersin.</p><strong>Hakan Aytaç · CodeBug Limited</strong>')}
+function recipe(o){return [bases[o.p],...names.map((n,i)=>{let k=o.a.filter(v=>v.i===i).length;return k?(i<13?k+' × ':'')+n:''}).filter(Boolean)].join(', ')}
+function preview(o){let el=document.createElement('canvas');el.width=el.height=220;render(el.getContext('2d'),o.p,o.a);return el.toDataURL()}
+let who='',note=''
+function edit(i){let o=cart[i]; states[o.p]={a:o.a,h:[],q:o.q};choose(o.p);editing=i;qty(0);dlg.close();window.scrollTo(0,0)}
+function adjust(i,d){let o=cart[i];if(d===0||o.q+d<1){cart.splice(i,1);if(editing===i){editing=-1;qty(0)}else if(editing>i)editing--}else o.q=Math.min(20,o.q+d);save();basket()}
+function total(){return cart.reduce((n,o)=>n+o.q*prices[o.p],0)}
+function basket(){
+if(!cart.length)return show('Sepetim','<p>Sepetin boş. İlk tarifini hazırla!</p><button class="wide red" onclick="dlg.close()">Menüye dön</button>')
+show('Sepetim',cart.map((o,i)=>'<div class="row line"><img src="'+preview(o)+'"><div><strong>'+products[o.p]+' · '+o.q*prices[o.p]+' ₺</strong><small>'+recipe(o)+'</small><button onclick="adjust('+i+',-1)">−</button> '+o.q+' <button onclick="adjust('+i+',1)">+</button><button onclick="edit('+i+')">Düzenle</button><button onclick="adjust('+i+',0)">Sil</button></div></div>').join('')+'<input id="who" maxlength="60" placeholder="Adın veya masa numaran" oninput="who=this.value"><textarea id="note" maxlength="240" placeholder="Sipariş notun" oninput="note=this.value"></textarea><h3>Toplam '+total()+' ₺</h3><small>WhatsApp’ta restoranı seçip mesajı gönder.</small><button class="red green wide" onclick="send()">Siparişi WhatsApp ile gönder</button><button class="wide" onclick="copyOrder(this)">Siparişi kopyala</button>')
+$('who').value=who;$('note').value=note}
+function order(){return ['Tam Tadım • Sipariş',who,...cart.map(o=>o.q+' adet '+products[o.p]+' ('+o.q*prices[o.p]+' ₺)\n'+recipe(o)),'Toplam '+total()+' ₺',note].filter(Boolean).join('\n\n')}
+function send(){window.open('https://wa.me/?text='+encodeURIComponent(order()),'_blank','noopener')}
+async function copyOrder(btn){try{await navigator.clipboard.writeText(order());btn.textContent='Kopyalandı ✓'}catch{let t=document.createElement('textarea');dlg.append(t);t.value=order();t.select()}}
+init()
+</script></html>
