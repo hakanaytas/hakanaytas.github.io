@@ -28,18 +28,56 @@ let room,
   lastNet = 0,
   lastPacket = 0,
   config;
+let ownerId;
+function lineup() {
+  let ids = Object.keys(live).sort(),
+    counts = [0, 0],
+    result = {};
+  ids.sort((a, b) => Number(b === ownerId) - Number(a === ownerId));
+  for (let id of ids) {
+    const side = live[id].pref;
+    if ((side === 0 || side === 1) && counts[side] < 5) {
+      result[id] = side;
+      counts[side]++;
+    }
+  }
+  for (let id of ids)
+    if (result[id] === undefined) {
+      let side = Number(counts[0] > counts[1]);
+      if (counts[side] < 5) {
+        result[id] = side;
+        counts[side]++;
+      }
+    }
+  return result;
+}
 function lobbyList() {
-  $("players").innerText =
-    Math.min(6, Object.keys(live).length) +
-    "/6 oyuncu" +
-    "  /  " +
+  let roster = lineup(),
+    ids = Object.keys(roster);
+  $("players").textContent =
+    ids.length +
+    "/10 oyuncu  •  " +
+    (10 - ids.length) +
+    " bot  •  " +
     config.min +
-    " dk  /  " +
-    config.count +
-    " bot\n\n" +
-    Object.values(live)
-      .map((x) => x.n)
-      .join("  •  ");
+    " dk";
+  for (let side of [0, 1]) {
+    let members = ids.filter((id) => roster[id] === side),
+      button = $("pick" + side);
+    button.textContent =
+      colors[side] +
+      "  " +
+      members.length +
+      "/5" +
+      (roster[uid] === side ? " ✓" : "") +
+      "\n" +
+      members.map((id) => (id === uid ? "★ " : "") + live[id].n).join(" • ");
+    button.disabled = members.length === 5 && roster[uid] !== side;
+    button.onclick = () =>
+      room
+        .child("p/" + uid)
+        .set(JSON.stringify({ n: nickname, w: wp, pref: side }));
+  }
 }
 function warn(s) {
   $("notice").innerText = s;
@@ -66,7 +104,7 @@ async function browse() {
     db.ref(".info/serverTimeOffset")
       .once("value")
       .then((s) => (serverOffset = s.val() || 0));
-    listRef = db.ref("directory");
+    listRef = db.ref("directory5");
     listRef.on(
       "value",
       (snap) => {
@@ -94,9 +132,9 @@ async function browse() {
             city(el.firstChild, v.m);
             el.querySelector("small").textContent = v.s ? "MAÇTA" : "BEKLİYOR";
             el.querySelector("strong").textContent = maps[v.m][0];
-            el.children[2].textContent = v.n + "/6 • " + v.b + " bot";
-            el.lastChild.textContent = v.n === 6 ? "DOLU" : "KATIL ›";
-            el.disabled = v.n >= 6;
+            el.children[2].textContent = v.n + "/10 • " + v.b + " bot";
+            el.lastChild.textContent = v.n === 10 ? "DOLU" : "KATIL ›";
+            el.disabled = v.n >= 10;
             el.onclick = () => {
               $("browser").close();
               $("nick").value = $("callsign").value;
@@ -128,8 +166,8 @@ function advertise() {
   publicListing
     .set({
       m: mi,
-      n: Math.min(6, Math.max(1, Object.keys(live).length)),
-      b: config.count,
+      n: Math.min(10, Math.max(1, Object.keys(live).length)),
+      b: Math.max(0, 10 - Object.keys(live).length),
       s: started,
       t: firebase.database.ServerValue.TIMESTAMP,
     })
@@ -149,26 +187,20 @@ async function delist() {
 }
 function reconcile() {
   if (!host || !playing) return;
-  for (let key in team) if (!team[key].bot && !live[key]) delete team[key];
+  for (let p of Object.values(team))
+    if (!p.bot && !live[p.id]) delete team[p.id];
+  fillBots();
   for (let [id, v] of Object.entries(live)) {
-    if (team[id] || Object.values(team).filter((p) => !p.bot).length >= 6)
-      continue;
-    let p = (team[id] = {
-      id,
-      n: v.n,
-      w: v.w,
-      bot: false,
-      life: 0,
-      hp: 0,
-      k: 0,
-      d: 0,
-      cd: 0,
-      x: 0,
-      z: 0,
-      a: 0,
-    });
-    spawn(p);
-    message(p.n + " katıldı");
+    if (team[id]) continue;
+    let bots = Object.values(team).filter((p) => p.bot);
+    let side = Number(
+      bots.filter((p) => p.side === 1).length > bots.length / 2,
+    );
+    let spare = bots.find((p) => p.side === side);
+    if (!spare) continue;
+    delete team[spare.id];
+    recruit(id, v.n, v.w, side);
+    message(v.n + " • " + colors[side]);
   }
 }
 async function connect() {
@@ -183,6 +215,7 @@ async function connect() {
   uid = await login();
   room = db.ref("rooms/" + id);
   if (host) {
+    ownerId = uid;
     await room.set({
       u: uid,
       t: firebase.database.ServerValue.TIMESTAMP,
@@ -190,7 +223,7 @@ async function connect() {
     });
     await room.onDisconnect().remove();
     if (config.open) {
-      publicListing = db.ref("directory/" + id);
+      publicListing = db.ref("directory5/" + id);
       await publicListing.onDisconnect().remove();
       heartbeat = setInterval(advertise, 25000);
     }
@@ -200,12 +233,13 @@ async function connect() {
       !data ||
       !data.config ||
       !maps[data.config.mi] ||
-      ![0, 2, 4, 6, 8].includes(data.config.count) ||
+      data.config.mode !== "5v5" ||
       ![3, 5, 10].includes(data.config.min) ||
       (data.s && JSON.parse(data.s).time <= 0) ||
-      Object.keys(data.p || {}).length >= 6
+      Object.keys(data.p || {}).length >= 10
     )
       throw Error("Oda kapalı veya dolu.");
+    ownerId = data.u;
     config = data.config;
     mi = config.mi;
   }
@@ -254,18 +288,15 @@ async function connect() {
       for (let key in team) if (!team[key].bot && !live[key]) delete team[key];
   });
   $("launch").onclick = async () => {
-    if (Object.keys(live).length < 2 && !config.count) {
-      $("players").innerText = "Bir arkadaşının katılmasını bekle.";
-      return;
-    }
+    if (!live[uid]) return;
     $("launch").disabled = true;
-    await room.child("start").set(true);
+    await room.child("start").set(lineup());
   };
   room.child("start").on("value", async (s) => {
     if (!s.exists() || started) return;
     if (!live[uid]) return fail("Oda kapandı.");
     try {
-      await begin(Object.keys(live));
+      await begin(s.val());
     } catch (e) {
       $("players").textContent =
         "Harita yüklenemedi. Odadan çıkıp tekrar dene.";
@@ -286,6 +317,7 @@ async function connect() {
           if (performance.now() - window.waiting > 5000) fail("Oda dolu.");
           return;
         }
+        scores = data.scores;
         team = data.team;
         me = team[uid];
         me.cd = 0;
@@ -325,9 +357,21 @@ function network(t) {
       }
     }
     let data = {};
-    for (let { x, z, a, hp, k, d, id, n, w, life, bot, blast } of Object.values(
-      team,
-    ))
+    for (let {
+      x,
+      z,
+      a,
+      hp,
+      k,
+      d,
+      id,
+      n,
+      w,
+      life,
+      bot,
+      blast,
+      side,
+    } of Object.values(team))
       data[id] = {
         x: +x.toFixed(2),
         z: +z.toFixed(2),
@@ -340,11 +384,12 @@ function network(t) {
         w,
         life,
         blast,
+        side,
         bot,
       };
     room
       .child("s")
-      .set(JSON.stringify({ time: left, team: data }))
+      .set(JSON.stringify({ time: left, scores, team: data }))
       .catch(() => fail("Bağlantı kesildi."));
   } else {
     let { x, z, a, life } = me;

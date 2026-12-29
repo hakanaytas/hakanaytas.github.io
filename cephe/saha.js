@@ -52,7 +52,7 @@ function pose(p, t) {
     olive = 0x59604b,
     vest = 0x393c33,
     trim = 0x82765e,
-    orange = 0xe56521;
+    orange = p.side === 0 ? 0x20baff : 0xff2921;
   let point = (x, y, z) => [m.x + x * C - z * S, y, m.z - x * S - z * C];
   function shape(color, x, y, z, w, h, d, tilt = 0, roll = 0, box = false) {
     parts.push({ pos: point(x, y, z), color, w, h, d, tilt, roll, box, a });
@@ -122,7 +122,7 @@ function pose(p, t) {
   shape(0x343833, 0, y + 0.482, z + 0.059, 0.346, 0.242, 0.374, -0.08);
   shape(0x111719, 0, y + 0.382, z + 0.194, 0.274, 0.096, 0.111);
   shape(0x95714d, 0, y + 0.392, z + 0.242, 0.202, 0.042, 0.022);
-  shape(orange, 0, y + 0.466, z + 0.059, 0.353, 0.046, 0.382);
+  shape(orange, 0, y + 0.466, z + 0.059, 0.365, 0.072, 0.394);
   shape(black, 0, y + 0.5, z + 0.235, 0.084, 0.071, 0.065, 0, 0, true);
   for (let side of [-1, 1]) {
     shape(
@@ -168,7 +168,7 @@ function pose(p, t) {
       ey = y - 0.086,
       ez = z + (side > 0 ? 0.11 : 0.235);
     limb(olive, x, y + 0.173, z, ex, ey, ez, 0.173);
-    shape(orange, x * 1.097, y + 0.09, z + 0.054, 0.186, 0.072, 0.186);
+    shape(orange, x * 1.097, y + 0.09, z + 0.054, 0.204, 0.108, 0.204);
     limb(
       olive,
       ex,
@@ -217,6 +217,8 @@ function pose(p, t) {
   );
   if (recoil > 0.46)
     shape(0xffba37, 0.084, y + 0.23, z + 0.97, 0.133, 0.15, 0.255);
+  shape(orange, 0, y + 0.09, z - 0.277, 0.25, 0.09, 0.025, 0, 0, true);
+  shape(orange, 0, y + 0.11, z + 0.208, 0.22, 0.064, 0.018, 0, 0, true);
   return parts;
 }
 let rigs;

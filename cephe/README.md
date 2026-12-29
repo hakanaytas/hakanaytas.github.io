@@ -2,13 +2,13 @@
 
 Hakan Aytaş • [Oyna](https://hakanaytas.github.io/cephe/)
 
-Tarayıcı tabanlı, herkesin birbirine karşı oynadığı FPS. Klasörü bir HTTP sunucusuyla açın. WebGL bulunmadığında oyun otomatik olarak Canvas moduna geçer. Sekiz arena, dört silah ve üç bot zorluğu bulunur. Süre bittiğinde en çok eleme yapan kazanır. Eşitlikte daha az ölüm öne geçer.
+Tarayıcı tabanlı, 5’e 5 takım FPS oyunu. Klasörü bir HTTP sunucusuyla açın. WebGL bulunmadığında oyun otomatik olarak Canvas moduna geçer. Sekiz arena, dört silah ve üç bot zorluğu bulunur. Süre bittiğinde en çok eleme yapan takım kazanır. Puanlar eşitse maç berabere biter. Dost ateşi kapalıdır.
 
 **Telefon** — Solda hareket edin, sağda sürükleyerek bakın. Büyük daire ateş eder, hedef simgesi yakınlaştırır, dairesel ok şarjör değiştirir. Tam ekran ve yatay kilit tarayıcı desteğine bağlıdır.
 
 **Bilgisayar** — İlk tıklama fareyi yakalar. WASD, Shift, sol ve sağ tık, R, Esc.
 
-**Oda kurma** — Ev sahibi haritayı ve bot sayısını seçer. Arkadaşlar sekmesinde kodu boş bırakıp oda kurar. Davet bağlantısını veya kodu paylaşır. Botlar açıksa tek kişiyle de başlayabilir. Oda en fazla altı kişiliktir. Ev sahibi sekmeyi açık ve ön planda tutmalıdır. Ayrılırsa oda kapanır. Duraklatma çevrimiçi maçın süresini durdurmaz.
+**Oda kurma** — Ev sahibi haritayı ve süreyi seçer. Arkadaşlar sekmesinde kodu boş bırakıp oda kurar. Davet bağlantısını veya kodu paylaşır. Lobide mavi veya kırmızı takımı seçebilirsiniz. Seçmeyenler otomatik dağıtılır. On kişilik maçta boş yerleri botlar doldurur. Devam eden maça girenler bir botun yerini alır. Ev sahibi sekmeyi açık ve ön planda tutmalıdır. Ayrılırsa oda kapanır. Duraklatma çevrimiçi maçın süresini durdurmaz.
 
 Firebase anonim oturum, oda kimliği, takma ad, maç durumu ve oyuncu hareketlerini kullanır. Kişisel bilgi içermeyen takma adlar seçin. Herkese açık odalara kod gerekmeden katılabilirsiniz. Özel odanın kodunu yalnızca güvendiğiniz kişilerle paylaşın. Ev sahibi skor ve bot simülasyonunu yürütür. İstemci hareketleri güvenilir varsayılır. Dereceli rekabet için hile koruması yoktur. Trafik ve gecikme oyuncu sayısına bağlıdır.
 

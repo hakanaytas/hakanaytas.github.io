@@ -122,7 +122,7 @@ $("start").onclick = async () => {
     mi,
     open: $("privacy").value === "open",
     min: +$("mins").value,
-    count: +$("bots").value,
+    mode: "5v5",
     diff: $("level").selectedIndex,
   };
   warn(online ? "Firebase bağlantısı kuruluyor…" : "Harita hazırlanıyor…");
@@ -130,7 +130,7 @@ $("start").onclick = async () => {
     if (online) await connect();
     else {
       host = true;
-      config.count ||= 2;
+
       await begin([uid]);
     }
   } catch (e) {
@@ -233,10 +233,54 @@ function resetGun() {
   zoom = false;
   $("scope").classList.remove("on");
 }
+let scores = [0, 0];
+const colors = ["MAVİ", "KIRMIZI"],
+  botNames = [
+    "Alaz",
+    "Bora",
+    "Ayaz",
+    "Kuzey",
+    "Yaman",
+    "Poyraz",
+    "Barut",
+    "Yıldız",
+    "Kaya",
+    "Efe",
+  ];
+function recruit(id, n, w, side, bot = false) {
+  const p = (team[id] = {
+    id,
+    n,
+    w,
+    side,
+    bot,
+    life: 0,
+    hp: 0,
+    k: 0,
+    d: 0,
+    cd: 0,
+    x: 0,
+    z: 0,
+    a: 0,
+  });
+  if (host) spawn(p);
+}
+function fillBots() {
+  for (let side of [0, 1]) {
+    let need = 5 - Object.values(team).filter((p) => p.side === side).length;
+    for (let j = side * 5; need > 0 && j < side * 5 + 5; j++) {
+      if (team["bot" + j]) continue;
+      recruit("bot" + j, botNames[j], 0, side, true);
+      need--;
+    }
+  }
+}
 function spawn(p) {
+  let base = grid.filter((v) => (p.side === 0 ? v.z >= 12 : v.z <= -12));
+
   let best = -1;
   for (let j = 0; j < 34; j++) {
-    let spot = grid[Math.floor(Math.random() * grid.length)],
+    let spot = base[Math.floor(Math.random() * base.length)],
       d = Math.min(
         60,
         ...Object.values(team)
@@ -268,39 +312,12 @@ async function begin(ids) {
     v.edges = grid.filter(
       (q) => q !== v && dist(q, v) < 2.2 && clear(q, v, 0.4),
     );
-  function add(id, n, w, bot = false) {
-    team[id] = {
-      id,
-      n,
-      w,
-      bot,
-      life: 0,
-      hp: 0,
-      k: 0,
-      d: 0,
-      cd: 0,
-      x: 0,
-      z: 0,
-      a: 0,
-    };
-    if (host) spawn(team[id]);
-  }
-  ids.forEach((id) =>
-    add(
-      id,
-      online ? live[id]?.n || "Oyuncu" : nickname,
-      online ? (live[id]?.w ?? 0) : wp,
-    ),
-  );
-  for (let j = 0; j < config.count; j++)
-    add(
-      "bot" + j,
-      ["Alaz", "Bora", "Ayaz", "Kuzey", "Yaman", "Poyraz", "Barut", "Yıldız"][
-        j
-      ],
-      0,
-      true,
-    );
+  if (!online) recruit(uid, nickname, wp, 0);
+  else if (host) {
+    for (let [id, side] of Object.entries(ids))
+      if (live[id]) recruit(id, live[id].n, live[id].w, side);
+  } else recruit(uid, nickname, wp, ids[uid] ?? 0);
+  if (host) fillBots();
   me = team[uid];
   resetGun();
   left = config.min * 60;
@@ -332,7 +349,7 @@ function message(s) {
   timer = setTimeout(() => ($("msg").textContent = ""), 1200);
 }
 function damage(p, q, n) {
-  if (q.immune > 0 || q.hp <= 0) return;
+  if (p.side === q.side || q.immune > 0 || q.hp <= 0) return;
   if (q === me) hurt();
   if (p === me) {
     $("aim").animate(
@@ -350,6 +367,7 @@ function damage(p, q, n) {
   }
   q.hp = Math.max(0, q.hp - n);
   if (!q.hp) {
+    scores[p.side]++;
     p.k++;
     q.d++;
     q.respawn = 2.2;
@@ -375,7 +393,7 @@ function shoot(p, y) {
     len = 65,
     head = false;
   for (let q of Object.values(team)) {
-    if (q === p || !q.hp) continue;
+    if (q.side === p.side || !q.hp) continue;
     let x = q.x - p.x,
       z = q.z - p.z,
       l = -x * sin(p.a) - z * cos(p.a),
@@ -398,7 +416,7 @@ function shoot(p, y) {
 }
 function botAI(p, dt) {
   let foes = Object.values(team)
-      .filter((q) => q.hp && q !== p)
+      .filter((q) => q.hp && q.side !== p.side)
       .sort((a, b) => dist(a, p) - dist(b, p)),
     q = foes.find((q) => clear(p, q, 0.06)),
     v = q;
@@ -484,16 +502,16 @@ function frame(t) {
   }
   draw();
   hudUpdate();
+  if (paused) scoreBoard();
 }
 function hudUpdate() {
   let seconds = Math.ceil(left);
-  $("clock").innerText =
-    Math.floor(seconds / 60) +
-    ":" +
-    String(seconds % 60).padStart(2, "0") +
-    "  |  " +
-    me.k +
-    " ✦";
+  $("timer").textContent =
+    Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+  $("blue").textContent = scores[0];
+  $("red").textContent = scores[1];
+  $("mySide").textContent = colors[me.side] + " • " + me.k + " ✦";
+  $("mySide").className = "t" + me.side;
   $("status").innerText = "✚ " + me.hp;
   $("ammo").innerText = ammo + " / " + guns[wp][1];
   if (!me.hp) message(me.life ? "Yeniden doğuyorsun…" : "Eşitleniyor…");
@@ -506,21 +524,48 @@ function hudUpdate() {
   g.fillStyle = "#42565b";
   for (let b of blocks) g.fillRect(b.x - b.w / 2, b.z - b.d / 2, b.w, b.d);
   for (let q of Object.values(team))
-    if (q !== me && q.hp && (dist(me, q) < 9 || clear(me, q))) {
-      g.fillStyle = "#ff714a";
+    if (
+      q !== me &&
+      q.hp &&
+      (me.side === q.side || dist(me, q) < 9 || clear(me, q))
+    ) {
+      g.fillStyle = ["#46c5ff", "#ff5149"][q.side];
       g.beginPath();
       g.arc(q.x, q.z, 0.79, 0, pi * 2);
       g.fill();
     }
   g.translate(me.x, me.z);
   g.rotate(-me.a);
-  g.fillStyle = "#7fffff";
+  g.fillStyle = "#fff";
   g.beginPath();
   g.moveTo(0, -2);
   g.lineTo(1.35, 1);
   g.lineTo(-1.35, 1);
   g.fill();
   g.restore();
+}
+function scoreBoard() {
+  for (let side of [0, 1]) {
+    let roster = Object.values(team)
+      .filter((p) => p.side === side)
+      .sort((a, b) => b.k - a.k || a.d - b.d);
+    $("side" + side).textContent =
+      colors[side] +
+      "   " +
+      scores[side] +
+      "\n" +
+      roster
+        .map(
+          (p) =>
+            (p === me ? "★ " : p.bot ? "• " : "") +
+            p.n +
+            "   " +
+            p.k +
+            "/" +
+            p.d,
+        )
+        .join("\n");
+  }
 }
 function stopGame(reason) {
   if (!playing) return;
@@ -533,13 +578,12 @@ function stopGame(reason) {
   fire = false;
   document.exitPointerLock?.();
   $("heading").textContent =
-    reason || (joined ? "Maç devam ediyor" : "Duraklatıldı");
-  $("board").textContent =
-    "OYUNCU     •     ELEME / ÖLÜM\n" +
-    Object.values(team)
-      .sort((a, b) => b.k - a.k || a.d - b.d)
-      .map((p) => (p === me ? "★ " : "") + p.n + "    " + p.k + " / " + p.d)
-      .join("\n");
+    reason === "Maç sonu"
+      ? scores[0] === scores[1]
+        ? "Berabere"
+        : colors[Number(scores[1] > scores[0])] + " KAZANDI"
+      : reason || (joined ? "Maç devam ediyor" : "Duraklatıldı");
+  scoreBoard();
   $("resume").hidden = ending;
   if (!$("result").open) panel("result");
 }

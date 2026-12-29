@@ -4,7 +4,7 @@
     name="viewport"
     content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"
   /><title>CEPHE • Hakan Aytaş</title
-  ><link rel="stylesheet" href="stil.css?v=3" />
+  ><link rel="stylesheet" href="stil.css?v=5" />
   <body>
     <main id="home">
       <header>
@@ -16,7 +16,7 @@
         <div class="tag">OPERASYON &nbsp; / &nbsp; ANADOLU</div>
         <h1>CEPHE</h1>
         <div class="tabs">
-          <button id="solo" class="on">BOT MAÇI</button
+          <button id="solo" class="on">5v5 BOT</button
           ><button onclick="browse()" id="list">AKTİF ODALAR</button
           ><button id="friends">ARKADAŞLAR</button>
         </div>
@@ -53,14 +53,7 @@
           <option>5</option>
           <option>10</option>
         </select></label
-      ><label
-        >Bot sayısı<select id="bots">
-          <option value="0">0 (özel oda)</option>
-          <option>2</option>
-          <option selected>4</option>
-          <option>6</option>
-          <option>8</option>
-        </select></label
+      ><label>Takım maçı <b>5 × 5 • Otomatik bot</b></label
       ><label
         >Zorluk<select id="level">
           <option>Kolay</option>
@@ -129,7 +122,12 @@
         style="width: 100%; user-select: text; font-size: 12px"
       />
       <p id="players"></p>
-      <button id="launch" class="gold">MAÇI BAŞLAT</button
+      <small>TAKIMINI SEÇ</small>
+      <div class="teams">
+        <button class="t0" id="pick0"></button
+        ><button class="t1" id="pick1"></button>
+      </div>
+      <button id="launch" class="gold">5v5 MAÇI BAŞLAT</button
       ><button id="leave" onclick="exit()">AYRIL</button>
     </dialog>
     <div id="hands" hidden>
@@ -139,7 +137,11 @@
     <div id="hud" hidden>
       <div id="optic" hidden></div>
       <canvas id="radar" width="160" height="160"></canvas>
-      <div id="clock"></div>
+      <div id="clock">
+        <b id="blue" class="t0"></b><b id="timer"></b
+        ><b class="t1" id="red"></b>
+      </div>
+      <div id="mySide"></div>
       <button id="pause" onclick="stopGame()">Ⅱ</button>
       <div id="feed"></div>
       <div id="aim">+</div>
@@ -152,7 +154,11 @@
     </div>
     <dialog id="result">
       <h2 id="heading"></h2>
-      <pre id="board"></pre>
+      <small>5v5 ELEME / ÖLÜM ★ SEN • BOT</small>
+      <div class="teams">
+        <pre class="t0" id="side0"></pre>
+        <pre class="t1" id="side1"></pre>
+      </div>
       <button id="resume" class="gold">DEVAM ET</button
       ><button id="quit" onclick="exit()">ANA MENÜ</button>
     </dialog>
@@ -160,9 +166,9 @@
     <script src="vendor/app.js"></script>
     <script src="vendor/auth.js"></script>
     <script src="vendor/database.js"></script>
-    <script src="arena.js?v=3"></script>
-    <script src="net.js?v=3"></script>
-    <script src="saha.js?v=3"></script>
-    <script src="game.js?v=3"></script>
+    <script src="arena.js?v=5"></script>
+    <script src="net.js?v=5"></script>
+    <script src="saha.js?v=5"></script>
+    <script src="game.js?v=5"></script>
   </body>
 </html>

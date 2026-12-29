@@ -605,3 +605,72 @@ h1 {
     font-size: 11px;
   }
 }
+.teams {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 10px 0;
+}
+.teams > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  margin: 0;
+  text-align: left;
+  font: 600 13px/1.7 Arial;
+  padding: 9px;
+  background: #031218;
+}
+.t0 {
+  color: #53ceff !important;
+  border-color: #53ceff;
+}
+.t1 {
+  color: #ff746c !important;
+  border-color: #ff746c;
+}
+#clock {
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  white-space: nowrap;
+  border-bottom: none;
+  border-radius: 3px;
+}
+#clock .t0,
+#clock .t1 {
+  min-width: 24px;
+  text-align: center;
+  font-size: 21px;
+}
+#mySide {
+  left: 50%;
+  top: calc(max(24px, 7%) + 20px);
+  transform: translateX(-50%);
+  background: #041016dd;
+  padding: 4px 10px;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+#result {
+  width: min(540px, 95vw);
+}
+#result pre {
+  max-height: none;
+}
+@media (max-height: 500px) {
+  #lobbypic {
+    display: none;
+  }
+  #lobby p {
+    margin: 4px 0;
+  }
+  .teams > * {
+    padding: 5px;
+    font-size: 12px;
+  }
+  #result h2 {
+    margin-bottom: 6px;
+    font-size: 19px;
+  }
+}
