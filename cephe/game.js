@@ -37,6 +37,7 @@ function city(el, i) {
     (i % 2) * 100 + "% " + (Math.floor(i / 2) * 100) / 3 + "%";
 }
 function sync() {
+  syncMode();
   city($("district"), mi);
   $("place").textContent = places[mi];
   $("privacy").hidden = !!$("code").value.trim();
@@ -73,6 +74,7 @@ if (location.hash.length === 10) {
   $("code").value = location.hash.slice(1);
 }
 sync();
+initProfile();
 function pick(map) {
   $("title").innerText = map ? "Harita seç" : "Silah seç";
   $("cards").replaceChildren();
@@ -116,13 +118,15 @@ $("start").onclick = async () => {
   ac ??= new AudioContext();
   ac.resume();
   $("start").disabled = true;
-  nickname =
-    $("nick").value.trim() || "Kartal" + Math.floor(Math.random() * 100);
+  nickname = rememberName($("nick").value);
   config = {
     mi,
     open: $("privacy").value === "open",
     min: +$("mins").value,
     mode: "5v5",
+    ...(bombMode
+      ? { site: $("siteChoice").value || (Math.random() < 0.5 ? "A" : "B") }
+      : {}),
     diff: $("level").selectedIndex,
   };
   warn(online ? "Firebase bağlantısı kuruluyor…" : "Harita hazırlanıyor…");
@@ -251,7 +255,7 @@ function resetGun() {
   $("scope").classList.remove("on");
 }
 let scores = [0, 0];
-const colors = ["MAVİ", "KIRMIZI"],
+const colors = ["AKIN", "KALE"],
   botNames = [
     "Alaz",
     "Bora",
@@ -323,7 +327,10 @@ function spawn(p) {
   p.cd = 0.25;
   p.seq = 0;
   p.path = 0;
-  if (p === me) resetGun();
+  if (p === me) {
+    stopUse();
+    resetGun();
+  }
 }
 async function begin(ids) {
   started = true;
@@ -336,12 +343,14 @@ async function begin(ids) {
       (q) => q !== v && dist(q, v) < 2.2 && clear(q, v, 0.4),
     );
   makeCrates();
-  if (!online) recruit(uid, nickname, wp, 0);
+  if (config.site) setupSite();
+  if (!online)
+    recruit(uid, nickname, wp, objective ? $("role").selectedIndex : 0);
   else if (host) {
     for (let [id, side] of Object.entries(ids))
       if (live[id]) recruit(id, live[id].n, live[id].w, side);
   } else recruit(uid, nickname, wp, ids[uid] ?? 0);
-  if (host) fillBots();
+  if (host && !online) fillBots();
   me = team[uid];
   resetGun();
   left = config.min * 60;
@@ -392,7 +401,7 @@ function damage(p, q, n, method = guns[p.w][0]) {
   credit(p, q, n, method);
   q.hp = Math.max(0, q.hp - n);
   if (!q.hp) {
-    scores[p.side]++;
+    if (!objective) scores[p.side]++;
     p.k++;
     q.d++;
     q.respawn = REVIVE_TIME;
@@ -445,6 +454,7 @@ function botAI(p, dt) {
       .sort((a, b) => dist(a, p) - dist(b, p)),
     q = foes.find((q) => clear(p, q, 0.06)),
     v = q;
+  if (objective && missionBot(p, dt, q)) return;
   if (!foes.length) return;
   if (!q) {
     if ((p.path -= dt) <= 0) {
@@ -486,7 +496,11 @@ function frame(t) {
     dt = Math.min(0.075, elapsed);
   last = t;
   if (paused && !joined) return;
-  if (host) left = Math.max(0, left - elapsed);
+  if (host) {
+    matchElapsed += elapsed;
+    left = Math.max(0, left - elapsed);
+    if (objective) tickSite(elapsed);
+  }
   for (let p of Object.values(team)) {
     p.cd -= dt;
     p.immune -= dt;
@@ -495,10 +509,10 @@ function frame(t) {
       if ((p.respawn -= dt) <= 0) spawn(p);
       continue;
     }
-    if (p.bot) botAI(p, dt);
+    if (p.bot && left > 0) botAI(p, dt);
   }
   kick = Math.max(0, kick - 8 * dt);
-  if (me.hp && !paused) {
+  if (me.hp && !paused && left > 0) {
     let x = jx + (keys.KeyD || 0) - (keys.KeyA || 0),
       z = jz + (keys.KeyS || 0) - (keys.KeyW || 0),
       speed = zoom ? 2.6 : sprint || keys.ShiftLeft ? 7 : 4.6;
@@ -526,7 +540,7 @@ function frame(t) {
       }
     }
   }
-  combatTick(dt);
+  if (left > 0) combatTick(dt);
   if (left > 0) network(t);
   if (left <= 0) {
     if (host && joined) {
@@ -541,6 +555,8 @@ function frame(t) {
   if (paused) scoreBoard();
 }
 function hudUpdate() {
+  updateRoster();
+  updateTask();
   let seconds = Math.ceil(left);
   $("timer").textContent =
     Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
@@ -576,6 +592,7 @@ function hudUpdate() {
   g.fillStyle = "#ffdf75";
   for (let c of crates)
     if (!c.cool) g.fillRect(c.x - 0.95, c.z - 0.95, 1.9, 1.9);
+  if (objective) radarSite(g);
   g.translate(me.x, me.z);
   g.rotate(-me.a);
   g.fillStyle = "#fff";
@@ -612,10 +629,25 @@ function scoreBoard() {
 function stopGame(reason) {
   if (!playing) return;
   if (reason) {
+    if (objective?.result === "Bomba patladı") {
+      audio(0.45, 0.7);
+      audio(0.28, 0.65, 70);
+      if ($("vibrate").checked) {
+        navigator.vibrate?.(125);
+        render.domElement.animate(
+          [
+            { filter: "brightness(3)", transform: "scale(1.06)" },
+            { filter: "brightness(1)", transform: "none" },
+          ],
+          450,
+        );
+      }
+    }
     playing = false;
     ending = true;
     delist();
   } else if (paused) return;
+  stopUse();
   paused = true;
   fire = false;
   document.exitPointerLock?.();
@@ -658,6 +690,7 @@ onkeydown = (e) => {
 };
 onkeyup = (e) => (keys[e.code] = 0);
 onblur = () => {
+  stopUse();
   keys = {};
   fire = sprint = false;
   jx = jz = 0;
@@ -676,6 +709,11 @@ onpointerdown = (e) => {
     x = e.clientX,
     y = e.clientY;
   if (id === "pause" || !me.hp) return;
+  if (id === "interact") {
+    el.setPointerCapture(e.pointerId);
+    usePointer = e.pointerId;
+    return;
+  }
   if (el.closest("#grenade")) return takeAction(1);
   if (el.closest("#knife")) return takeAction(2);
   if (id === "scope") return scope();
@@ -718,6 +756,7 @@ onpointermove = (e) => {
 };
 onpointerup = onpointercancel = (e) => {
   let p = pointers[e.pointerId];
+  if (e.pointerId === usePointer) usePointer = null;
   if (e.pointerType === "mouse" || p?.type === "fire") fire = false;
   if (p?.type === "move") {
     jx = jz = 0;
@@ -728,7 +767,7 @@ onpointerup = onpointercancel = (e) => {
 };
 
 function openLink() {
-  $("gameURL").value = location.origin + location.pathname + "?v=7";
+  $("gameURL").value = location.origin + location.pathname + "?v=8";
   $("sendGame").hidden = !navigator.share;
   $("copyGame").textContent = "LİNKİ KOPYALA";
   panel("linkBox");
@@ -744,7 +783,10 @@ $("copyGame").onclick = async () => {
 };
 $("sendGame").onclick = async () => {
   try {
-    await navigator.share({ title: "CEPHE 5v5", url: $("gameURL").value });
+    await navigator.share({
+      title: "BASKIN • Baskın basanındır.",
+      url: $("gameURL").value,
+    });
   } catch (e) {
     if (e.name !== "AbortError") $("gameURL").select();
   }

@@ -56,16 +56,16 @@ function lobbyList() {
     ids = Object.keys(roster);
   $("players").textContent =
     ids.length +
-    "/10 oyuncu  •  " +
-    (10 - ids.length) +
-    " bot  •  " +
+    "/10 oyuncu • " +
     config.min +
-    " dk";
+    " dk • " +
+    (config.site ? "Bomba / " + config.site : "Takım maçı");
   for (let side of [0, 1]) {
     let members = ids.filter((id) => roster[id] === side),
       button = $("pick" + side);
     button.textContent =
       colors[side] +
+      (config.site ? (side ? " · İmha" : " · Kur") : "") +
       "  " +
       members.length +
       "/5" +
@@ -130,9 +130,10 @@ async function browse() {
             el.innerHTML =
               '<div class="pan"></div><div><small></small><strong></strong></div><div></div><b></b>';
             city(el.firstChild, v.m);
-            el.querySelector("small").textContent = v.s ? "MAÇTA" : "BEKLİYOR";
+            el.querySelector("small").textContent =
+              (v.s ? "MAÇTA" : "BEKLİYOR") + (v.site ? " • BOMBA" : "");
             el.querySelector("strong").textContent = maps[v.m][0];
-            el.children[2].textContent = v.n + "/10 • " + v.b + " bot";
+            el.children[2].textContent = v.n + "/10 oyuncu";
             el.lastChild.textContent = v.n === 10 ? "DOLU" : "KATIL ›";
             el.disabled = v.n >= 10;
             el.onclick = () => {
@@ -167,7 +168,8 @@ function advertise() {
     .set({
       m: mi,
       n: Math.min(10, Math.max(1, Object.keys(live).length)),
-      b: Math.max(0, 10 - Object.keys(live).length),
+      b: 0,
+      ...(config.site ? { site: config.site } : {}),
       s: started,
       t: firebase.database.ServerValue.TIMESTAMP,
     })
@@ -189,16 +191,13 @@ function reconcile() {
   if (!host || !playing) return;
   for (let p of Object.values(team))
     if (!p.bot && !live[p.id]) delete team[p.id];
-  fillBots();
+  const counts = [0, 0];
+  for (let p of Object.values(team)) counts[p.side]++;
   for (let [id, v] of Object.entries(live)) {
     if (team[id]) continue;
-    let bots = Object.values(team).filter((p) => p.bot);
-    let side = Number(
-      bots.filter((p) => p.side === 1).length > bots.length / 2,
-    );
-    let spare = bots.find((p) => p.side === side);
-    if (!spare) continue;
-    delete team[spare.id];
+    const side = Number(counts[0] > counts[1]);
+    if (counts[side] >= 5) continue;
+    counts[side]++;
     recruit(id, v.n, v.w, side);
     message(v.n + " • " + colors[side]);
   }
@@ -234,6 +233,7 @@ async function connect() {
       !data.config ||
       !maps[data.config.mi] ||
       data.config.mode !== "5v5" ||
+      (data.config.site && !["A", "B"].includes(data.config.site)) ||
       ![3, 5, 10].includes(data.config.min) ||
       (data.s && JSON.parse(data.s).time <= 0) ||
       Object.keys(data.p || {}).length >= 10
@@ -275,7 +275,7 @@ async function connect() {
       try {
         let v = JSON.parse(ch.val());
         if (typeof v.n === "string" && Number.isInteger(v.w) && guns[v.w])
-          live[ch.key] = v;
+          live[ch.key] = { ...v, seen: performance.now() };
       } catch {}
     });
     if (!live[uid] && !ending) return fail("Oda kapandı.");
@@ -317,6 +317,7 @@ async function connect() {
           if (performance.now() - window.waiting > 5000) fail("Oda dolu.");
           return;
         }
+        objective = data.objective || null;
         applyKit(data.kit);
         finalData = data.summary;
         scores = data.scores;
@@ -325,7 +326,10 @@ async function connect() {
         me.cd = 0;
         if (old.life === me.life)
           Object.assign(me, { x: old.x, z: old.z, a: old.a, cd: old.cd || 0 });
-        else resetGun();
+        else {
+          stopUse();
+          resetGun();
+        }
         if (me.hp < old.hp) hurt();
         if (me.k > old.k) message("Rakip elendi +1");
         if (left <= 0) stopGame("Maç sonu");
@@ -353,6 +357,7 @@ function network(t) {
         p.z = v.z;
         p.a = v.a;
       }
+      if (left <= 0) continue;
       specialAttack(p, v.cmd, v.y);
       if (
         p.delay <= 0 &&
@@ -409,6 +414,7 @@ function network(t) {
           scores,
           team: data,
           kit: kitState(),
+          objective: objective || undefined,
           summary: left <= 0 ? report() : undefined,
         }),
       )
@@ -423,6 +429,7 @@ function network(t) {
           z: +z.toFixed(2),
           a: +(a % (2 * pi)).toFixed(4),
           cmd: special,
+          u: usingSite() ? 1 : 0,
           r: reserve < guns[wp][1] * 3 ? 1 : 0,
           life,
           n: nickname.slice(0, 14),

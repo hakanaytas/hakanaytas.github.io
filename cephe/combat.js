@@ -38,13 +38,13 @@ function enlist(p) {
 }
 function credit(p, q, amount, method) {
   p.row.damage += Math.min(q.hp, amount);
-  q.hits.set(p.id, left);
+  q.hits.set(p.id, matchElapsed);
   if (amount < q.hp) return;
   p.row.k++;
   q.row.d++;
   for (let [id, stamp] of q.hits)
-    if (id !== p.id && stamp - left <= 8) matchStats.get(id).assist++;
-  historyLog.push([Math.floor(config.min * 60 - left), p.id, q.id, method]);
+    if (id !== p.id && matchElapsed - stamp <= 8) matchStats.get(id).assist++;
+  historyLog.push([Math.floor(matchElapsed), p.id, q.id, method]);
 }
 function report() {
   return {
@@ -78,6 +78,15 @@ function showReport(data) {
         p.damage === best.damage &&
         p.d === best.d,
     );
+  if (objective)
+    node(
+      "p",
+      objective.name +
+        " bölgesi • " +
+        [objective.planter && "Kuran • " + objective.planter, objective.result]
+          .filter(Boolean)
+          .join(" / "),
+    );
   let high = node("div", "", out, "mvp");
   node("small", "MAÇIN EN YÜKSEK PUANI", high);
   node(
@@ -93,11 +102,22 @@ function showReport(data) {
       sum = (k) => side.reduce((n, p) => n + p[k], 0),
       part = node("section", "", duel, "t" + s);
     node("strong", colors[s] + "   " + scores[s], part);
-    node("div", sum("damage") + " hasar • " + sum("assist") + " asist", part);
+    node(
+      "div",
+      sum("k") +
+        " eleme • " +
+        sum("damage") +
+        " hasar • " +
+        sum("assist") +
+        " asist",
+      part,
+    );
   }
   node(
     "p",
-    "Eleme +100   •   Asist +40   •   Takım sonucunu eleme sayısı belirler.",
+    objective
+      ? "Eleme +100 • Asist +40 • Takım sonucunu görev belirler."
+      : "Eleme +100   •   Asist +40   •   Takım sonucunu eleme sayısı belirler.",
     out,
     "legend",
   );
@@ -390,6 +410,7 @@ function fieldOverlay() {
     g.fillRect(x - w / 2, y - 2, w, 2);
     g.fillText(text, x, y - 5);
   }
+  if (objective) drawSite(g, project, tag, scale);
   for (let p of Object.values(team)) {
     if (p === me || !p.hp) continue;
     let pos = render.paint ? p : poses.get(p.id) || p;

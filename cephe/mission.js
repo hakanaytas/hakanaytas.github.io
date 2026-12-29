@@ -1,0 +1,248 @@
+let bombMode = false,
+  objective = null,
+  matchElapsed = 0,
+  usePointer = null,
+  lastRoster = "",
+  lastBeep = -1;
+function rememberName(raw) {
+  const name =
+    raw.trim().slice(0, 14) ||
+    nickname ||
+    "Kartal" + Math.floor(100 + Math.random() * 900);
+  nickname = name;
+  $("nick").value = name;
+  $("profileBtn").textContent = "✎ " + name;
+  try {
+    localStorage.setItem("baskin.player", name);
+  } catch {}
+  return name;
+}
+function initProfile() {
+  let previous;
+  try {
+    previous = localStorage.getItem("baskin.player");
+  } catch {}
+  $("profileBtn").onclick = () => {
+    $("nick").value = nickname;
+    panel("identity");
+    $("nick").select();
+  };
+  $("identity").querySelector("form").onsubmit = () =>
+    rememberName($("nick").value);
+  $("identity").oncancel = () => {
+    $("nick").value = nickname;
+  };
+  $("callsign").onchange = () => rememberName($("callsign").value);
+  if (previous) rememberName(previous);
+  else {
+    rememberName("");
+    $("profileBtn").click();
+  }
+}
+function syncMode() {
+  const joining = online && !!$("code").value.trim();
+  $("normal").hidden = $("bombMode").hidden = joining;
+  $("missionSetup").hidden = joining || !bombMode;
+  $("normal").classList.toggle("active", !bombMode);
+  $("bombMode").classList.toggle("active", bombMode);
+  $("missionSetup").textContent = online
+    ? "HEDEF " + ($("siteChoice").value || "↻")
+    : ($("role").selectedIndex ? "KALE" : "AKIN") + " ›";
+}
+$("normal").onclick = () => {
+  bombMode = false;
+  sync();
+};
+$("missionSetup").onclick = $("bombMode").onclick = () => {
+  $("roleLabel").hidden = online;
+  panel("mission");
+};
+$("acceptMission").onclick = () => {
+  bombMode = true;
+  $("mission").close();
+  sync();
+};
+function updateRoster() {
+  const list = Object.values(team);
+  const sig = list.map((p) => [
+    p.side,
+    p.n,
+    p.hp ? 0 : Math.max(1, Math.ceil(p.respawn || 0)),
+    p === me,
+  ]);
+  const key = JSON.stringify(sig);
+  if (key === lastRoster) return;
+  lastRoster = key;
+  for (let side of [0, 1]) {
+    const root = $("roster" + side),
+      rows = sig.filter((r) => r[0] === side);
+    root.replaceChildren();
+    let title = document.createElement("b");
+    title.textContent =
+      colors[side] +
+      "  " +
+      rows.filter((r) => !r[2]).length +
+      "/" +
+      rows.length;
+    root.append(title);
+    for (let [, name, dead, self] of rows) {
+      let row = document.createElement("div"),
+        nick = document.createElement("span"),
+        icon = document.createElement("b");
+      row.className = dead ? "out" : "";
+      nick.textContent = (self ? "★ " : "") + name;
+      icon.textContent = dead ? "✕ " + dead + " sn" : "●";
+      row.append(nick, icon);
+      root.append(row);
+    }
+  }
+}
+function setupSite() {
+  const target = { x: config.site === "A" ? -14 : 14, z: 0 };
+  const v = grid
+    .filter((q) => crates.every((c) => dist(q, c) > 3))
+    .reduce((a, b) => (dist(a, target) < dist(b, target) ? a : b));
+  objective = {
+    name: config.site,
+    x: v.x,
+    z: v.z,
+    armed: false,
+    actor: "",
+    progress: 0,
+    planter: "",
+    result: "",
+  };
+}
+function stopUse() {
+  usePointer = null;
+  keys.KeyE = 0;
+}
+function usingSite() {
+  return !!(
+    objective &&
+    me.hp &&
+    !paused &&
+    (keys.KeyE || usePointer !== null)
+  );
+}
+function atSite(p) {
+  return p.hp && dist(p, objective) <= 2.65 && clear(p, objective);
+}
+function eligible(p) {
+  if (!atSite(p) || p.side !== Number(objective.armed)) return false;
+  if (p.bot) return true;
+  if (p === me) return usingSite();
+  let v = live[p.id];
+  return v?.u === 1 && v.life === p.life && performance.now() - v.seen < 850;
+}
+function finishSite(side, result) {
+  objective.result = result;
+  scores[side] = 1;
+  left = 0;
+}
+function tickSite(elapsed) {
+  const o = objective;
+  if (o.result) return;
+  if (left <= 0)
+    return o.armed
+      ? finishSite(0, "Bomba patladı")
+      : finishSite(1, "Süre doldu • Bölge korundu");
+  let actor = team[o.actor];
+  if (!actor || !eligible(actor)) {
+    o.progress = 0;
+    actor = Object.values(team)
+      .filter(eligible)
+      .sort((a, b) => Number(a.bot) - Number(b.bot))[0];
+    o.actor = actor?.id || "";
+  }
+  if (!actor) return;
+  o.progress += Math.min(0.2, elapsed) / (o.armed ? 5 : 3);
+  if (o.progress < 1 - 1e-8) return;
+  if (o.armed) return finishSite(1, actor.n + " bombayı imha etti");
+  o.armed = true;
+  o.actor = "";
+  o.progress = 0;
+  o.planter = actor.n;
+  left = 35;
+}
+function missionBot(p, dt, enemy) {
+  let d = dist(p, objective),
+    working = p.side === Number(objective.armed);
+  if (atSite(p) && working && (!objective.actor || objective.actor === p.id))
+    return true;
+  if (!working && d < 6) return false;
+  if (enemy && d > 5 && Number(p.id.slice(3)) % 5 > 1) return false;
+  if ((p.path -= dt) <= 0) {
+    p.goal = clear(p, objective, 0.4) ? objective : route(p, objective);
+    p.path = 0.22;
+  }
+  if (!p.goal) return false;
+  let x = p.goal.x - p.x,
+    z = p.goal.z - p.z;
+  p.a = Math.atan2(-x, -z);
+  move(p, x, z, dt * (3.15 + 0.32 * config.diff));
+  return true;
+}
+function updateTask() {
+  if (!objective) return;
+  const o = objective,
+    working = me.side === Number(o.armed),
+    actor = team[o.actor],
+    action = o.armed ? "İMHA ET" : "KUR";
+  $("task").hidden = false;
+  $("task").textContent =
+    o.name +
+    " • " +
+    (actor
+      ? (o.armed ? "İmha " : "Kurulum ") + Math.floor(o.progress * 100) + "%"
+      : (working ? action : "KORU") + " · " + Math.round(dist(me, o)) + " m");
+  $("task").classList.toggle("armed", o.armed);
+  let button = $("interact");
+  button.hidden = !working || !atSite(me);
+  button.textContent =
+    actor && actor !== me
+      ? actor.n + " • " + Math.floor(o.progress * 100) + "%"
+      : action + " • BASILI TUT [E]";
+  button.style.setProperty("--done", o.progress * 100 + "%");
+  if (o.armed && lastBeep !== Math.ceil(left)) {
+    lastBeep = Math.ceil(left);
+    audio(0.06, 0.09, left < 10 ? 1120 : 810);
+  }
+}
+function radarSite(g) {
+  g.save();
+  g.translate(objective.x, objective.z);
+  g.fillStyle = objective.armed ? "#ff6543" : "#ffcd58";
+  g.beginPath();
+  g.arc(0, 0, 3.8, 0, 2 * pi);
+  g.fill();
+  g.font = "bold 5px Arial";
+  g.textAlign = "center";
+  g.fillStyle = "#08151b";
+  g.fillText(objective.name, 0, 1.7);
+  g.restore();
+}
+function drawSite(g, project, tag, scale) {
+  const o = objective,
+    v = project(o, groundAt(o) + 0.45);
+  if (!v) return;
+  const color = o.armed ? "#ff7259" : "#ffd057",
+    w = Math.min(90, (scale * 0.85) / v.d);
+  g.save();
+  g.translate(v.x, v.y);
+  g.fillStyle = "#111d21";
+  g.strokeStyle = color;
+  g.lineWidth = 2;
+  g.fillRect(-w / 2, -0.26 * w, w, 0.52 * w);
+  g.strokeRect(-w / 2, -0.26 * w, w, 0.52 * w);
+  g.fillStyle = color;
+  g.font = "bold " + Math.max(9, w * 0.36) + "px Arial";
+  g.textAlign = "center";
+  g.fillText(o.armed ? Math.ceil(left) : o.name, 0, w * 0.13);
+  g.restore();
+  tag(
+    { ...v, y: v.y - w * 0.3 - 4 },
+    o.name + "  •  " + Math.round(dist(me, o)) + " m",
+    color,
+  );
+}

@@ -3,11 +3,14 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"
-  /><title>CEPHE • Hakan Aytaş</title
-  ><link rel="stylesheet" href="stil.css?v=7" />
+  /><title>BASKIN • Hakan Aytaş</title
+  ><link rel="stylesheet" href="stil.css?v=8" />
   <link rel="icon" type="image/svg+xml" href="cephe.svg" />
   <link rel="apple-touch-icon" href="cephe-180.png" />
-  <link rel="manifest" href="manifest.webmanifest" /><meta
+  <meta name="apple-mobile-web-app-title" content="Baskın" /><meta
+    name="description"
+    content="Baskın basanındır. AKIN ve KALE ile çevrimiçi takım maçı ve bomba modu."
+  /><link rel="manifest" href="manifest.webmanifest?v=8" /><meta
     name="theme-color"
     content="#061620"
   />
@@ -63,14 +66,19 @@
         </button>
       </header>
       <section>
-        <div class="eyebrow">OPERASYON ANADOLU</div>
-        <h1>CEPHE</h1>
+        <div class="eyebrow">Baskın basanındır.</div>
+        <h1>BASKIN</h1>
         <div class="tabs">
           <button id="solo" class="on">BOT MAÇI</button
           ><button onclick="browse()" id="list">AKTİF ODALAR</button
           ><button id="friends">ODA KUR</button>
         </div>
-        <div class="mode">5v5 <strong>TAKIM MAÇI</strong><i></i></div>
+        <div class="mode">
+          <button id="normal">TAKIM MAÇI</button
+          ><button id="bombMode">BOMBA</button
+          ><button id="missionSetup" hidden>HEDEF</button><i></i
+          ><button id="profileBtn" aria-label="Oyuncu adını değiştir"></button>
+        </div>
         <div class="row">
           <button id="choose">
             <div class="pan" id="district"></div>
@@ -85,18 +93,56 @@
             <option value="open">Herkese açık</option>
             <option value="private">Özel oda</option>
           </select>
-          <input id="nick" maxlength="14" placeholder="Oyuncu adı" /><input
-            id="code"
-            maxlength="9"
-            placeholder="Kod (isteğe bağlı)"
-          />
+          <input id="code" maxlength="9" placeholder="Kod (isteğe bağlı)" />
         </div>
         <button class="gold" id="start">MAÇA BAŞLA <span>❯❯</span></button>
         <div id="notice"></div>
       </section>
     </main>
+    <dialog id="identity">
+      <form method="dialog">
+        <small>BASKIN &nbsp; / &nbsp; OYUNCU PROFİLİ</small>
+        <h2>Oyuncu adın</h2>
+        <input
+          id="nick"
+          maxlength="14"
+          required
+          autocomplete="off"
+          aria-label="Oyuncu adı"
+        />
+        <p>
+          Bu tarayıcıda hatırlanır. Diğer oyunculara görünecek bir takma ad seç.
+        </p>
+        <button class="gold">KAYDET</button>
+      </form>
+    </dialog>
+    <dialog id="mission">
+      <small>BASKIN &nbsp; / &nbsp; BOMBA MODU</small>
+      <h2>Tek hedef</h2>
+      <p>
+        AKIN hedefte 3 saniyede bombayı kurar. KALE, 35 saniyelik geri sayım
+        bitmeden 5 saniyede imha eder. Kurulum süresi dolarsa KALE kazanır.
+      </p>
+      <p>
+        İşaretin yanında eylem tuşuna veya E’ye basılı tut. Uzaklaşırsan ya da
+        ölürsen ilerleme sıfırlanır.
+      </p>
+      <label
+        >Hedef<select id="siteChoice">
+          <option value="">Rastgele</option>
+          <option>A</option>
+          <option>B</option>
+        </select></label
+      >
+      <label id="roleLabel"
+        >Takım<select id="role">
+          <option>AKIN · Kur</option>
+          <option>KALE · İmha et</option>
+        </select></label
+      ><button class="gold" id="acceptMission">TAMAM</button>
+    </dialog>
     <dialog id="linkBox">
-      <small>CEPHE &nbsp; / &nbsp; 5v5</small>
+      <small>BASKIN &nbsp; / &nbsp; 5v5</small>
       <h2>Oyunu paylaş</h2>
       <p>
         Bu bağlantı ana menüyü açar. Arkadaşlarını belirli bir odaya çağırmak
@@ -119,7 +165,7 @@
           <option>5</option>
           <option>10</option>
         </select></label
-      ><label>Takım maçı <b>5 × 5 • Otomatik bot</b></label
+      ><label>Çevrimiçi <b>En fazla 5 × 5 • Botsuz</b></label
       ><label
         >Zorluk<select id="level">
           <option>Kolay</option>
@@ -200,7 +246,7 @@
         <button class="t0" id="pick0"></button
         ><button class="t1" id="pick1"></button>
       </div>
-      <button id="launch" class="gold">5v5 MAÇI BAŞLAT</button
+      <button id="launch" class="gold">MAÇI BAŞLAT</button
       ><button id="leave" onclick="exit()">AYRIL</button>
     </dialog>
     <div id="hands" hidden>
@@ -247,10 +293,14 @@
       <div id="optic" hidden></div>
       <canvas id="radar" width="160" height="160"></canvas>
       <div id="clock">
+        <div id="roster0" class="roster t0"></div>
+        <div id="roster1" class="roster t1"></div>
         <b id="blue" class="t0"></b><b id="timer"></b
         ><b class="t1" id="red"></b>
       </div>
       <div id="mySide"></div>
+      <div id="task" hidden></div>
+      <button id="interact" hidden></button>
       <button id="pause" onclick="stopGame()">Ⅱ</button>
       <div id="feed"></div>
       <div id="aim">+</div>
@@ -264,7 +314,7 @@
     <dialog id="result">
       <h2 tabindex="-1" autofocus id="heading"></h2>
       <div id="regular">
-        <small>5v5 ELEME / ÖLÜM ★ SEN • BOT</small>
+        <small>ELEME / ÖLÜM ★ SEN</small>
         <div class="teams">
           <pre class="t0" id="side0"></pre>
           <pre class="t1" id="side1"></pre>
@@ -278,11 +328,12 @@
     <script src="vendor/app.js"></script>
     <script src="vendor/auth.js"></script>
     <script src="vendor/database.js"></script>
-    <script src="arena.js?v=7"></script>
-    <script src="net.js?v=7"></script>
-    <script src="saha.js?v=7"></script>
-    <script src="terrain.js?v=7"></script>
-    <script src="combat.js?v=7"></script>
-    <script src="game.js?v=7"></script>
+    <script src="arena.js?v=8"></script>
+    <script src="net.js?v=8"></script>
+    <script src="saha.js?v=8"></script>
+    <script src="terrain.js?v=8"></script>
+    <script src="combat.js?v=8"></script>
+    <script src="mission.js?v=8"></script>
+    <script src="game.js?v=8"></script>
   </body>
 </html>
