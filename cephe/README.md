@@ -24,7 +24,7 @@ Aktif Odalar ekranında açık odaların harita, oyuncu sayısı ile maç durumu
 
 ## İkmal ve maç raporu
 
-Oyuncu adları takım renginde görünür. Sekiz haritada da eğimli yan yollar, iki köprü altı ve altı ikmal noktası bulunur. Telefonun titreşim desteği varsa yakındaki patlamalar titreşim verir. Aynı alt geçitte etki güçlenir. Ayarlardan sarsıntıyı kapatabilirsiniz.
+Oyuncu adları takım renginde görünür. Her iki haritada da eğimli yan yollar, iki köprü altı ve altı ikmal noktası bulunur. Telefonun titreşim desteği varsa yakındaki patlamalar titreşim verir. Aynı alt geçitte etki güçlenir. Ayarlardan sarsıntıyı kapatabilirsiniz.
 
 Bomba simgesi veya G ile bomba atın. Maça üç bombayla başlarsınız. Yeniden doğmak bombaları yenilemez. Bıçak simgesi veya V ile yakındaki rakibe 65 hasar verirsiniz. Altın işaretli sandıkların yanına giderek bir şarjör ve bir bomba alabilirsiniz. En fazla üç yedek şarjör ve üç bomba taşıyabilirsiniz. Sandık 22 saniye sonra yeniden kullanılabilir.
 
