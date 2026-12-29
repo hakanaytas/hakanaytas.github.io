@@ -131,7 +131,7 @@ async function browse() {
               '<div class="pan"></div><div><small></small><strong></strong></div><div></div><b></b>';
             city(el.firstChild, v.m);
             el.querySelector("small").textContent =
-              (v.s ? "MAÇTA" : "BEKLİYOR") + (v.site ? " • BOMBA" : "");
+              (v.s ? "MAÇTA" : "BEKLİYOR") + (id.startsWith("B") ? " • BOMBA" : " • TAKIM");
             el.querySelector("strong").textContent = maps[v.m][0];
             el.children[2].textContent = v.n + "/10 oyuncu";
             el.lastChild.textContent = v.n === 10 ? "DOLU" : "KATIL ›";
@@ -168,8 +168,8 @@ function advertise() {
     .set({
       m: mi,
       n: Math.min(10, Math.max(1, Object.keys(live).length)),
-      b: 0,
-      ...(config.site ? { site: config.site } : {}),
+      // Legacy directory field for vacant slots. Online rosters only contain people.
+      b: Math.max(0, 10 - Object.keys(live).length),
       s: started,
       t: firebase.database.ServerValue.TIMESTAMP,
     })
@@ -205,8 +205,8 @@ function reconcile() {
 async function connect() {
   host = !$("code").value.trim();
   let id = host
-    ? Array.from(
-        crypto.getRandomValues(new Uint8Array(9)),
+    ? (config.site ? "B" : "T") + Array.from(
+        crypto.getRandomValues(new Uint8Array(8)),
         (v) => "ABCDEFGHJKMNPQRSTUVWXYZ23456789"[v % 31],
       ).join("")
     : $("code").value.trim().toUpperCase();
