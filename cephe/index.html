@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="tr">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"
+  /><title>CEPHE • Hakan Aytaş</title
+  ><link rel="stylesheet" href="stil.css" />
+  <body>
+    <main id="home">
+      <header>
+        <b><i>❯❯❯</i> &nbsp; HAKAN AYTAŞ</b
+        ><button onclick="panel('settings')">⚙ &nbsp; AYARLAR</button
+        ><button onclick="full()">⛶</button>
+      </header>
+      <section>
+        <div class="tag">TAKTİK FPS &nbsp; / &nbsp; 01</div>
+        <h1>CEPHE</h1>
+        <div class="tabs">
+          <button id="solo" class="on">BOT MAÇI</button
+          ><button id="friends">ARKADAŞLAR</button>
+        </div>
+        <div class="row">
+          <button id="choose">
+            <small>HARİTA &nbsp; ▾</small><b id="mapname"></b></button
+          ><button id="loadout">
+            <small>SİLAH &nbsp; ▾</small><b id="weapon"></b></button
+          ><button onclick="panel('settings')">
+            <small>SÜRE &nbsp; ▾</small><b id="duration"></b>
+          </button>
+        </div>
+        <div id="online" hidden>
+          <input id="nick" maxlength="14" placeholder="Oyuncu adı" /><input
+            id="code"
+            maxlength="9"
+            placeholder="Oda kodu"
+          />
+        </div>
+        <button class="gold" id="start">MAÇA BAŞLA <span>❯❯</span></button>
+        <div id="notice"></div>
+      </section>
+    </main>
+    <dialog id="settings">
+      <h2>Maç ayarları</h2>
+      <label
+        >Süre<select id="mins">
+          <option>3</option>
+          <option>5</option>
+          <option>10</option>
+        </select></label
+      ><label
+        >Bot sayısı<select id="bots">
+          <option value="0">0 (özel oda)</option>
+          <option>2</option>
+          <option selected>4</option>
+          <option>6</option>
+          <option>8</option>
+        </select></label
+      ><label
+        >Zorluk<select id="level">
+          <option>Kolay</option>
+          <option selected>Normal</option>
+          <option>Usta</option>
+        </select></label
+      ><label
+        >Hassasiyet<input
+          type="range"
+          id="sens"
+          min="3"
+          max="20"
+          value="10" /></label
+      ><label>Ses efektleri<input id="sound" type="checkbox" checked /></label>
+      <p>
+        Sol taraf hareket, sağ taraf bakış. Ateş tuşunu sürükleyerek nişan al.
+        Bilgisayarda WASD, fare, sağ tık, R, Shift ve Esc.
+      </p>
+      <button
+        class="gold"
+        onclick="
+          sync();
+          this.parentNode.close();
+        "
+      >
+        TAMAM
+      </button>
+    </dialog>
+    <dialog id="picker">
+      <h2 id="title"></h2>
+      <div id="cards"></div>
+      <button onclick="picker.close()">GERİ</button>
+    </dialog>
+    <dialog id="lobby">
+      <small>ÖZEL ODA • 6 OYUNCU</small>
+      <h2 id="roomid"></h2>
+      <button id="share">DAVET LİNKİNİ KOPYALA</button>
+      <p id="players"></p>
+      <button id="launch" class="gold">MAÇI BAŞLAT</button
+      ><button onclick="exit()">AYRIL</button>
+    </dialog>
+    <div id="hud" hidden>
+      <canvas id="radar" width="160" height="160"></canvas>
+      <div id="clock"></div>
+      <button id="pause" onclick="stopGame()">Ⅱ</button>
+      <div id="feed"></div>
+      <div id="aim">+</div>
+      <div id="msg"></div>
+      <div id="status"></div>
+      <div id="ammo"></div>
+      <div id="pad"><em></em></div>
+      <button id="fire">◎</button><button id="scope">⌖</button
+      ><button id="reload">⟳</button><button id="run">❯❯</button>
+    </div>
+    <dialog id="result">
+      <h2 id="heading"></h2>
+      <pre id="board"></pre>
+      <button id="resume" class="gold">DEVAM ET</button
+      ><button onclick="exit()">ANA MENÜ</button>
+    </dialog>
+    <script src="vendor/three.js"></script>
+    <script src="vendor/app.js"></script>
+    <script src="vendor/auth.js"></script>
+    <script src="vendor/database.js"></script>
+    <script src="net.js"></script>
+    <script src="arena.js"></script>
+    <script src="game.js"></script>
+  </body>
+</html>

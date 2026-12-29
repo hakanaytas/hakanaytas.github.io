@@ -1,0 +1,605 @@
+const guns = [
+  ["Kurt 30", 30, 0.115, 30, "Dengeli • Otomatik"],
+  ["Pars 40", 40, 0.082, 21, "Seri • Hafif"],
+  ["Şahin 8", 8, 0.76, 82, "Dürbünlü • Ağır"],
+];
+let mi = 0,
+  wp = 0,
+  online = false,
+  nickname,
+  team = {},
+  me,
+  step = 0,
+  pitch = 0,
+  zoom = false,
+  kick = 0,
+  loading = 0,
+  ammo,
+  serial = 0,
+  playing = false,
+  paused = false,
+  left = 0,
+  last = 0,
+  ending = false,
+  ac,
+  fire = false,
+  sprint = false,
+  jx = 0,
+  jz = 0,
+  keys = {},
+  grid = [];
+function panel(id) {
+  $(id).showModal();
+}
+function sync() {
+  $("mapname").innerText = maps[mi][0];
+  $("weapon").innerText = guns[wp][0];
+  $("duration").innerText = $("mins").value + " dk";
+  $("online").hidden = !online;
+  $("solo").classList.toggle("on", !online);
+  $("friends").classList.toggle("on", online);
+  $("start").innerHTML =
+    (!online
+      ? "MAÇA BAŞLA"
+      : $("code").value.trim()
+        ? "ODAYA KATIL"
+        : "ODA KUR") + " <span>❯❯</span>";
+}
+$("friends").onclick = () => {
+  online = true;
+  sync();
+};
+$("solo").onclick = () => {
+  online = false;
+  sync();
+};
+$("code").oninput = sync;
+if (location.hash.length === 10) {
+  online = true;
+  $("code").value = location.hash.slice(1);
+}
+sync();
+function pick(map) {
+  $("title").innerText = map ? "Harita seç" : "Silah seç";
+  $("cards").replaceChildren();
+  (map ? maps : guns).forEach((v, i) => {
+    let el = document.createElement("button");
+    el.innerText = v[0];
+    el.className = i === (map ? mi : wp) ? "on" : "";
+    if (map) {
+      let c = document.createElement("canvas");
+      c.width = 160;
+      c.height = 80;
+      preview(c, i);
+      el.prepend(c);
+    } else el.innerText += "\n\n" + v[4] + "\n" + v[1] + " mermi";
+    el.onclick = () => {
+      if (map) mi = i;
+      else wp = i;
+      sync();
+      $("picker").close();
+    };
+    $("cards").append(el);
+  });
+  panel("picker");
+}
+$("choose").onclick = () => pick(true);
+$("loadout").onclick = () => pick(false);
+async function full() {
+  try {
+    if (!document.fullscreenElement)
+      await document.documentElement.requestFullscreen();
+    await screen.orientation.lock("landscape");
+  } catch {}
+}
+$("start").onclick = async () => {
+  full();
+  ac ??= new AudioContext();
+  ac.resume();
+  $("start").disabled = true;
+  nickname =
+    $("nick").value.trim() || "Kartal" + Math.floor(Math.random() * 100);
+  config = {
+    mi,
+    min: +$("mins").value,
+    count: +$("bots").value,
+    diff: $("level").selectedIndex,
+  };
+  warn(online ? "Firebase bağlantısı kuruluyor…" : "Harita hazırlanıyor…");
+  try {
+    if (online) await connect();
+    else {
+      host = true;
+      config.count ||= 2;
+      await begin([uid]);
+    }
+  } catch (e) {
+    console.error(e);
+    warn(e.code ? "Bağlantı kurulamadı. " + e.code : e.message);
+    $("start").disabled = false;
+  }
+};
+async function exit() {
+  playing = false;
+  if (joined) {
+    room.off();
+    await Promise.race([
+      (host ? room : room.child("p/" + uid)).remove().catch(() => {}),
+      new Promise((r) => setTimeout(r, 450)),
+    ]);
+  }
+  location.replace(location.href.split("#")[0]);
+  location.reload();
+}
+for (let id of ["lobby", "result"]) $(id).oncancel = (e) => e.preventDefault();
+function audio(vol, dur, freq) {
+  if (!ac || !$("sound").checked) return;
+  let gain = ac.createGain(),
+    t = ac.currentTime,
+    s;
+  if (freq) {
+    s = ac.createOscillator();
+    s.frequency.value = freq;
+    s.frequency.exponentialRampToValueAtTime(freq * 0.47, t + dur);
+  } else {
+    let buf = ac.createBuffer(
+        1,
+        Math.floor(ac.sampleRate * dur),
+        ac.sampleRate,
+      ),
+      ch = buf.getChannelData(0);
+    for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+    s = ac.createBufferSource();
+    s.buffer = buf;
+    let filter = ac.createBiquadFilter();
+    filter.frequency.value = 2600;
+    filter.frequency.exponentialRampToValueAtTime(130, t + dur);
+    s.connect(filter);
+    filter.connect(gain);
+  }
+  if (freq) s.connect(gain);
+  gain.connect(ac.destination);
+  gain.gain.setValueAtTime(vol, t);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.start();
+  s.stop(t + dur);
+}
+function free(x, z, r = 0.38) {
+  return (
+    Math.max(Math.abs(x), Math.abs(z)) < 19.5 - r &&
+    !blocks.some(
+      (q) => Math.abs(x - q.x) < q.w / 2 + r && Math.abs(z - q.z) < q.d / 2 + r,
+    )
+  );
+}
+function clear(a, b, r = 0) {
+  let dx = b.x - a.x || 1e-8,
+    dz = b.z - a.z || 1e-8;
+  return !blocks.some((o) => {
+    let x = (o.x - a.x) / dx,
+      z = (o.z - a.z) / dz,
+      w = (o.w / 2 + r) / Math.abs(dx),
+      d = (o.d / 2 + r) / Math.abs(dz);
+    return Math.max(0, x - w, z - d) < Math.min(1, x + w, z + d);
+  });
+}
+function route(p, target) {
+  let near = (v) => grid.reduce((a, b) => (dist(v, a) < dist(v, b) ? a : b));
+  let from = near(p),
+    end = near(target),
+    queue = [from],
+    prev = new Map([[from, null]]);
+  for (let v of queue) {
+    if (v === end) {
+      while (prev.get(v) && prev.get(v) !== from) v = prev.get(v);
+      return v;
+    }
+    for (let k of v.edges)
+      if (!prev.has(k)) {
+        queue.push(k);
+        prev.set(k, v);
+      }
+  }
+  return from;
+}
+function resetGun() {
+  ammo = guns[wp][1];
+  loading = pitch = serial = 0;
+  zoom = false;
+  $("scope").classList.remove("on");
+}
+function spawn(p) {
+  let best = -1;
+  for (let j = 0; j < 34; j++) {
+    let spot = grid[Math.floor(Math.random() * grid.length)],
+      d = Math.min(
+        60,
+        ...Object.values(team)
+          .filter((k) => k !== p && k.hp > 0)
+          .map((k) => dist(spot, k)),
+      );
+    if (d > best) {
+      best = d;
+      p.x = spot.x;
+      p.z = spot.z;
+    }
+  }
+  p.a = Math.atan2(p.x, p.z);
+  p.hp = 100;
+  p.life++;
+  p.immune = 1.6;
+  p.cd = 0.25;
+  p.seq = 0;
+  p.path = 0;
+  if (p === me) resetGun();
+}
+async function begin(ids) {
+  started = true;
+  await setup(mi, wp);
+  for (let x = -18; x <= 18; x += 1.5)
+    for (let z = -18; z <= 18; z += 1.5)
+      if (free(x, z, 0.44)) grid.push({ x, z });
+  for (let v of grid)
+    v.edges = grid.filter(
+      (q) => q !== v && dist(q, v) < 2.2 && clear(q, v, 0.4),
+    );
+  function add(id, n, w, bot = false) {
+    team[id] = {
+      id,
+      n,
+      w,
+      bot,
+      life: 0,
+      hp: 0,
+      k: 0,
+      d: 0,
+      cd: 0,
+      x: 0,
+      z: 0,
+      a: 0,
+    };
+    if (host) spawn(team[id]);
+  }
+  ids.forEach((id) =>
+    add(
+      id,
+      online ? live[id]?.n || "Oyuncu" : nickname,
+      online ? (live[id]?.w ?? 0) : wp,
+    ),
+  );
+  for (let j = 0; j < config.count; j++)
+    add(
+      "bot" + j,
+      ["Alaz", "Bora", "Ayaz", "Kuzey", "Yaman", "Poyraz", "Barut", "Yıldız"][
+        j
+      ],
+      0,
+      true,
+    );
+  me = team[uid];
+  resetGun();
+  left = config.min * 60;
+  $("home").hidden = true;
+  $("lobby").close();
+  $("hud").hidden = false;
+  playing = true;
+  last = lastPacket = performance.now();
+  requestAnimationFrame(frame);
+}
+function move(p, x, z, d) {
+  let len = Math.max(1, Math.hypot(x, z)),
+    a = p.x + (x / len) * d,
+    b = p.z + (z / len) * d;
+  if (free(a, p.z)) p.x = a;
+  if (free(p.x, b)) p.z = b;
+}
+function hurt() {
+  $("hud").animate(
+    [{ boxShadow: "inset 0 0 110px #f20404" }, { boxShadow: "none" }],
+    450,
+  );
+  audio(0.15, 0.22, 110);
+}
+let timer;
+function message(s) {
+  $("msg").textContent = s;
+  clearTimeout(timer);
+  timer = setTimeout(() => ($("msg").textContent = ""), 1200);
+}
+function damage(p, q, n) {
+  if (q.immune > 0 || q.hp <= 0) return;
+  if (q === me) hurt();
+  if (p === me) {
+    $("aim").animate(
+      [
+        {
+          color: "red",
+          fontSize: "46px",
+          transform: "translate(-50%,-50%) rotate(45deg)",
+        },
+        { color: "white" },
+      ],
+      180,
+    );
+    audio(0.04, 0.09, 820);
+  }
+  q.hp = Math.max(0, q.hp - n);
+  if (!q.hp) {
+    p.k++;
+    q.d++;
+    q.respawn = 2.2;
+    $("feed").textContent = p.n + "  ›  " + q.n;
+    if (p === me) message("+1  •  " + q.n);
+  }
+}
+function shoot(p, y) {
+  let weapon = guns[p.w];
+  p.cd = weapon[2];
+  p.immune = 0;
+  if (p === me) {
+    ammo--;
+    serial++;
+    kick = 1;
+    audio(0.55, 0.25);
+    audio(0.17, 0.17, 140);
+    pitch = Math.min(1, pitch + 0.009);
+  }
+  if (!host) return;
+  let target,
+    len = 65,
+    head = false;
+  for (let q of Object.values(team)) {
+    if (q === p || !q.hp) continue;
+    let x = q.x - p.x,
+      z = q.z - p.z,
+      l = -x * sin(p.a) - z * cos(p.a),
+      side = Math.abs(x * cos(p.a) - z * sin(p.a)),
+      h = 1.52 + Math.tan(y) * l;
+    if (
+      l > 0 &&
+      l < len &&
+      side < 0.39 + l * 0.008 &&
+      h > 0 &&
+      h < 1.97 &&
+      clear(p, q)
+    ) {
+      target = q;
+      len = l;
+      head = h > 1.58;
+    }
+  }
+  if (target) damage(p, target, weapon[3] * (head ? 2 : 1));
+}
+function botAI(p, dt) {
+  let foes = Object.values(team)
+      .filter((q) => q.hp && q !== p)
+      .sort((a, b) => dist(a, p) - dist(b, p)),
+    q = foes.find((q) => clear(p, q, 0.06)),
+    v = q;
+  if (!foes.length) return;
+  if (!q) {
+    if ((p.path -= dt) <= 0) {
+      p.goal = route(p, foes[0]);
+      p.path = 0.33;
+    }
+    v = p.goal;
+  }
+  if (!v) return;
+  let x = v.x - p.x,
+    z = v.z - p.z,
+    d = Math.hypot(x, z);
+  p.a = Math.atan2(-x, -z);
+  if (!q || d > 6) move(p, x, z, dt * (2.1 + 0.4 * config.diff));
+  else move(p, z, -x, dt * 1.6 * sin(left + p.id.charCodeAt(3)));
+  if (q && p.cd <= 0 && d < 30) {
+    p.cd = 0.56 + Math.random() * 0.39 - config.diff * 0.105;
+    if (dist(me, p) < 15) audio(0.08, 0.17);
+    if (Math.random() < (0.44 + 0.15 * config.diff) / (1 + d * 0.042))
+      damage(p, q, 10 + 4 * config.diff);
+  }
+}
+function reloadGun() {
+  if (!loading && ammo < guns[wp][1]) {
+    loading = 1.46;
+    audio(0.16, 0.15);
+    message("Şarjör değişiyor");
+  }
+}
+function frame(t) {
+  if (!playing) return;
+  requestAnimationFrame(frame);
+  let elapsed = Math.max(0, (t - last) / 1000),
+    dt = Math.min(0.075, elapsed);
+  last = t;
+  if (paused && !joined) return;
+  if (host) left = Math.max(0, left - elapsed);
+  for (let p of Object.values(team)) {
+    p.cd -= dt;
+    p.immune -= dt;
+    if (!host) continue;
+    if (!p.hp) {
+      if ((p.respawn -= dt) <= 0) spawn(p);
+      continue;
+    }
+    if (p.bot) botAI(p, dt);
+  }
+  kick = Math.max(0, kick - 8 * dt);
+  if (me.hp && !paused) {
+    let x = jx + (keys.KeyD || 0) - (keys.KeyA || 0),
+      z = jz + (keys.KeyS || 0) - (keys.KeyW || 0),
+      speed = zoom ? 2.6 : sprint || keys.ShiftLeft ? 7 : 4.6;
+    move(
+      me,
+      x * cos(me.a) + z * sin(me.a),
+      z * cos(me.a) - x * sin(me.a),
+      dt * speed,
+    );
+    if (x || z) step += dt * speed * 2.5;
+    if (loading > 0) {
+      loading -= dt;
+      if (loading <= 0) {
+        ammo = guns[wp][1];
+        loading = 0;
+        audio(0.1, 0.1);
+      }
+    } else if (fire && me.cd <= 0) {
+      if (ammo) shoot(me, pitch);
+      else reloadGun();
+    }
+  }
+  network(t);
+  if (left <= 0) {
+    if (host && joined) {
+      lastNet = -100;
+      network(t);
+    }
+    return stopGame("Maç sonu");
+  }
+  draw();
+  hudUpdate();
+}
+function hudUpdate() {
+  let seconds = Math.ceil(left);
+  $("clock").innerText =
+    Math.floor(seconds / 60) +
+    ":" +
+    String(seconds % 60).padStart(2, "0") +
+    "  |  " +
+    me.k +
+    " ✦";
+  $("status").innerText = "✚ " + me.hp;
+  $("ammo").innerText = ammo + " / " + guns[wp][1];
+  if (!me.hp) message(me.life ? "Yeniden doğuyorsun…" : "Eşitleniyor…");
+  let g = $("radar").getContext("2d");
+  g.fillStyle = "#061319";
+  g.fillRect(0, 0, 160, 160);
+  g.save();
+  g.translate(80, 80);
+  g.scale(4, 4);
+  g.fillStyle = "#42565b";
+  for (let b of blocks) g.fillRect(b.x - b.w / 2, b.z - b.d / 2, b.w, b.d);
+  for (let q of Object.values(team))
+    if (q !== me && q.hp && (dist(me, q) < 9 || clear(me, q))) {
+      g.fillStyle = "#ff714a";
+      g.beginPath();
+      g.arc(q.x, q.z, 0.79, 0, pi * 2);
+      g.fill();
+    }
+  g.translate(me.x, me.z);
+  g.rotate(-me.a);
+  g.fillStyle = "#7fffff";
+  g.beginPath();
+  g.moveTo(0, -2);
+  g.lineTo(1.35, 1);
+  g.lineTo(-1.35, 1);
+  g.fill();
+  g.restore();
+}
+function stopGame(reason) {
+  if (!playing) return;
+  if (reason) {
+    playing = false;
+    ending = true;
+  } else if (paused) return;
+  paused = true;
+  fire = false;
+  document.exitPointerLock?.();
+  $("heading").textContent =
+    reason || (joined ? "Maç devam ediyor" : "Duraklatıldı");
+  $("board").textContent =
+    "OYUNCU     •     ELEME / ÖLÜM\n" +
+    Object.values(team)
+      .sort((a, b) => b.k - a.k || a.d - b.d)
+      .map((p) => (p === me ? "★ " : "") + p.n + "    " + p.k + " / " + p.d)
+      .join("\n");
+  $("resume").hidden = ending;
+  if (!$("result").open) panel("result");
+}
+$("resume").onclick = () => {
+  paused = false;
+  $("result").close();
+  last = performance.now();
+};
+function scope() {
+  zoom = !zoom;
+  $("scope").classList.toggle("on", zoom);
+}
+function look(x, y) {
+  let s = $("sens").value * 0.00038 * (zoom ? 0.47 : 1);
+  me.a -= x * s;
+  pitch = Math.max(-1, Math.min(1, pitch - y * s));
+}
+onkeydown = (e) => {
+  if (!playing || paused) return;
+  keys[e.code] = 1;
+  if (e.code === "KeyR") reloadGun();
+  if (e.code === "Escape") stopGame();
+};
+onkeyup = (e) => (keys[e.code] = 0);
+onblur = () => {
+  keys = {};
+  fire = sprint = false;
+  jx = jz = 0;
+  if (playing && !joined) stopGame();
+};
+oncontextmenu = (e) => e.preventDefault();
+onmousemove = (e) => {
+  if (playing && !paused && document.pointerLockElement)
+    look(e.movementX, e.movementY);
+};
+let pointers = {};
+onpointerdown = (e) => {
+  if (!playing || paused) return;
+  let el = e.target,
+    id = el.id,
+    x = e.clientX,
+    y = e.clientY;
+  if (id === "pause") return;
+  if (id === "scope") return scope();
+  if (id === "reload") return reloadGun();
+  if (e.pointerType === "mouse") {
+    if (e.button === 2) return scope();
+    if (!document.pointerLockElement) render.domElement.requestPointerLock?.();
+    fire = true;
+    return;
+  }
+  let type =
+    id === "fire"
+      ? "fire"
+      : id === "run"
+        ? "run"
+        : x < innerWidth * 0.4
+          ? "move"
+          : "look";
+  if (type === "fire") fire = true;
+  if (type === "run") sprint = true;
+  pointers[e.pointerId] = { type, x, y };
+  el.setPointerCapture(e.pointerId);
+};
+onpointermove = (e) => {
+  let p = pointers[e.pointerId];
+  if (!p || paused) return;
+  let x = e.clientX - p.x,
+    y = e.clientY - p.y;
+  if (p.type === "move") {
+    let d = Math.max(37, Math.hypot(x, y));
+    jx = x / d;
+    jz = y / d;
+    $("pad").firstElementChild.style.transform =
+      "translate(" + jx * 32 + "px," + jz * 32 + "px)";
+  } else if (p.type !== "run") {
+    look(x * 1.42, y * 1.42);
+    p.x = e.clientX;
+    p.y = e.clientY;
+  }
+};
+onpointerup = onpointercancel = (e) => {
+  let p = pointers[e.pointerId];
+  if (e.pointerType === "mouse" || p?.type === "fire") fire = false;
+  if (p?.type === "move") {
+    jx = jz = 0;
+    $("pad").firstElementChild.style.transform = "none";
+  }
+  if (p?.type === "run") sprint = false;
+  delete pointers[e.pointerId];
+};
