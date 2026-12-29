@@ -1,7 +1,8 @@
 const guns = [
-  ["Kurt 30", 30, 0.115, 30, "Dengeli • Otomatik"],
-  ["Pars 40", 40, 0.082, 21, "Seri • Hafif"],
-  ["Şahin 8", 8, 0.76, 82, "Dürbünlü • Ağır"],
+  ["MPT-76", 30, 0.115, 30, "Dengeli • Otomatik"],
+  ["AK-47", 30, 0.134, 36, "Güçlü • Otomatik"],
+  ["AWP", 8, 0.76, 82, "Dürbünlü • Ağır"],
+  ["MP5", 40, 0.08, 21, "Seri • Hafif"],
 ];
 let mi = 0,
   wp = 0,
@@ -31,7 +32,19 @@ let mi = 0,
 function panel(id) {
   $(id).showModal();
 }
+function city(el, i) {
+  el.style.backgroundPosition =
+    (i % 2) * 100 + "% " + (Math.floor(i / 2) * 100) / 3 + "%";
+}
 function sync() {
+  city($("district"), mi);
+  $("place").textContent = places[mi];
+  $("privacy").hidden = !!$("code").value.trim();
+  $("loadout").style.setProperty(
+    "--pos",
+    (wp % 2) * 100 + "% " + Math.floor(wp / 2) * 100 + "%",
+  );
+
   $("mapname").innerText = maps[mi][0];
   $("weapon").innerText = guns[wp][0];
   $("duration").innerText = $("mins").value + " dk";
@@ -47,6 +60,7 @@ function sync() {
 }
 $("friends").onclick = () => {
   online = true;
+  $("code").value = "";
   sync();
 };
 $("solo").onclick = () => {
@@ -66,13 +80,18 @@ function pick(map) {
     let el = document.createElement("button");
     el.innerText = v[0];
     el.className = i === (map ? mi : wp) ? "on" : "";
+    let pic = document.createElement("div");
     if (map) {
-      let c = document.createElement("canvas");
-      c.width = 160;
-      c.height = 80;
-      preview(c, i);
-      el.prepend(c);
-    } else el.innerText += "\n\n" + v[4] + "\n" + v[1] + " mermi";
+      pic.className = "pan";
+      city(pic, i);
+      el.innerText = v[0] + " • " + places[i];
+    } else {
+      pic.className = "gunpic";
+      pic.style.backgroundPosition =
+        (i % 2) * 100 + "% " + Math.floor(i / 2) * 100 + "%";
+      el.innerText += "  /  " + v[1] + " mermi\n" + v[4];
+    }
+    el.prepend(pic);
     el.onclick = () => {
       if (map) mi = i;
       else wp = i;
@@ -101,6 +120,7 @@ $("start").onclick = async () => {
     $("nick").value.trim() || "Kartal" + Math.floor(Math.random() * 100);
   config = {
     mi,
+    open: $("privacy").value === "open",
     min: +$("mins").value,
     count: +$("bots").value,
     diff: $("level").selectedIndex,
@@ -122,6 +142,11 @@ $("start").onclick = async () => {
 async function exit() {
   playing = false;
   if (joined) {
+    ending = true;
+    await delist();
+    room.child("p").off();
+    room.child("s").off();
+    room.child("start").off();
     room.off();
     await Promise.race([
       (host ? room : room.child("p/" + uid)).remove().catch(() => {}),
@@ -333,6 +358,7 @@ function damage(p, q, n) {
   }
 }
 function shoot(p, y) {
+  p.blast = (p.blast || 0) + 1;
   let weapon = guns[p.w];
   p.cd = weapon[2];
   p.immune = 0;
@@ -392,6 +418,7 @@ function botAI(p, dt) {
   if (!q || d > 6) move(p, x, z, dt * (2.1 + 0.4 * config.diff));
   else move(p, z, -x, dt * 1.6 * sin(left + p.id.charCodeAt(3)));
   if (q && p.cd <= 0 && d < 30) {
+    p.blast = (p.blast || 0) + 1;
     p.cd = 0.56 + Math.random() * 0.39 - config.diff * 0.105;
     if (dist(me, p) < 15) audio(0.08, 0.17);
     if (Math.random() < (0.44 + 0.15 * config.diff) / (1 + d * 0.042))
@@ -500,6 +527,7 @@ function stopGame(reason) {
   if (reason) {
     playing = false;
     ending = true;
+    delist();
   } else if (paused) return;
   paused = true;
   fire = false;

@@ -4,7 +4,7 @@
     name="viewport"
     content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"
   /><title>CEPHE • Hakan Aytaş</title
-  ><link rel="stylesheet" href="stil.css" />
+  ><link rel="stylesheet" href="stil.css?v=3" />
   <body>
     <main id="home">
       <header>
@@ -13,15 +13,17 @@
         ><button onclick="full()">⛶</button>
       </header>
       <section>
-        <div class="tag">TAKTİK FPS &nbsp; / &nbsp; 01</div>
+        <div class="tag">OPERASYON &nbsp; / &nbsp; ANADOLU</div>
         <h1>CEPHE</h1>
         <div class="tabs">
           <button id="solo" class="on">BOT MAÇI</button
+          ><button onclick="browse()" id="list">AKTİF ODALAR</button
           ><button id="friends">ARKADAŞLAR</button>
         </div>
         <div class="row">
           <button id="choose">
-            <small>HARİTA &nbsp; ▾</small><b id="mapname"></b></button
+            <div class="pan" id="district"></div>
+            <small id="place"></small><b id="mapname"></b></button
           ><button id="loadout">
             <small>SİLAH &nbsp; ▾</small><b id="weapon"></b></button
           ><button onclick="panel('settings')">
@@ -29,10 +31,14 @@
           </button>
         </div>
         <div id="online" hidden>
+          <select id="privacy">
+            <option value="open">Herkese açık</option>
+            <option value="private">Özel oda</option>
+          </select>
           <input id="nick" maxlength="14" placeholder="Oyuncu adı" /><input
             id="code"
             maxlength="9"
-            placeholder="Oda kodu"
+            placeholder="Kod (isteğe bağlı)"
           />
         </div>
         <button class="gold" id="start">MAÇA BAŞLA <span>❯❯</span></button>
@@ -88,8 +94,30 @@
       <div id="cards"></div>
       <button onclick="picker.close()">GERİ</button>
     </dialog>
+    <dialog id="browser">
+      <button style="float: right" onclick="$('browser').close()">✕</button
+      ><small>ÇEVRİMİÇİ</small>
+      <h2>Aktif odalar</h2>
+      <input
+        id="callsign"
+        placeholder="Oyuncu adı (isteğe bağlı)"
+        maxlength="14"
+        style="margin-bottom: 14px; width: 100%"
+      /><small id="counts"></small>
+      <div id="rooms"></div>
+      <button
+        class="gold"
+        onclick="
+          $('browser').close();
+          $('friends').click();
+        "
+      >
+        ODA KUR <span>+</span>
+      </button>
+    </dialog>
     <dialog id="lobby">
-      <small>ÖZEL ODA • 6 OYUNCU</small>
+      <div class="pan" id="lobbypic"></div>
+      <small id="roomtype"></small>
       <h2 id="roomid"></h2>
       <button id="share">DAVET LİNKİNİ KOPYALA</button>
       <input
@@ -102,9 +130,14 @@
       />
       <p id="players"></p>
       <button id="launch" class="gold">MAÇI BAŞLAT</button
-      ><button onclick="exit()">AYRIL</button>
+      ><button id="leave" onclick="exit()">AYRIL</button>
     </dialog>
+    <div id="hands" hidden>
+      <div id="rifle"></div>
+      <div id="burst"></div>
+    </div>
     <div id="hud" hidden>
+      <div id="optic" hidden></div>
       <canvas id="radar" width="160" height="160"></canvas>
       <div id="clock"></div>
       <button id="pause" onclick="stopGame()">Ⅱ</button>
@@ -121,14 +154,15 @@
       <h2 id="heading"></h2>
       <pre id="board"></pre>
       <button id="resume" class="gold">DEVAM ET</button
-      ><button onclick="exit()">ANA MENÜ</button>
+      ><button id="quit" onclick="exit()">ANA MENÜ</button>
     </dialog>
     <script src="vendor/three.js"></script>
     <script src="vendor/app.js"></script>
     <script src="vendor/auth.js"></script>
     <script src="vendor/database.js"></script>
-    <script src="net.js?v=2"></script>
-    <script src="arena.js?v=2"></script>
-    <script src="game.js"></script>
+    <script src="arena.js?v=3"></script>
+    <script src="net.js?v=3"></script>
+    <script src="saha.js?v=3"></script>
+    <script src="game.js?v=3"></script>
   </body>
 </html>

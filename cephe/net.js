@@ -7,7 +7,14 @@ firebase.initializeApp({
     "https://cephe-fps-default-rtdb.europe-west1.firebasedatabase.app",
 });
 const db = firebase.database();
-async function login() {
+let session;
+function login() {
+  return (session ??= signIn().catch((e) => {
+    session = null;
+    throw e;
+  }));
+}
+async function signIn() {
   const auth = firebase.auth();
   await auth.setPersistence("none");
   return (await auth.signInAnonymously()).user.uid;
@@ -23,7 +30,8 @@ let room,
   config;
 function lobbyList() {
   $("players").innerText =
-    maps[mi][0] +
+    Math.min(6, Object.keys(live).length) +
+    "/6 oyuncu" +
     "  /  " +
     config.min +
     " dk  /  " +
@@ -43,6 +51,126 @@ function fail(s) {
     $("launch").disabled = true;
   } else warn(s);
 }
+let publicListing,
+  heartbeat,
+  listRef,
+  refresh,
+  serverOffset = 0;
+async function browse() {
+  $("callsign").value = $("nick").value;
+  panel("browser");
+  $("counts").textContent = "Odalar aranıyor…";
+  try {
+    await login();
+    if (!$("browser").open) return;
+    db.ref(".info/serverTimeOffset")
+      .once("value")
+      .then((s) => (serverOffset = s.val() || 0));
+    listRef = db.ref("directory");
+    listRef.on(
+      "value",
+      (snap) => {
+        clearInterval(refresh);
+        let update = () => {
+          let rows = Object.entries(snap.val() || {})
+            .filter(
+              ([id, v]) => maps[v.m] && Date.now() + serverOffset - v.t < 85000,
+            )
+            .sort((a, b) => Number(a[1].s) - Number(b[1].s) || b[1].n - a[1].n);
+          $("counts").textContent =
+            rows.length +
+            " ODA   /   " +
+            rows.reduce((n, [, v]) => n + v.n, 0) +
+            " OYUNCU";
+          $("rooms").replaceChildren();
+          if (!rows.length)
+            $("rooms").textContent =
+              "Şu anda açık oda yok. İlk odayı sen kurabilirsin.";
+          for (let [id, v] of rows) {
+            let el = document.createElement("button");
+            el.className = "room";
+            el.innerHTML =
+              '<div class="pan"></div><div><small></small><strong></strong></div><div></div><b></b>';
+            city(el.firstChild, v.m);
+            el.querySelector("small").textContent = v.s ? "MAÇTA" : "BEKLİYOR";
+            el.querySelector("strong").textContent = maps[v.m][0];
+            el.children[2].textContent = v.n + "/6 • " + v.b + " bot";
+            el.lastChild.textContent = v.n === 6 ? "DOLU" : "KATIL ›";
+            el.disabled = v.n >= 6;
+            el.onclick = () => {
+              $("browser").close();
+              $("nick").value = $("callsign").value;
+              online = true;
+              $("code").value = id;
+              sync();
+              $("start").click();
+            };
+            $("rooms").append(el);
+          }
+        };
+        update();
+        refresh = setInterval(update, 12000);
+      },
+      () => {
+        $("counts").textContent = "Liste alınamadı.";
+      },
+    );
+  } catch (e) {
+    $("counts").textContent = "Bağlantı kurulamadı. Tekrar dene.";
+  }
+}
+$("browser").onclose = () => {
+  listRef?.off();
+  clearInterval(refresh);
+};
+function advertise() {
+  if (!publicListing || ending) return;
+  publicListing
+    .set({
+      m: mi,
+      n: Math.min(6, Math.max(1, Object.keys(live).length)),
+      b: config.count,
+      s: started,
+      t: firebase.database.ServerValue.TIMESTAMP,
+    })
+    .catch(() => {
+      if (!ending)
+        $("players").textContent =
+          "Listeye eklenemedi. Davet bağlantısını paylaşabilirsin.";
+    });
+}
+async function delist() {
+  clearInterval(heartbeat);
+  if (publicListing) {
+    let ref = publicListing;
+    publicListing = null;
+    await ref.remove().catch(() => {});
+  }
+}
+function reconcile() {
+  if (!host || !playing) return;
+  for (let key in team) if (!team[key].bot && !live[key]) delete team[key];
+  for (let [id, v] of Object.entries(live)) {
+    if (team[id] || Object.values(team).filter((p) => !p.bot).length >= 6)
+      continue;
+    let p = (team[id] = {
+      id,
+      n: v.n,
+      w: v.w,
+      bot: false,
+      life: 0,
+      hp: 0,
+      k: 0,
+      d: 0,
+      cd: 0,
+      x: 0,
+      z: 0,
+      a: 0,
+    });
+    spawn(p);
+    message(p.n + " katıldı");
+  }
+}
 async function connect() {
   host = !$("code").value.trim();
   let id = host
@@ -61,10 +189,23 @@ async function connect() {
       config,
     });
     await room.onDisconnect().remove();
+    if (config.open) {
+      publicListing = db.ref("directory/" + id);
+      await publicListing.onDisconnect().remove();
+      heartbeat = setInterval(advertise, 25000);
+    }
   } else {
     let data = (await room.get()).val();
-    if (!data || data.start || Object.keys(data.p || {}).length >= 6)
-      throw Error("Oda yok, dolu veya maç başladı.");
+    if (
+      !data ||
+      !data.config ||
+      !maps[data.config.mi] ||
+      ![0, 2, 4, 6, 8].includes(data.config.count) ||
+      ![3, 5, 10].includes(data.config.min) ||
+      (data.s && JSON.parse(data.s).time <= 0) ||
+      Object.keys(data.p || {}).length >= 6
+    )
+      throw Error("Oda kapalı veya dolu.");
     config = data.config;
     mi = config.mi;
   }
@@ -72,7 +213,13 @@ async function connect() {
   await self.onDisconnect().remove();
   await self.set(JSON.stringify({ n: nickname, w: wp }));
   joined = true;
-  $("roomid").innerText = id;
+  $("roomid").innerText = maps[mi][0];
+  $("roomtype").textContent =
+    (config.open ? "AÇIK" : "ÖZEL") + " ODA   /   " + id;
+  city($("lobbypic"), mi);
+  $("leave").textContent = host ? "ODAYI KAPAT" : "ODADAN AYRIL";
+  $("quit").textContent = host ? "ODAYI KAPAT VE ÇIK" : "ODADAN AYRIL";
+
   $("launch").hidden = !host;
   $("lobby").showModal();
   $("share").onclick = async () => {
@@ -88,6 +235,7 @@ async function connect() {
     }
   };
   room.child("p").on("value", (snap) => {
+    let before = Object.keys(live).sort().join();
     live = {};
     snap.forEach((ch) => {
       try {
@@ -97,22 +245,35 @@ async function connect() {
       } catch {}
     });
     if (!live[uid] && !ending) return fail("Oda kapandı.");
+    if (before !== Object.keys(live).sort().join()) {
+      advertise();
+      reconcile();
+    }
     if (!started) lobbyList();
     else if (host)
       for (let key in team) if (!team[key].bot && !live[key]) delete team[key];
   });
   $("launch").onclick = async () => {
-    if (Object.keys(live).length < 2) {
+    if (Object.keys(live).length < 2 && !config.count) {
       $("players").innerText = "Bir arkadaşının katılmasını bekle.";
       return;
     }
     $("launch").disabled = true;
-    await room.child("start").set(Object.keys(live).slice(0, 6));
+    await room.child("start").set(true);
   };
   room.child("start").on("value", async (s) => {
     if (!s.exists() || started) return;
-    if (!s.val().includes(uid)) return fail("Oda dolu.");
-    await begin(s.val());
+    if (!live[uid]) return fail("Oda kapandı.");
+    try {
+      await begin(Object.keys(live));
+    } catch (e) {
+      $("players").textContent =
+        "Harita yüklenemedi. Odadan çıkıp tekrar dene.";
+      await delist();
+      return;
+    }
+    advertise();
+    reconcile();
     if (!host)
       room.child("s").on("value", (snap) => {
         if (!snap.exists() || ending) return;
@@ -120,9 +281,13 @@ async function connect() {
         lastPacket = performance.now();
         left = data.time;
         let old = me;
+        if (!data.team[uid]) {
+          if (!window.waiting) window.waiting = performance.now();
+          if (performance.now() - window.waiting > 5000) fail("Oda dolu.");
+          return;
+        }
         team = data.team;
         me = team[uid];
-        if (!me) return fail("Bağlantı kesildi.");
         me.cd = 0;
         if (old.life === me.life)
           Object.assign(me, { x: old.x, z: old.z, a: old.a, cd: old.cd || 0 });
@@ -160,7 +325,9 @@ function network(t) {
       }
     }
     let data = {};
-    for (let { x, z, a, hp, k, d, id, n, w, life, bot } of Object.values(team))
+    for (let { x, z, a, hp, k, d, id, n, w, life, bot, blast } of Object.values(
+      team,
+    ))
       data[id] = {
         x: +x.toFixed(2),
         z: +z.toFixed(2),
@@ -172,6 +339,7 @@ function network(t) {
         n,
         w,
         life,
+        blast,
         bot,
       };
     room

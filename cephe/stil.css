@@ -382,3 +382,226 @@ h1 {
 #clock {
   top: max(24px, 7%);
 }
+.pan {
+  background-image: url(sehir.webp);
+  background-size: 200% 400%;
+  height: 88px;
+  margin-bottom: 9px;
+}
+#choose,
+#loadout {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+#choose {
+  flex: 1.75;
+}
+#choose .pan,
+#loadout:before {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  height: 100%;
+  margin: 0;
+}
+#choose:after,
+#loadout:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #061012cf, transparent),
+    linear-gradient(0deg, #0009, transparent);
+  z-index: -1;
+}
+#loadout:before {
+  content: "";
+  background: url(silah.webp) var(--pos) / 200% 200%;
+}
+.row button {
+  min-height: 85px;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+}
+.tabs button {
+  font-size: 12px;
+  padding-inline: 4px;
+  letter-spacing: 0.4px;
+}
+#list {
+  flex: 1.4;
+  color: #62e5c4;
+}
+#list:before {
+  content: "● ";
+  font-size: 10px;
+}
+#picker,
+#browser {
+  width: min(700px, 95vw);
+}
+#cards button {
+  font-size: 13px;
+  line-height: 1.6;
+  padding: 7px;
+}
+#cards .pan {
+  height: clamp(60px, 11vh, 108px);
+}
+.gunpic {
+  width: 110px;
+  height: 105px;
+  background: url(silah.webp) 0 0/200% 200%;
+  margin: 0 auto 5px;
+}
+#rooms {
+  margin: 16px 0;
+  line-height: 1.6;
+}
+.room {
+  display: grid;
+  grid-template-columns: 1fr 1.45fr 1fr 0.7fr;
+  gap: 10px;
+  width: 100%;
+  padding: 7px;
+  text-align: left;
+  align-items: center;
+  margin: 6px auto;
+}
+.room .pan {
+  margin: 0;
+  height: 62px;
+}
+.room b,
+#counts {
+  color: #ffba44;
+}
+.room small {
+  color: #62e5c4;
+}
+#privacy,
+#online input {
+  padding-inline: 7px;
+  font-size: 12px;
+  letter-spacing: 0;
+}
+#hands {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  width: min(55vh, 85vw);
+  aspect-ratio: 1;
+  z-index: 1;
+  pointer-events: none;
+  transform-origin: 60% 80%;
+}
+#rifle {
+  background: url(silah.webp) 0 0/200% 200%;
+  position: absolute;
+  inset: 0;
+  clip-path: inset(1% 1% 0 1%);
+}
+#burst {
+  position: absolute;
+  top: 9%;
+  left: 6%;
+  width: 23%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    #fff9db 4%,
+    #ffd761 18%,
+    #fa5a13a6 35%,
+    transparent 69%
+  );
+  clip-path: polygon(
+    0 0,
+    48% 30%,
+    63% 0,
+    65% 38%,
+    99% 58%,
+    65% 64%,
+    46% 100%,
+    39% 64%,
+    0 64%,
+    32% 45%
+  );
+}
+#optic {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 85vmin;
+  height: 85vmin;
+  transform: translate(-50%, -50%);
+  border: 9px solid #161819;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 150vmax #010509f7,
+    inset 0 0 35px #000b;
+  background:
+    linear-gradient(transparent 49.75%, black 50%, transparent 50.25%),
+    linear-gradient(90deg, transparent 49.75%, black 50%, transparent 50.25%);
+}
+#hud #aim {
+  color: white;
+  text-shadow: 0 0 3px black;
+}
+#notice {
+  z-index: 3;
+}
+@media (max-height: 540px) {
+  .row button {
+    min-height: 56px;
+  }
+  h1 {
+    font-size: 13vh;
+  }
+  #online input,
+  #privacy {
+    font-size: 11px;
+  }
+  #cards {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  #cards button {
+    font-size: 11px;
+  }
+  .tabs button {
+    font-size: 11px;
+  }
+  #cards .pan {
+    height: 57px;
+  }
+}
+@media (max-width: 560px) {
+  .tabs button {
+    font-size: 11px;
+  }
+  .row b {
+    font-size: 13px;
+  }
+  .row button {
+    min-height: 70px;
+  }
+  .room {
+    font-size: 11px;
+    letter-spacing: 0;
+    gap: 6px;
+    grid-template-columns: 1fr 1fr 0.7fr;
+  }
+  .room .pan {
+    display: none;
+  }
+  #privacy {
+    width: 97px;
+  }
+  .room small {
+    font-size: 9px;
+  }
+  #cards button {
+    font-size: 11px;
+  }
+}
