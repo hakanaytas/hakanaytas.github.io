@@ -15,9 +15,9 @@ function elevation(x, z) {
 const groundAt = (p) => elevation(p.x, p.z);
 function extendMap(i, original) {
   let list = original.slice(4);
-  west = [14, 10, 14, 12, 15, 11, 14, 12][i];
-  east = [12, 14, 11, 15, 12, 15, 10, 14][i];
-  north = [11, 13, 9, 12, 10, 11, 12, 9][i];
+  west = [14, 10][i];
+  east = [12, 14][i];
+  north = [11, 13][i];
   floorZones = [
     [0, 0, 40, 40],
     [-25, 0, 10, west * 2],

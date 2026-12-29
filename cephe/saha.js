@@ -2,12 +2,6 @@
 const places = [
   "İSTANBUL",
   "DİYARBAKIR",
-  "ERZURUM",
-  "MARDİN",
-  "İZMİR",
-  "ANKARA",
-  "İSTANBUL",
-  "RİZE",
 ];
 const poses = new Map();
 function pose(p, t) {

@@ -2,9 +2,9 @@
 
 **Baskın basanındır.**
 
-Hakan Aytaş • [Oyna](https://hakanaytas.github.io/cephe/?v=12)
+Hakan Aytaş • [Oyna](https://hakanaytas.github.io/cephe/?v=13)
 
-Tarayıcı tabanlı, 5’e 5 takım FPS oyunu. Klasörü bir HTTP sunucusuyla açın. WebGL bulunmadığında oyun otomatik olarak Canvas moduna geçer. Sekiz arena, üç pakette on iki silah ve üç bot zorluğu bulunur. Takım maçında süre bittiğinde en çok eleme yapan takım kazanır. Puanlar eşitse maç berabere biter. Dost ateşi kapalıdır.
+Tarayıcı tabanlı, 5’e 5 takım FPS oyunu. Klasörü bir HTTP sunucusuyla açın. WebGL bulunmadığında oyun otomatik olarak Canvas moduna geçer. İki arena, üç pakette on iki silah ve üç bot zorluğu bulunur. Takım maçında süre bittiğinde en çok eleme yapan takım kazanır. Puanlar eşitse maç berabere biter. Dost ateşi kapalıdır.
 
 **Telefon** — Solda hareket edin, sağda sürükleyerek bakın. Büyük daire ateş eder, hedef simgesi yakınlaştırır, dairesel ok şarjör değiştirir. Tam ekran ve yatay kilit tarayıcı desteğine bağlıdır.
 
@@ -20,7 +20,7 @@ Three.js r160 (MIT), Firebase JS SDK 10.14.1 (Apache 2.0). Lisanslar vendor klas
 
 Aktif Odalar ekranında açık odaların harita, oyuncu sayısı ile maç durumu görünür. Oda dolu değilse devam eden maça da katılabilirsiniz. Oda Kur sekmesindeki menüden özel oda seçilirse oda listelenmez. Ayrılmak için maçta duraklatma simgesine dokunun. Ev sahibi ayrıldığında oda kapanır. Liste son 85 saniyedir güncellenmemiş odaları gizler.
 
-Boğaz İskelesi, Sur İçi, Palandöken, Taş Sokak, Kordon, Atakule, Balat ve Çay Vadisi gerçek yerlerden esinlenmiş özgün oyun alanlarıdır. Kent görselleri ve silah çizimleri oyun için üretilmiştir. Karakterler iki çizim modunda da ortak eklem animasyonlarını kullanır.
+İstanbul Boğaz İskelesi ve Diyarbakır Sur İçi gerçek yerlerden esinlenmiş özgün oyun alanlarıdır. Kent görselleri ve silah çizimleri oyun için üretilmiştir. Karakterler iki çizim modunda da ortak eklem animasyonlarını kullanır.
 
 ## İkmal ve maç raporu
 
@@ -53,3 +53,5 @@ Ana menüde takma adınıza dokunup 10 sabit karikatürden birini ve çerçeve r
 Maçtan önce 15 ajandan birini seçin. Ajanın görünümü ve yürüyüşü değişir. Can, hız ve isabet alanı tüm ajanlarda aynıdır. Seçiminiz bu tarayıcıda saklanır ve çevrim içi odada diğer oyunculara aktarılır. Skor şeridindeki profil resmi ayrı kalır.
 
 Silah Değiştir düğmesinden Klasik, Neon veya Fırtına paketini açıp silahların şarjör kapasitesini, hasarını ve atış hızını karşılaştırabilirsiniz. Aynı odadaki herkesin güncel sürümü açması önerilir.
+
+Menü müziği ve ortama özgü sesler ilk dokunuşla başlar. Ayarlar ekranında iki ses seviyesini ayrı ayrı ayarlayabilirsiniz. Müzik maçta durur.

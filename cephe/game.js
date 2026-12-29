@@ -116,7 +116,7 @@ function pick(map, pack = Math.floor(wp / 4)) {
     }
     el.prepend(pic);
     el.onclick = () => {
-      if (map) mi = i;
+      if (map) { mi = i; menuAudio.update(); }
       else {
         wp = i;
         rememberChoice("gun", i);
@@ -390,6 +390,7 @@ async function begin(ids) {
   $("hud").hidden = false;
   controlLayout.apply();
   playing = true;
+  menuAudio.update();
   last = lastPacket = performance.now();
   requestAnimationFrame(frame);
 }
@@ -686,6 +687,7 @@ function stopGame(reason) {
     }
     playing = false;
     ending = true;
+    menuAudio.update();
     delist();
   } else if (paused) return;
   if (ending) controlLayout.cancel();
@@ -818,7 +820,7 @@ onpointerup = onpointercancel = (e) => {
 };
 
 function openLink() {
-  $("gameURL").value = location.origin + location.pathname + "?v=12";
+  $("gameURL").value = location.origin + location.pathname + "?v=13";
   $("sendGame").hidden = !navigator.share;
   $("copyGame").textContent = "LİNKİ KOPYALA";
   panel("linkBox");

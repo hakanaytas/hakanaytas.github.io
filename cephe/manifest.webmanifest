@@ -2,7 +2,7 @@
   "name": "Baskın",
   "short_name": "Baskın",
   "lang": "tr",
-  "start_url": "./?v=12",
+  "start_url": "./?v=13",
   "scope": "./",
   "id": "./",
   "display": "fullscreen",

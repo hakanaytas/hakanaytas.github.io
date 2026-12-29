@@ -1984,3 +1984,6 @@ h1 {
     grid-template-columns: 1fr 1fr;
   }
 }
+#cards:not(.weapons) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+#cards:not(.weapons) .pan { height:clamp(65px,18dvh,128px); }
+#settings input[type=range] {accent-color:#ffbb41;max-width:45%;}

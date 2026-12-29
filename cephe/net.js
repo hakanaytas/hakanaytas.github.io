@@ -122,7 +122,7 @@ async function browse() {
         let update = () => {
           let rows = Object.entries(snap.val() || {})
             .filter(
-              ([id, v]) => maps[v.m] && Date.now() + serverOffset - v.t < 85000,
+              ([id, v]) => Number.isInteger(v.m) && maps[v.m] && Date.now() + serverOffset - v.t < 85000,
             )
             .sort((a, b) => Number(a[1].s) - Number(b[1].s) || b[1].n - a[1].n);
           $("counts").textContent =
@@ -243,6 +243,7 @@ async function connect() {
     if (
       !data ||
       !data.config ||
+      !Number.isInteger(data.config.mi) ||
       !maps[data.config.mi] ||
       data.config.mode !== "5v5" ||
       (data.config.site && !["A", "B"].includes(data.config.site)) ||
@@ -254,6 +255,7 @@ async function connect() {
     ownerId = data.u;
     config = data.config;
     mi = config.mi;
+    menuAudio.update();
   }
   let self = room.child("p/" + uid);
   await self.onDisconnect().remove();
