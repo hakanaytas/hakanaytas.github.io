@@ -4,13 +4,13 @@
     name="viewport"
     content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"
   /><title>BASKIN • Hakan Aytaş</title
-  ><link rel="stylesheet" href="stil.css?v=10" />
+  ><link rel="stylesheet" href="stil.css?v=11" />
   <link rel="icon" type="image/svg+xml" href="cephe.svg" />
   <link rel="apple-touch-icon" href="cephe-180.png" />
   <meta name="apple-mobile-web-app-title" content="Baskın" /><meta
     name="description"
     content="Baskın basanındır. AKIN ve KALE ile çevrimiçi takım maçı ve bomba modu."
-  /><link rel="manifest" href="manifest.webmanifest?v=10" /><meta
+  /><link rel="manifest" href="manifest.webmanifest?v=11" /><meta
     name="theme-color"
     content="#061620"
   />
@@ -77,7 +77,7 @@
           <button id="normal">TAKIM MAÇI</button
           ><button id="bombMode">BOMBA</button
           ><button id="missionSetup" hidden>HEDEF</button><i></i
-          ><button id="profileBtn" aria-label="Oyuncu adını değiştir"></button>
+          ><button id="profileBtn" aria-label="Profili düzenle"></button>
         </div>
         <div class="row">
           <button id="choose">
@@ -101,19 +101,54 @@
     </main>
     <dialog id="identity">
       <form method="dialog">
-        <small>BASKIN &nbsp; / &nbsp; OYUNCU PROFİLİ</small>
-        <h2>Oyuncu adın</h2>
-        <input
-          id="nick"
-          maxlength="14"
-          required
-          autocomplete="off"
-          aria-label="Oyuncu adı"
-        />
-        <p>
-          Bu tarayıcıda hatırlanır. Diğer oyunculara görünecek bir takma ad seç.
+        <div class="profileHead">
+          <div id="facePreview" class="portrait"></div>
+          <div>
+            <small>OYUNCU PROFİLİ</small>
+            <input
+              id="nick"
+              maxlength="14"
+              required
+              autocomplete="off"
+              aria-label="Oyuncu adı"
+              placeholder="Oyuncu adı"
+            />
+          </div>
+        </div>
+        <div class="pickTitle">
+          CAPS KADROSU <strong id="faceName"></strong>
+        </div>
+        <div id="portraits"></div>
+        <div class="pickTitle">
+          ÇERÇEVE
+          <div id="frames"></div>
+        </div>
+        <div class="photoActions">
+          <button type="button" id="uploadBtn">＋ Fotoğraf seç</button
+          ><input
+            hidden
+            type="file"
+            id="photoFile"
+            accept="image/jpeg,image/png,image/webp"
+          /><input
+            hidden
+            type="range"
+            min="1"
+            max="3"
+            step="0.05"
+            value="1"
+            id="photoZoom"
+            aria-label="Fotoğrafı yakınlaştır"
+          />
+        </div>
+        <p id="profileHelp">
+          Adın ve profil resmin bu cihazda kaydedilir. Odaya girince diğer
+          oyunculara görünür.
         </p>
-        <button class="gold">KAYDET</button>
+        <div class="profileActions">
+          <button type="button" id="profileCancel">VAZGEÇ</button
+          ><button class="gold">KAYDET</button>
+        </div>
       </form>
     </dialog>
     <dialog id="mission">
@@ -305,7 +340,9 @@
       <div id="mySide"></div>
       <div id="task" hidden></div>
       <button id="interact" hidden></button>
-      <button id="pause" onclick="stopGame()">Ⅱ</button>
+      <button id="pause" aria-label="Duraklat" onclick="stopGame()">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" /></svg>
+      </button>
       <div id="feed"></div>
       <div id="aim">+</div>
       <div id="msg"></div>
@@ -361,13 +398,14 @@
     <script src="vendor/app.js"></script>
     <script src="vendor/auth.js"></script>
     <script src="vendor/database.js"></script>
-    <script src="arena.js?v=10"></script>
-    <script src="net.js?v=10"></script>
-    <script src="saha.js?v=10"></script>
-    <script src="terrain.js?v=10"></script>
-    <script src="combat.js?v=10"></script>
-    <script src="mission.js?v=10"></script>
-    <script src="game.js?v=10"></script>
-    <script src="controls.js?v=10"></script>
+    <script src="arena.js?v=11"></script>
+    <script src="net.js?v=11"></script>
+    <script src="saha.js?v=11"></script>
+    <script src="terrain.js?v=11"></script>
+    <script src="combat.js?v=11"></script>
+    <script src="profiles.js?v=11"></script>
+    <script src="mission.js?v=11"></script>
+    <script src="game.js?v=11"></script>
+    <script src="controls.js?v=11"></script>
   </body>
 </html>

@@ -69,14 +69,21 @@ function lobbyList() {
       "  " +
       members.length +
       "/5" +
-      (roster[uid] === side ? " ✓" : "") +
-      "\n" +
-      members.map((id) => (id === uid ? "★ " : "") + live[id].n).join(" • ");
+      (roster[uid] === side ? " ✓" : "");
+    for (const id of members) {
+      const member = document.createElement("div");
+      member.className = "member";
+      member.append(
+        profiles.icon(profiles.code({ id }), id),
+        (id === uid ? "★ " : "") + live[id].n,
+      );
+      button.append(member);
+    }
     button.disabled = members.length === 5 && roster[uid] !== side;
     button.onclick = () =>
       room
         .child("p/" + uid)
-        .set(JSON.stringify({ n: nickname, w: wp, pref: side }));
+        .set(profiles.packet({ n: nickname, w: wp, pref: side }));
   }
 }
 function warn(s) {
@@ -131,7 +138,8 @@ async function browse() {
               '<div class="pan"></div><div><small></small><strong></strong></div><div></div><b></b>';
             city(el.firstChild, v.m);
             el.querySelector("small").textContent =
-              (v.s ? "MAÇTA" : "BEKLİYOR") + (id.startsWith("B") ? " • BOMBA" : " • TAKIM");
+              (v.s ? "MAÇTA" : "BEKLİYOR") +
+              (id.startsWith("B") ? " • BOMBA" : " • TAKIM");
             el.querySelector("strong").textContent = maps[v.m][0];
             el.children[2].textContent = v.n + "/10 oyuncu";
             el.lastChild.textContent = v.n === 10 ? "DOLU" : "KATIL ›";
@@ -205,7 +213,8 @@ function reconcile() {
 async function connect() {
   host = !$("code").value.trim();
   let id = host
-    ? (config.site ? "B" : "T") + Array.from(
+    ? (config.site ? "B" : "T") +
+      Array.from(
         crypto.getRandomValues(new Uint8Array(8)),
         (v) => "ABCDEFGHJKMNPQRSTUVWXYZ23456789"[v % 31],
       ).join("")
@@ -245,7 +254,7 @@ async function connect() {
   }
   let self = room.child("p/" + uid);
   await self.onDisconnect().remove();
-  await self.set(JSON.stringify({ n: nickname, w: wp }));
+  await self.set(profiles.packet({ n: nickname, w: wp }));
   joined = true;
   $("roomid").innerText = maps[mi][0];
   $("roomtype").textContent =
@@ -273,13 +282,14 @@ async function connect() {
     live = {};
     snap.forEach((ch) => {
       try {
-        let v = JSON.parse(ch.val());
+        let v = profiles.read(ch.key, JSON.parse(ch.val()));
         if (typeof v.n === "string" && Number.isInteger(v.w) && guns[v.w])
           live[ch.key] = { ...v, seen: performance.now() };
       } catch {}
     });
     if (!live[uid] && !ending) return fail("Oda kapandı.");
     if (before !== Object.keys(live).sort().join()) {
+      profiles.refresh();
       advertise();
       reconcile();
     }
@@ -424,7 +434,7 @@ function network(t) {
     room
       .child("p/" + uid)
       .set(
-        JSON.stringify({
+        profiles.packet({
           x: +x.toFixed(2),
           z: +z.toFixed(2),
           a: +(a % (2 * pi)).toFixed(4),

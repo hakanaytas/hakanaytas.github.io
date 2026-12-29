@@ -779,7 +779,7 @@ onpointerup = onpointercancel = (e) => {
 };
 
 function openLink() {
-  $("gameURL").value = location.origin + location.pathname + "?v=10";
+  $("gameURL").value = location.origin + location.pathname + "?v=11";
   $("sendGame").hidden = !navigator.share;
   $("copyGame").textContent = "LİNKİ KOPYALA";
   panel("linkBox");

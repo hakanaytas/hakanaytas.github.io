@@ -2,7 +2,7 @@
 
 **Baskın basanındır.**
 
-Hakan Aytaş • [Oyna](https://hakanaytas.github.io/cephe/?v=10)
+Hakan Aytaş • [Oyna](https://hakanaytas.github.io/cephe/?v=11)
 
 Tarayıcı tabanlı, 5’e 5 takım FPS oyunu. Klasörü bir HTTP sunucusuyla açın. WebGL bulunmadığında oyun otomatik olarak Canvas moduna geçer. Sekiz arena, dört silah ve üç bot zorluğu bulunur. Takım maçında süre bittiğinde en çok eleme yapan takım kazanır. Puanlar eşitse maç berabere biter. Dost ateşi kapalıdır.
 
@@ -35,7 +35,7 @@ Maç sonunda takım karşılaştırması, oyuncu tablosu ve açılır eleme kayd
 
 Oda sahibi tek bir hedef seçer veya A ve B arasından rastgele seçim yaptırır. AKIN, radarın gösterdiği bölgede 3 saniye basılı tutarak bombayı kurar. KALE süre dolana kadar kurulumu engellerse kazanır. Kurulum tamamlandığında maç saati 35 saniyelik geri sayıma geçer. KALE bu sürede 5 saniye basılı tutarak imha ederse kazanır. Bomba patlarsa AKIN kazanır. Bilgisayarda E tuşunu, telefonda hedefin yakınındaki eylem düğmesini kullanın. El bombaları bu görevden bağımsızdır.
 
-Oyuncu adları skorun iki yanında tek sıra hâlinde görünür. Kendi adınız altın rengindedir. Elenen oyuncunun yanında yeniden doğana kadar çarpı ve kalan saniye gösterilir. İlk girişte seçilen ad o tarayıcıda saklanır. Menüdeki kalem simgesiyle değiştirebilirsiniz.
+Profil resimleri skorun iki yanında tek sıra hâlinde görünür. Kendi portrenizin altında altın renkli bir çizgi bulunur. Elenen oyuncunun yanında yeniden doğana kadar çarpı ve kalan saniye gösterilir. İlk girişte seçilen ad o tarayıcıda saklanır. Menüdeki kalem simgesiyle değiştirebilirsiniz.
 
 
 ## Kontrol düzeni
@@ -43,3 +43,7 @@ Oyuncu adları skorun iki yanında tek sıra hâlinde görünür. Kendi adınız
 Ayarlar → Kontrolleri özelleştir veya maç sırasında Duraklat → Kontroller yolunu kullanın. Tuşları sürükleyin ve seçtiğiniz tuşun boyutunu kaydırıcıyla değiştirin. ⇅ ile ayar panelini taşıyabilirsiniz. Kaydet düğmesi yatay ve dikey konumları aynı tarayıcıda ayrı ayrı saklar. Sıfırla geçerli ekran yönünün varsayılan düzenini ve otomatik görünürlüğü geri getirir. İptal değişiklikleri geri alır.
 
 Otomatik seçeneği fareli bilgisayarlarda dokunmatik tuşları gizler. Göster ve Gizle seçenekleriyle bu kararı değiştirebilirsiniz. Tuşlar gizliyken hareket için WASD, koşu için Shift, ateş ve nişan için fare, şarjör için R, görev için E, bomba için G ve bıçak için V kullanın. Duraklatma düğmesi her zaman erişilebilir.
+
+## Caps kadrosu
+
+Ana menüde takma adınıza dokunup 10 sabit karikatürden birini ve çerçeve rengini seçin. Portreler yapay zekâ ile çizilmiştir. Fotoğraf seç düğmesiyle kendi görselinizi de kullanabilirsiniz. Yakınlaştırmak için kaydırıcıyı, kadrajı değiştirmek için önizlemeyi sürükleyin. Kaydet düğmesi profilinizi bu tarayıcıya kaydeder. Çevrimiçi odalarda diğer oyuncular takma adınızı ve seçtiğiniz portreyi görür. Kişisel fotoğraflar için yalnızca kırpılmış küçük önizleme paylaşılır.

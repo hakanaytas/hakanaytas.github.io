@@ -1331,101 +1331,92 @@ h1 {
     font-size: 10px;
   }
 }
-/* A single line per side, with stable slots even while respawning. */
+#hud #clock {
+  padding: 3px 7px;
+  gap: 4px;
+  font-size: 14px;
+  top: 6px;
+  height: 28px;
+}
+#hud #clock > b:not(#timer) {
+  font-size: 16px;
+  min-width: 18px;
+}
 #hud #clock .roster {
-  position: absolute;
-  top: 0;
   display: flex;
-  gap: 3px;
-  align-items: stretch;
-  width: min(390px, calc(50vw - max(14vw, 145px) - 72px));
-  height: 100%;
+  gap: 2px;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0;
   min-width: 0;
-  font-size: clamp(10px, 1vw, 13px);
 }
 #roster0 {
-  right: calc(100% + 5px);
-  justify-content: flex-end;
+  right: calc(100% + 4px);
 }
 #roster1 {
-  left: calc(100% + 5px);
-  justify-content: flex-start;
+  left: calc(100% + 4px);
 }
-#clock .roster div {
-  background: #04121dd6;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-  flex: 0 1 75px;
-  border-top: 2px solid currentColor;
-  border-radius: 2px;
-  padding: 0 3px;
-  gap: 2px;
+#clock .roster > div {
   position: relative;
+  width: clamp(16px, calc(10vw - 13px), min(3.1vw, 29px));
+  aspect-ratio: 1;
+  border-radius: 4px;
 }
-#clock .roster span {
-  float: none;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: #f5faff;
+#clock .roster > div:after {
+  content: "";
+  position: absolute;
+  inset: auto 1px -2px;
+  height: 2px;
+  background: currentColor;
+  border-radius: 1px;
 }
-#clock .roster .self span {
-  color: #ffd174;
+#clock .roster .self:after {
+  background: #ffca50;
+  height: 3px;
 }
-#clock .roster .out {
-  border-color: #ff8276;
-  background: #28191bd9;
-}
-#clock .roster .out span {
-  color: #baabad;
-  text-decoration: line-through;
+#clock .out .portrait {
+  filter: grayscale(1) brightness(0.36);
 }
 #hud #clock .roster .out b {
-  color: #ff948a;
-  font-size: 11px;
-  flex: none;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #ff978b;
+  font: bold clamp(8px, 1.5vw, 12px) Arial;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px black;
+  letter-spacing: -0.6px;
 }
-@media (max-width: 1040px) {
-  #hud #clock .roster {
-    width: calc(50vw - 77px);
-    gap: 2px;
-  }
-  #hud #radar {
-    top: 49px;
-  }
-  #hud #pause {
-    top: 49px;
-  }
-  #hud #feed {
-    top: 97px;
-  }
-  #hud #clock .roster .out {
-    flex-direction: column;
-    gap: 0;
-    line-height: 1.05;
-  }
+#hud #mySide {
+  top: 36px;
+  font-size: 10px;
+  padding: 3px 7px;
 }
-@media (max-width: 620px) {
-  #hud #clock .roster {
-    width: calc(50vw - 48px);
-    gap: 1px;
+#hud #task {
+  top: 54px;
+}
+@media (max-width: 600px) {
+  #hud #clock {
+    font-size: 12px;
+    gap: 3px;
+    height: 24px;
+    padding: 2px 4px;
   }
-  #hud #clock .roster div {
-    padding: 0 1px;
+  #hud #clock > b:not(#timer) {
+    font-size: 13px;
+    min-width: 12px;
   }
-  #hud #clock .roster .out b {
-    font-size: 9px;
+  #hud #clock .roster > div {
+    width: clamp(16px, calc(10vw - 12px), 23px);
   }
   #hud #radar,
   #hud #pause {
-    top: 39px;
+    top: 37px;
   }
-}
-@media (max-width: 480px) {
-  #clock .roster span {
-    text-overflow: clip;
-    max-width: 2.2em;
+  #hud #feed {
+    top: 85px;
   }
 }
 #fragInfo {
@@ -1575,4 +1566,182 @@ h1 {
   text-align: center;
   letter-spacing: 0;
   margin-top: 7px;
+}
+.portrait {
+  display: block;
+  aspect-ratio: 1;
+  background-image: url(caps.webp);
+  background-size: 500% 200%;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px var(--ring);
+  flex: none;
+}
+#home .mode #profileBtn {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 6px;
+  padding: 2px 6px 2px 2px;
+}
+#profileBtn span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  float: none;
+}
+#profileBtn .portrait {
+  width: 26px;
+  border-radius: 4px;
+}
+#clock .portrait {
+  width: 100%;
+  border-radius: 4px;
+}
+.member {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  margin: 4px auto 0;
+  overflow: hidden;
+}
+.member .portrait {
+  width: 23px;
+}
+#identity {
+  width: min(410px, 96vw);
+  padding: 17px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #122b35, #08151c);
+}
+.profileHead,
+.profileActions,
+.pickTitle,
+.photoActions,
+#frames {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.profileHead > div:last-child {
+  flex: 1;
+  min-width: 0;
+}
+#identity #nick {
+  user-select: text;
+  padding: 10px;
+}
+#facePreview {
+  width: 68px;
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 2px var(--ring);
+  touch-action: none;
+}
+.pickTitle {
+  justify-content: space-between;
+  font-size: 10px;
+  letter-spacing: 1.4px;
+  color: #b5c7cf;
+  margin: 14px 0 9px;
+}
+#faceName {
+  color: #ffca6a;
+  letter-spacing: 0;
+  font-size: 13px;
+}
+#portraits {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 7px;
+}
+#portraits button {
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+  opacity: 0.8;
+}
+#portraits button[aria-pressed="true"],
+#portraits button:hover {
+  outline: 2px solid #ffbe48;
+  outline-offset: 1px;
+  opacity: 1;
+}
+#frames button {
+  border: 2px solid #09171d;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 50%;
+}
+#frames button[aria-pressed="true"] {
+  outline: 1px solid white;
+}
+#identity button {
+  font-size: 12px;
+}
+#identity .gold {
+  text-align: center;
+  padding: 13px;
+}
+#identity #uploadBtn {
+  padding: 9px 12px;
+  white-space: nowrap;
+  letter-spacing: 0;
+}
+#identity #photoZoom {
+  min-width: 0;
+  padding: 0;
+  accent-color: #ffc563;
+  touch-action: none;
+}
+#profileHelp {
+  font-size: 11px;
+  margin: 9px 0 11px;
+}
+@media (orientation: landscape) and (max-height: 550px) {
+  #identity {
+    width: min(656px, 96vw);
+    padding: 14px;
+  }
+  #identity form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 18px;
+    align-items: center;
+  }
+  .profileHead,
+  .photoActions,
+  #profileHelp,
+  .profileActions {
+    grid-column: 1;
+  }
+  .pickTitle,
+  #portraits {
+    grid-column: 2;
+    margin: 0;
+  }
+  .pickTitle:first-of-type {
+    grid-row: 1;
+  }
+  #portraits {
+    grid-row: 2/5;
+  }
+  .profileHead {
+    grid-row: 1/3;
+  }
+  .photoActions {
+    grid-row: 3;
+  }
+  #profileHelp {
+    grid-row: 4;
+    margin: 0;
+  }
+  .profileActions {
+    grid-row: 5;
+  }
+  #identity #facePreview {
+    width: 59px;
+  }
+  #identity #nick {
+    padding: 8px;
+  }
 }

@@ -11,7 +11,7 @@ function rememberName(raw) {
     "Kartal" + Math.floor(100 + Math.random() * 900);
   nickname = name;
   $("nick").value = name;
-  $("profileBtn").textContent = "✎ " + name;
+  profiles.menu(name);
   try {
     localStorage.setItem("baskin.player", name);
   } catch {}
@@ -24,11 +24,14 @@ function initProfile() {
   } catch {}
   $("profileBtn").onclick = () => {
     $("nick").value = nickname;
+    profiles.edit();
     panel("identity");
-    $("nick").select();
+    $("identity").scrollTop = 0;
   };
-  $("identity").querySelector("form").onsubmit = () =>
+  $("identity").querySelector("form").onsubmit = () => {
+    profiles.save();
     rememberName($("nick").value);
+  };
   $("identity").oncancel = () => {
     $("nick").value = nickname;
   };
@@ -69,8 +72,10 @@ function updateRoster() {
     p.n,
     p.hp || !p.life ? 0 : Math.max(1, Math.ceil(p.respawn || 0)),
     p === me,
+    profiles.code(p),
+    p.id,
   ]);
-  const key = JSON.stringify(sig);
+  const key = profiles.revision + JSON.stringify(sig);
   if (key === lastRoster) return;
   lastRoster = key;
   for (let side of [0, 1]) {
@@ -85,14 +90,13 @@ function updateRoster() {
         "/" +
         rows.length,
     );
-    for (let [, name, dead, self] of rows) {
-      const slot = document.createElement("div"),
-        nick = document.createElement("span");
+    for (let [, name, dead, self, code, id] of rows) {
+      const slot = document.createElement("div");
       slot.classList.toggle("self", self);
       slot.classList.toggle("out", !!dead);
       slot.title = name + (dead ? " • " + dead + " sn" : "");
-      nick.textContent = name;
-      slot.append(nick);
+      slot.setAttribute("aria-label", slot.title);
+      slot.append(profiles.icon(code, id));
       if (dead) {
         const mark = document.createElement("b");
         mark.textContent = "✕ " + dead;
