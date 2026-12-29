@@ -304,6 +304,27 @@ async function setup(i, w) {
     11,
     11,
   );
+  // Extend the landscape below the playable boundary for the aerial camera.
+  const waterfront = i === 0 || i === 4;
+  box(
+    0,
+    -1.25,
+    0,
+    150,
+    0.5,
+    150,
+    waterfront ? 0x256077 : i === 7 ? 0x39573d : 0x777169,
+    0,
+    21,
+    21,
+  );
+  if (!waterfront)
+    for (let a of [-1, 1])
+      for (let n = -5; n <= 5; n++) {
+        let h = 1.4 + 0.5 * cos(n * 7 + i);
+        box(a * 29, h / 2 - 1, n * 6, 6, h, 5.6, 0x686462, 1);
+        box(n * 6, h / 2 - 1, a * 29, 5.6, h, 6, 0x766457, 1);
+      }
   scenery(i, box);
   for (let { mat, items } of Object.values(batches)) {
     let mesh = new T.InstancedMesh(cube, mat, items.length);
@@ -312,7 +333,67 @@ async function setup(i, w) {
     scene.add(mesh);
   }
 }
+const REVIVE_TIME = 2.2;
+let overhead = null;
+function deathView() {
+  const dead = me.hp === 0 && me.life > 0;
+  if (!dead) {
+    if (overhead) {
+      $("hud").classList.remove("fallen");
+      $("revive").hidden = true;
+      overhead = null;
+    }
+    return null;
+  }
+  if (!overhead) {
+    overhead = { yaw: me.a, tilt: pitch, life: me.life, progress: 0 };
+    $("hud").classList.add("fallen");
+    $("revive").hidden = false;
+    $("hands").hidden = true;
+    fire = sprint = zoom = false;
+    jx = jz = 0;
+    keys = {};
+    pointers = {};
+    $("pad").firstElementChild.style.transform = "none";
+  }
+  let remain = Math.max(0, me.respawn ?? REVIVE_TIME);
+  let u = Math.max(0, Math.min(1, 1 - remain / REVIVE_TIME));
+  if (!host && !paused)
+    u = Math.min(
+      1,
+      u +
+        Math.min(0.1, Math.max(0, performance.now() - lastPacket) / 1000) /
+          REVIVE_TIME,
+    );
+  u = overhead.progress = Math.max(u, overhead.progress);
+  $("seconds").textContent = ((1 - u) * REVIVE_TIME).toFixed(1) + " sn";
+  $("progress").style.transform = "scaleX(" + (1 - u) + ")";
+  let turn = Math.min(1, u * 1.68);
+  turn = turn * turn * (3 - 2 * turn);
+  let rise = 1 - Math.pow(1 - u, 2);
+  return {
+    height: 1.52 + 21 * rise,
+    tilt: overhead.tilt * (1 - turn) - (pi / 2) * turn,
+    yaw: overhead.yaw,
+    focus: 1 - 0.62 * turn * rise,
+    u,
+  };
+}
 function draw() {
+  const view = deathView();
+  if (view) {
+    if (render.paint) return render.above(view);
+    cam.fov = 66;
+    cam.updateProjectionMatrix();
+    cam.position.set(me.x * view.focus, view.height, me.z * view.focus);
+    cam.rotation.set(view.tilt, view.yaw, 0, "YXZ");
+    drawActors(performance.now());
+    waveFlags(performance.now());
+    render.clear();
+    render.render(scene, cam);
+    return;
+  }
+
   weaponView(performance.now());
   if (render.paint) return render.paint();
   let t = performance.now(),
@@ -357,6 +438,67 @@ async function setupCanvas(index) {
     depth = new Float32Array(1100);
   render = {
     domElement: c,
+    above(view) {
+      let W = c.width,
+        H = c.height;
+      let zoom = H / (view.height * 1.45);
+      g.fillStyle = "#142733";
+      g.fillRect(0, 0, W, H);
+      g.save();
+      g.translate(W / 2, H / 2);
+      g.scale(zoom, zoom);
+      g.rotate(-view.yaw);
+      g.translate(-me.x * view.focus, -me.z * view.focus);
+      for (let x = -20; x < 20; x += 5)
+        for (let z = -20; z < 20; z += 5)
+          g.drawImage(tex, 5, 6, 495, 495, x, z, 5.02, 5.02);
+      for (let b of blocks) {
+        let x = b.x - b.w / 2,
+          z = b.z - b.d / 2;
+        g.fillStyle = "#07151b77";
+        g.fillRect(x - b.h * 0.34, z - b.h * 0.22, b.w, b.d);
+      }
+      for (let b of blocks) {
+        let x = b.x - b.w / 2,
+          z = b.z - b.d / 2;
+        g.drawImage(
+          tex,
+          b.k === 4 ? 520 : 5,
+          b.k === 0 ? 6 : 520,
+          494,
+          494,
+          x,
+          z,
+          b.w,
+          b.d,
+        );
+        g.fillStyle = b.k >= 7 ? "#813824be" : "#14344355";
+        g.fillRect(x, z, b.w, b.d);
+        g.lineWidth = 0.08;
+        g.strokeStyle = "#152530";
+        g.strokeRect(x, z, b.w, b.d);
+      }
+      for (let p of Object.values(team)) {
+        if (!p.hp) continue;
+        g.save();
+        g.translate(p.x, p.z);
+        g.rotate(-p.a);
+        g.fillStyle = "#222";
+        g.fillRect(-0.41, -0.16, 0.82, 0.46);
+        g.fillRect(0.08, -1, 0.13, 1);
+        g.fillStyle = p.side ? "#fc483b" : "#31bfff";
+        g.beginPath();
+        g.arc(0, 0, 0.26, 0, pi * 2);
+        g.fill();
+        g.restore();
+      }
+      g.strokeStyle = "#ffb745";
+      g.lineWidth = 0.11;
+      g.beginPath();
+      g.arc(me.x, me.z, 0.64, 0, pi * 2);
+      g.stroke();
+      g.restore();
+    },
     paint() {
       let W = c.width,
         H = c.height,

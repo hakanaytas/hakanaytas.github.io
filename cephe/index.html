@@ -4,30 +4,74 @@
     name="viewport"
     content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"
   /><title>CEPHE • Hakan Aytaş</title
-  ><link rel="stylesheet" href="stil.css?v=5" />
+  ><link rel="stylesheet" href="stil.css?v=6" />
   <body>
     <main id="home">
       <header>
-        <b><i>❯❯❯</i> &nbsp; HAKAN AYTAŞ</b
-        ><button onclick="panel('settings')">⚙ &nbsp; AYARLAR</button
-        ><button onclick="full()">⛶</button>
+        <div class="brand">
+          <svg
+            width="34"
+            height="34"
+            viewBox="0 0 36 36"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
+          >
+            <path d="M4 6h28v14L18 31 4 20Z" />
+            <path d="m10 15 8-5 8 5m-16 6 8-5 8 5" />
+          </svg>
+          <div>
+            HAKAN AYTAŞ<small id="connection" aria-live="polite"
+              >BAĞLANIYOR</small
+            >
+          </div>
+        </div>
+        <button
+          id="linkBtn"
+          aria-label="Oyun bağlantısını paylaş"
+          onclick="openLink()"
+        >
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M10 13a4 4 0 0 0 6 .3l4-4a4 4 0 1 0-6-6l-2 2m2 6a4 4 0 0 0-6-.3l-4 4a4 4 0 1 0 6 6l2-2"
+            /></svg
+          ><span>OYUN LİNKİ</span>
+        </button>
+        <button aria-label="Ayarlar" onclick="panel('settings')">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 7h6m5 0h7M3 17h11m5 0h2" />
+            <circle cx="11" cy="7" r="2.5" />
+            <circle cx="16.5" cy="17" r="2.5" />
+          </svg>
+        </button>
+        <button
+          aria-label="Tam ekran"
+          onclick="
+            if (document.fullscreenElement) document.exitFullscreen();
+            else full();
+          "
+        >
+          <svg viewBox="0 0 24 24">
+            <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" />
+          </svg>
+        </button>
       </header>
       <section>
-        <div class="tag">OPERASYON &nbsp; / &nbsp; ANADOLU</div>
+        <div class="eyebrow">OPERASYON ANADOLU</div>
         <h1>CEPHE</h1>
         <div class="tabs">
-          <button id="solo" class="on">5v5 BOT</button
+          <button id="solo" class="on">BOT MAÇI</button
           ><button onclick="browse()" id="list">AKTİF ODALAR</button
-          ><button id="friends">ARKADAŞLAR</button>
+          ><button id="friends">ODA KUR</button>
         </div>
+        <div class="mode">5v5 <strong>TAKIM MAÇI</strong><i></i></div>
         <div class="row">
           <button id="choose">
             <div class="pan" id="district"></div>
             <small id="place"></small><b id="mapname"></b></button
-          ><button id="loadout">
-            <small>SİLAH &nbsp; ▾</small><b id="weapon"></b></button
+          ><button id="loadout"><small>SİLAH</small><b id="weapon"></b></button
           ><button onclick="panel('settings')">
-            <small>SÜRE &nbsp; ▾</small><b id="duration"></b>
+            <small>SÜRE</small><b id="duration"></b>
           </button>
         </div>
         <div id="online" hidden>
@@ -45,6 +89,22 @@
         <div id="notice"></div>
       </section>
     </main>
+    <dialog id="linkBox">
+      <small>CEPHE &nbsp; / &nbsp; 5v5</small>
+      <h2>Oyunu paylaş</h2>
+      <p>
+        Bu bağlantı ana menüyü açar. Arkadaşlarını belirli bir odaya çağırmak
+        için lobideki davet bağlantısını kullan.
+      </p>
+      <input
+        id="gameURL"
+        readonly
+        onclick="this.select()"
+        aria-label="Oyun bağlantısı"
+      /><button class="gold" id="copyGame">LİNKİ KOPYALA</button
+      ><button id="sendGame">PAYLAŞ</button
+      ><button onclick="$('linkBox').close()">KAPAT</button>
+    </dialog>
     <dialog id="settings">
       <h2>Maç ayarları</h2>
       <label
@@ -135,6 +195,10 @@
       <div id="burst"></div>
     </div>
     <div id="hud" hidden>
+      <div id="revive" hidden>
+        YENİDEN DOĞUŞ <b id="seconds"></b>
+        <div id="progress"></div>
+      </div>
       <div id="optic" hidden></div>
       <canvas id="radar" width="160" height="160"></canvas>
       <div id="clock">
@@ -166,9 +230,9 @@
     <script src="vendor/app.js"></script>
     <script src="vendor/auth.js"></script>
     <script src="vendor/database.js"></script>
-    <script src="arena.js?v=5"></script>
-    <script src="net.js?v=5"></script>
-    <script src="saha.js?v=5"></script>
-    <script src="game.js?v=5"></script>
+    <script src="arena.js?v=6"></script>
+    <script src="net.js?v=6"></script>
+    <script src="saha.js?v=6"></script>
+    <script src="game.js?v=6"></script>
   </body>
 </html>

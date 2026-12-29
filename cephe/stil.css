@@ -674,3 +674,310 @@ h1 {
     font-size: 19px;
   }
 }
+#home {
+  background:
+    linear-gradient(90deg, #03121ac9 0%, #06192250 38%, transparent 62%),
+    linear-gradient(0deg, #020d15a6, transparent 40%),
+    url(hakan.webp) 71% 25% / cover;
+  padding: 0 6vw;
+  overflow: auto;
+  touch-action: pan-y;
+}
+#home header {
+  left: 6vw;
+  right: 5vw;
+  top: max(env(safe-area-inset-top), 3.5vh);
+  gap: 8px;
+}
+.brand {
+  margin-right: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  letter-spacing: 2px;
+  font-size: 13px;
+  text-shadow: 0 1px 4px black;
+}
+.brand svg {
+  color: #ffae43;
+}
+#connection {
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  margin: 5px 0 0;
+}
+#connection.ready {
+  color: #68e9bb;
+}
+#connection:before {
+  content: "●";
+  margin-right: 5px;
+}
+#home header button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+  height: 42px;
+  background: #08161acf;
+  border-color: #d3e5e746;
+  border-radius: 6px;
+  font-size: 11px;
+  gap: 9px;
+}
+#home header button svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+}
+#home section {
+  width: min(485px, 47vw);
+  margin: 7vh 0 0;
+}
+.eyebrow,
+.mode {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: #ffba56;
+}
+.eyebrow:before {
+  content: "";
+  width: 34px;
+  height: 3px;
+  background: #ffae43;
+}
+#home h1 {
+  margin: 1.5vh 0 4vh;
+  padding: 0;
+  font: 1000 min(13.6vh, 10vw)/0.96 Arial;
+  letter-spacing: -0.045em;
+  transform: skew(-6deg) scaleY(1.15);
+  transform-origin: left center;
+}
+#home .tabs {
+  gap: 0;
+  border-bottom: 1px solid #e4eff840;
+  background: #04101699;
+}
+#home .tabs button {
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  color: #f0f1ef;
+  border-radius: 0;
+  min-height: 43px;
+  font-size: 12px;
+  font-weight: 800;
+}
+#home .tabs button.on,
+#home .tabs button:hover {
+  color: #ffc369;
+  border-color: #ffac36;
+  background: linear-gradient(0deg, #ffae372b, transparent);
+}
+#home #list:before {
+  color: #64e7c2;
+}
+.mode {
+  margin: 3vh 0 1.5vh;
+  letter-spacing: 1.6px;
+}
+.mode strong {
+  color: #c8d9df;
+  font-size: 10px;
+}
+.mode i {
+  height: 1px;
+  background: #dbe1e93d;
+  flex: 1;
+}
+#home .row {
+  gap: 8px;
+  margin-bottom: 12px;
+}
+#home .row button {
+  border-radius: 5px;
+  min-height: clamp(78px, 13vh, 125px);
+  position: relative;
+  padding: 12px 10px;
+  background-color: #0a202bd9;
+}
+#home .row button:before {
+  opacity: 0.85;
+}
+#home .row b {
+  font-size: clamp(13px, 1.35vw, 18px);
+  letter-spacing: 0;
+}
+#home .row small {
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+#choose:after,
+#loadout:after {
+  background: linear-gradient(0deg, #02101af7, transparent 98%);
+}
+#home .row button:last-child {
+  background: radial-gradient(ellipse at top right, #354b54, #08141c);
+}
+#home #start {
+  background: linear-gradient(110deg, #ffc160, #ff9a24);
+  color: #161610;
+  border-radius: 4px;
+  font-weight: 1000;
+  padding: 17px 20px;
+  letter-spacing: 1.4px;
+}
+#home #start span {
+  font-style: italic;
+  letter-spacing: -2px;
+}
+#home #start:hover {
+  filter: brightness(1.1);
+}
+#home #start:disabled {
+  filter: saturate(0.4);
+}
+#home #notice {
+  margin-top: 4px;
+}
+#gameURL {
+  width: 100%;
+  user-select: text;
+  margin-bottom: 10px;
+  letter-spacing: 0;
+}
+#linkBox button {
+  margin: 3px 0;
+}
+#hud.fallen > :not(#clock, #mySide, #pause, #revive) {
+  display: none !important;
+}
+#revive {
+  bottom: 9%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 24px;
+  white-space: nowrap;
+  letter-spacing: 2px;
+  background: #06121ceb;
+  border-radius: 4px;
+  font-size: 12px;
+}
+#seconds {
+  color: #ffb341;
+  margin-left: 8px;
+  font-size: 16px;
+}
+#progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 100%;
+  background: #ffb341;
+  transform-origin: left;
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  #home header {
+    top: 3vh;
+  }
+  #home header button {
+    height: 34px;
+    padding: 0 9px;
+  }
+  #home section {
+    width: min(440px, 51vw);
+    margin-top: 12vh;
+  }
+  #home h1 {
+    font-size: 14vh;
+    margin: 0 0 2vh;
+  }
+  #home .tabs button {
+    min-height: 32px;
+    font-size: 11px;
+  }
+  #home .row {
+    gap: 5px;
+    margin: 1.6vh 0;
+  }
+  #home .row button {
+    min-height: 18vh;
+    padding: 8px;
+  }
+  #home .row small {
+    margin-bottom: 3px;
+  }
+  #home #start {
+    padding: 10px 14px;
+    font-size: 16px;
+  }
+  .eyebrow {
+    display: none;
+  }
+  .mode {
+    margin: 1.6vh 0;
+    font-size: 10px;
+  }
+  #home:has(#online:not([hidden])) .mode {
+    display: none;
+  }
+  #home #notice {
+    font-size: 10px;
+  }
+}
+@media (orientation: portrait) {
+  #home {
+    background:
+      linear-gradient(0deg, #05141b 23%, #04121b9c 48%, transparent 67%),
+      url(hakan.webp) 80% 0 / auto 72% no-repeat,
+      #05141b;
+    align-items: flex-end;
+    padding: 0 5vw max(5vh, env(safe-area-inset-bottom));
+  }
+  #home section {
+    width: 100%;
+    margin: 0;
+  }
+  #home h1 {
+    font-size: min(10vh, 20vw);
+    margin: 1vh 0 2vh;
+  }
+  #home .tabs button {
+    font-size: 10px;
+  }
+  #home .row button {
+    min-height: 11vh;
+    padding: 8px;
+  }
+  #home .mode {
+    margin: 2vh 0 1vh;
+  }
+  #home header {
+    left: 5vw;
+    gap: 4px;
+  }
+  #home header button {
+    height: 38px;
+    padding: 0 9px;
+  }
+  #linkBtn span {
+    display: none;
+  }
+  .brand {
+    font-size: 11px;
+    letter-spacing: 1px;
+    gap: 5px;
+  }
+  .eyebrow {
+    font-size: 9px;
+  }
+}

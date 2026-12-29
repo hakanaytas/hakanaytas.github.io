@@ -370,7 +370,7 @@ function damage(p, q, n) {
     scores[p.side]++;
     p.k++;
     q.d++;
-    q.respawn = 2.2;
+    q.respawn = REVIVE_TIME;
     $("feed").textContent = p.n + "  ›  " + q.n;
     if (p === me) message("+1  •  " + q.n);
   }
@@ -514,7 +514,7 @@ function hudUpdate() {
   $("mySide").className = "t" + me.side;
   $("status").innerText = "✚ " + me.hp;
   $("ammo").innerText = ammo + " / " + guns[wp][1];
-  if (!me.hp) message(me.life ? "Yeniden doğuyorsun…" : "Eşitleniyor…");
+  if (!me.hp && !me.life) message("Eşitleniyor…");
   let g = $("radar").getContext("2d");
   g.fillStyle = "#061319";
   g.fillRect(0, 0, 160, 160);
@@ -597,12 +597,14 @@ function scope() {
   $("scope").classList.toggle("on", zoom);
 }
 function look(x, y) {
+  if (!me.hp) return;
   let s = $("sens").value * 0.00038 * (zoom ? 0.47 : 1);
   me.a -= x * s;
   pitch = Math.max(-1, Math.min(1, pitch - y * s));
 }
 onkeydown = (e) => {
   if (!playing || paused) return;
+  if (!me.hp && e.code !== "Escape") return;
   keys[e.code] = 1;
   if (e.code === "KeyR") reloadGun();
   if (e.code === "Escape") stopGame();
@@ -626,7 +628,7 @@ onpointerdown = (e) => {
     id = el.id,
     x = e.clientX,
     y = e.clientY;
-  if (id === "pause") return;
+  if (id === "pause" || !me.hp) return;
   if (id === "scope") return scope();
   if (id === "reload") return reloadGun();
   if (e.pointerType === "mouse") {
@@ -675,3 +677,53 @@ onpointerup = onpointercancel = (e) => {
   if (p?.type === "run") sprint = false;
   delete pointers[e.pointerId];
 };
+
+function openLink() {
+  $("gameURL").value = location.origin + location.pathname + "?v=6";
+  $("sendGame").hidden = !navigator.share;
+  $("copyGame").textContent = "LİNKİ KOPYALA";
+  panel("linkBox");
+}
+$("copyGame").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($("gameURL").value);
+    $("copyGame").textContent = "KOPYALANDI ✓";
+  } catch {
+    $("gameURL").select();
+    $("copyGame").textContent = "Bağlantıyı seçip kopyala";
+  }
+};
+$("sendGame").onclick = async () => {
+  try {
+    await navigator.share({ title: "CEPHE 5v5", url: $("gameURL").value });
+  } catch (e) {
+    if (e.name !== "AbortError") $("gameURL").select();
+  }
+};
+let connected = false,
+  waitingForServer = true;
+function showConnection() {
+  let label = $("connection");
+  label.textContent = connected
+    ? "ÇEVRİMİÇİ"
+    : navigator.onLine
+      ? waitingForServer
+        ? "BAĞLANIYOR"
+        : "YEREL MOD"
+      : "ÇEVRİMDIŞI";
+  label.className = connected ? "ready" : "";
+}
+db.ref(".info/connected").on("value", (snap) => {
+  connected = snap.val() === true;
+  showConnection();
+});
+addEventListener("online", showConnection);
+addEventListener("offline", () => {
+  connected = false;
+  showConnection();
+});
+
+setTimeout(() => {
+  waitingForServer = false;
+  showConnection();
+}, 6000);
