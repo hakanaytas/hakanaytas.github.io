@@ -1,0 +1,30 @@
+<!doctype html><html lang=tr><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Devler • Hakan ve Şükran</title>
+<style>
+*{touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent;box-sizing:border-box}
+body{margin:0;background:#140f21;color:white;font:bold 3vh Arial;overflow:hidden}
+canvas,#pad{position:absolute;inset:0;width:100%;height:100%}
+#pad{pointer-events:none}
+button,#status{background:#160f24cc;border:1px solid #ffe0a588;color:white;text-shadow:0 1px 3px black;font:bold max(10px,2.65vh) Arial;border-radius:9vh;padding:1.3vh 2vh;pointer-events:auto}
+button{cursor:pointer}button.on,button:active{background:#bd511e;transform:scale(.94)}
+#pad button{position:absolute;bottom:4%;width:min(15vh,8.4vw);height:min(15vh,8.4vw);padding:0;box-shadow:inset 0 0 2vh #fc985136,0 3px 5px #0006}
+b{display:block;font-size:5.6vh;line-height:1.04}
+#pad .high{bottom:20%}
+#pad .power{color:#fff4a7;border-color:#ffda68}
+#pad .ready{background:#bc462a;box-shadow:0 0 3vh gold}
+footer{position:absolute;bottom:3%;left:27%;width:46%;text-align:center}
+#status{display:inline-block;color:#ffdf9f;margin-bottom:1vh}
+#rotate{display:none}
+@media(orientation:portrait){#rotate{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:linear-gradient(#110a23a0,#110a23dd),url(sur.png) center/cover;font-size:5vw}#rotate button{margin-top:3vh;font-size:4vw}}
+</style>
+<canvas id=c width=1200 height=600></canvas>
+<div id=pad>
+<button data-k=1 style="left:3%"><b>❮</b></button><button data-k=2 style="left:13%"><b>❯</b></button>
+<button data-k=4 class=high style="left:8%"><b>↑</b>Zıpla</button>
+<button data-k=8 style="right:12%;border-color:#ffab60"><b>✹</b>Yumruk</button><button data-k=16 style="right:2%;border-color:#ffab60"><b>➶</b>Tekme</button>
+<button data-k=32 class=high style="right:16%"><b>⬡</b>Blok</button><button data-k=64 id=special class="high power" style="right:6%"><b>ϟ</b>Özel</button>
+</div>
+<footer><span id=status>Bağlanıyor… · Botla antrenman</span><br>
+<button id=swap>Karakter değiştir</button> <button id=vol>Ses açık</button> <button onclick="full()">⛶ Tam ekran</button></footer>
+<div id=rotate>DEVLER<br><br>Telefonu yatay çevir<button onclick="full()">Tam ekran oyna</button></div>
+<script src="game.js"></script>
+<script src="../memleket/vendor/app.js"></script><script src="../memleket/vendor/auth.js"></script><script src="../memleket/vendor/database.js"></script><script src="net.js"></script></html>
