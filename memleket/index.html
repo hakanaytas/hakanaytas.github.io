@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="tr">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"
+  /><title>Memleket • Sur'dan Boğaz'a</title
+  ><link rel="stylesheet" href="stil.css" />
+  <body>
+    <div id="home">
+      <section>
+        <small>CODEBUG STUDIO &nbsp; / &nbsp; AÇIK DÜNYA</small>
+        <h1>MEMLEKET</h1>
+        <h3>SUR'DAN BOĞAZ'A</h3>
+        <button class="gold" id="start">Hikâyeye başla　 →</button>
+        <button onclick="friends()">Arkadaşlarla oyna</button>
+        <button onclick="help()">Nasıl oynanır?</button>
+      </section>
+      <footer>DİYARBAKIR　 •　 BATMAN　 •　 İSTANBUL</footer>
+    </div>
+    <div id="hud" hidden>
+      <div id="corner">
+        <b id="city"></b>
+        <div id="info"></div>
+        <div id="bar"><div id="life"></div></div>
+      </div>
+      <div id="target"></div>
+      <nav>
+        <button onclick="atlas()">Harita</button
+        ><button onclick="bag()">Çanta</button
+        ><button onclick="pause()">Ⅱ</button>
+      </nav>
+      <canvas id="mini" width="220" height="220" onclick="atlas()"></canvas>
+      <div id="toast"></div>
+      <div id="speed"></div>
+      <div id="tag"></div>
+      <div id="pad"><i></i></div>
+      <button id="horn" style="right: 2%; bottom: 37%" hidden></button>
+      <div id="acts">
+        <button id="extra"></button><button id="use"></button
+        ><button id="fire"></button><button id="run"></button>
+      </div>
+    </div>
+    <div id="shade" hidden>
+      <article>
+        <button id="x" onclick="closeUI()">×</button
+        ><small>MEMLEKET　 /　 <span id="head"></span></small>
+        <div id="content"></div>
+      </article>
+    </div>
+    <div id="rotate">↻　Telefonunu yatay çevir</div>
+    <audio loop id="radio" src="radyo.mp3"></audio
+    ><audio loop id="street" src="sokak.mp3"></audio>
+    <script src="three.js"></script>
+    <script src="vendor/app.js"></script>
+    <script src="vendor/auth.js"></script>
+    <script src="vendor/database.js"></script>
+    <script src="net.js"></script>
+    <script src="art.js"></script>
+    <script src="oyun.js"></script>
+  </body>
+</html>
