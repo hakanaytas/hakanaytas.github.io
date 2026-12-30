@@ -1,15 +1,12 @@
 const ctx=c.getContext('2d'),names=['HAKAN','ŞÜKRAN'],colors=['#ff8935','#cd8aff'],images=['hakan','sukran','sur'].map(n=>{let i=new Image;i.src=n+'.png';return i}),statusEl=document.querySelector('#status')
 let me=location.hash==='#sukran'?1:location.hash==='#hakan'?0:(()=>{try{return +localStorage.devlerSide||0}catch{return 0}})(),live=false,host=false,remote=0,pressed=0,latch=0,ac,mute=false,started=false,world,particles=[],shake=0,ai=0,think=0,clock=0
 async function full(){try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape')}catch{}}
-function wake(){if(!started||!window.tapped){started=true;window.tapped=true;full()}if(!ac&&window.AudioContext)ac=new AudioContext();ac?.resume()}
+function wake(){if(!started){started=true;window.tapped=true;full()}if(!ac&&window.AudioContext)ac=new AudioContext();ac?.resume()}
 function sound(f,len){if(!ac||mute)return;let o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(34,t+len);g.gain.setValueAtTime(.33,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(ac.destination);o.start();o.stop(t+len)}
-vol.onclick=()=>{mute=!mute;vol.textContent=mute?'Ses kapalı':'Ses açık'}
-swap.onclick=()=>{if(!live){me=1-me;try{localStorage.devlerSide=me}catch{};reset()}}
-addEventListener('pointerdown',wake)
 const keys={ArrowLeft:1,ArrowRight:2,ArrowUp:4,a:1,d:2,w:4,j:8,k:16,l:32,' ':64}
 function down(k){pressed|=k;latch|=k}
 for(let el of pad.children){let k=+el.dataset.k;el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);down(k);el.classList.add('on')};el.onlostpointercapture=()=>{pressed&=~k;el.classList.remove('on')}}
-onkeydown=e=>{if(keys[e.key]){e.preventDefault();wake();down(keys[e.key])}}
+onkeydown=e=>{if(started&&keys[e.key]){e.preventDefault();wake();down(keys[e.key])}}
 onkeyup=e=>pressed&=~keys[e.key]
 onblur=()=>pressed=latch=0
 function reset(wins=[0,0]){world={p:[365,835].map(x=>({x,y:0,v:0,h:100,e:30,f:0,a:0,t:0,stun:0,hit:false})),time:60,intro:1.9,end:0,wins,win:-1,shots:[],event:0};ai=think=0;particles=[]}
@@ -22,7 +19,7 @@ function impact(i,damage,block){
  w.event++;w.fx=[p.x-54*s,352-p.y,i,block,damage];burst(w.fx)
 }
 function burst([x,y,i,b,d]){
- shake=b?2:d*.6;sound(b?650:175,.2)
+ shake=b?2:d*.6;typeof hitAudio==='function'?hitAudio(b?'block':d===28?'power':d===15?'kick':'punch'):sound(175,.2)
  for(let n=0;n<26;n++){let a=Math.random()*6.28,r=Math.random()*500;particles.push({x,y,dx:r*Math.cos(a),dy:r*Math.sin(a),l:.15+Math.random()*.25,col:b?'#adffff':n%2?colors[1-i]:'#fff6a0'})}
 }
 function step(dt){
@@ -78,6 +75,7 @@ function fighter(p,i){
 }
 let last=performance.now()
 function frame(t){
+ if(!started){last=t;requestAnimationFrame(frame);return}
  let dt=Math.min(.06,(t-last)/1000);last=t;clock+=dt
  if((started||live)&&(!live||host)){let n=Math.ceil(dt*90);for(let i=0;i<n;i++)step(dt/n)}
  let w=world

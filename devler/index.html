@@ -15,16 +15,29 @@ footer{position:absolute;bottom:3%;left:27%;width:46%;text-align:center}
 #status{display:inline-block;color:#ffdf9f;margin-bottom:1vh}
 #rotate{display:none}
 @media(orientation:portrait){#rotate{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:linear-gradient(#110a23a0,#110a23dd),url(sur.png) center/cover;font-size:5vw}#rotate button{margin-top:3vh;font-size:4vw}}
-</style>
+</style><link rel="stylesheet" href="menu.css?v=2">
 <canvas id=c width=1200 height=600></canvas>
-<div id=pad>
+<div id=pad hidden>
 <button data-k=1 style="left:3%"><b>❮</b></button><button data-k=2 style="left:13%"><b>❯</b></button>
 <button data-k=4 class=high style="left:8%"><b>↑</b>Zıpla</button>
 <button data-k=8 style="right:12%;border-color:#ffab60"><b>✹</b>Yumruk</button><button data-k=16 style="right:2%;border-color:#ffab60"><b>➶</b>Tekme</button>
 <button data-k=32 class=high style="right:16%"><b>⬡</b>Blok</button><button data-k=64 id=special class="high power" style="right:6%"><b>ϟ</b>Özel</button>
 </div>
-<footer><span id=status>Bağlanıyor… · Botla antrenman</span><br>
-<button id=swap>Karakter değiştir</button> <button id=vol>Ses açık</button> <button onclick="full()">⛶ Tam ekran</button></footer>
+<footer hidden><span id=status>Bağlanıyor… · Botla antrenman</span><br>
+<button onclick="leaveGame()">‹ Menü</button> <button id=vol onclick="toggleMusic()">♫ Açık</button> <button id=fx onclick="toggleFx()">Efekt açık</button> <button onclick="full()">⛶</button></footer>
+<section id=home>
+<div id=arenaInfo>◆　DİYARBAKIR　 /　 SUR</div>
+<button id=h class=hero onclick="pick(0)"><span>HAKAN<small>ATEŞ</small></span></button>
+<button id=s class=hero onclick="pick(1)"><span>ŞÜKRAN<small>MOR ENERJİ</small></span></button>
+<nav>
+<em>HAKAN　VS　ŞÜKRAN</em><strong>DEVLER</strong>
+<p id=hint>Karakterine dokun</p>
+<button id=quick onclick="startGame('online')">ÇEVRİM İÇİ OYNA</button>
+<button id=invite onclick="inviteFriend()">Davet bağlantısı paylaş</button>
+<button onclick="startGame('bot')">Botla antrenman</button>
+<div id=settings><button id=musicBtn onclick="toggleMusic()">♫ Müzik açık</button><button id=fxBtn onclick="toggleFx()">Efekt açık</button><button onclick="full()" aria-label="Tam ekran">⛶</button></div>
+<div id=notice></div>
+</nav></section>
 <div id=rotate>DEVLER<br><br>Telefonu yatay çevir<button onclick="full()">Tam ekran oyna</button></div>
-<script src="game.js"></script>
-<script src="../memleket/vendor/app.js"></script><script src="../memleket/vendor/auth.js"></script><script src="../memleket/vendor/database.js"></script><script src="net.js"></script></html>
+<script src="game.js?v=2"></script>
+<script src="../memleket/vendor/app.js"></script><script src="../memleket/vendor/auth.js"></script><script src="../memleket/vendor/database.js"></script><script src="net.js?v=2"></script><script src="menu.js?v=2"></script></html>

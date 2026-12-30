@@ -1,0 +1,26 @@
+[hidden]{display:none!important}
+#home{position:fixed;inset:0;isolation:isolate;background:linear-gradient(0deg,#10071eff 1%,transparent 46%,#160c30aa),url(sur.png) center/100% 100%;overflow:hidden;text-align:center}
+#home:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#a7301922 15%,#180f29aa 40% 60%,#661b9d22 85%);z-index:-2}
+#home button{font-weight:900}
+.hero{position:absolute;bottom:0;height:93%;width:32%;border:0;border-radius:0;background:none;overflow:hidden;isolation:isolate}
+.hero:before{content:"";position:absolute;top:1%;left:50%;translate:-50% 0;width:min(87vh,49vw);aspect-ratio:1;background:url(hakan.png) 0 0/300% auto;z-index:-1;filter:drop-shadow(0 0 1vh #ff8119);clip-path:inset(0 0 3%);animation:breathe 3s ease-in-out infinite alternate}
+@keyframes breathe{to{transform:translateY(1vh)}}
+#h{left:3%;--tone:#ffab47}
+#s{right:3%;--tone:#de9fff}
+#s:before{background-image:url(sukran.png);scale:-1 1;filter:drop-shadow(0 0 1vh #be54ff)}
+.hero span{position:absolute;bottom:7%;left:8%;width:84%;font:italic 1000 min(6.6vh,4vw) Arial;text-shadow:0 2px #000;background:linear-gradient(90deg,transparent,#150d24ee 22% 78%,transparent);padding:1vh 0;color:var(--tone)}
+.hero small{display:block;letter-spacing:.3vh;font:800 max(10px,2.2vh) Arial;color:white}
+.hero[aria-pressed=true] span{border-block:2px solid var(--tone)}
+.hero[aria-pressed=true] small:before{content:"✓ SEN  ·  ";color:var(--tone)}
+nav{position:absolute;inset:0 33%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2vh}
+nav em{font:800 min(2.6vh,1.55vw) Arial;color:#ffe6b7;letter-spacing:.45vh}
+nav strong{font:italic 1000 min(14vh,7.6vw)/1 Arial;color:#ffdf8b;text-shadow:0 .6vh #a74723,0 1vh 2vh #140820;letter-spacing:-.65vh}
+nav p{font-size:min(3.1vh,1.85vw);margin:1.5vh 0 0;text-shadow:0 1px 3px #000}
+nav>button{border-radius:1vh;width:95%;height:10vh;font-size:min(3.4vh,2.1vw);background:#150e23ee;transform:skew(-6deg)}
+nav #quick{background:linear-gradient(#ffe39a,#f49735);color:#2b1216;border:2px solid #fff0b3;text-shadow:none;box-shadow:0 .8vh #90301e}
+#settings{display:flex;gap:.5vw}
+#settings button{padding:1.45vh 1.4vh;font-size:min(2.45vh,1.5vw);white-space:nowrap}
+#arenaInfo{position:absolute;top:3%;left:3%;font:800 2.3vh Arial;letter-spacing:.26vh}
+#rotate{z-index:20}
+footer button{padding:1.25vh 1.5vh}
+#notice{color:#ffe7b0;font-size:2.5vh}
