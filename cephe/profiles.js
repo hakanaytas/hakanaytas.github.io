@@ -231,7 +231,7 @@ const profiles = (() => {
   }
   function packet(v) {
     v.i = saved.i;
-    v.j = agentId;
+    v.j = playing && choosing ? -1 : agentId;
     if (!queue.length) return JSON.stringify(v);
     const item = queue[0];
     let msg = JSON.stringify({ ...v, h: item });

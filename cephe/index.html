@@ -4,13 +4,13 @@
     name="viewport"
     content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"
   /><title>BASKIN • Hakan Aytaş</title
-  ><link rel="stylesheet" href="stil.css?v=15" />
+  ><link rel="stylesheet" href="stil.css?v=16" />
   <link rel="icon" type="image/svg+xml" href="cephe.svg" />
   <link rel="apple-touch-icon" href="cephe-180.png" />
   <meta name="apple-mobile-web-app-title" content="Baskın" /><meta
     name="description"
     content="Baskın basanındır. AKIN ve KALE ile çevrimiçi takım maçı ve bomba modu."
-  /><link rel="manifest" href="manifest.webmanifest?v=15" /><meta
+  /><link rel="manifest" href="manifest.webmanifest?v=16" /><meta
     name="theme-color"
     content="#061620"
   />
@@ -74,8 +74,7 @@
           ><button id="friends">ODA KUR</button>
         </div>
         <div class="mode">
-          <button id="normal">BÖLGE 5v5</button
-          ><button id="bombMode">BOMBA</button
+          <button id="normal" onclick="modeMenu()"></button
           ><button id="missionSetup" hidden>HEDEF</button><i></i
           ><button id="profileBtn" aria-label="Profili düzenle"></button>
         </div>
@@ -83,7 +82,9 @@
           <button id="choose">
             <div class="pan" id="district"></div>
             <small id="place"></small><b id="mapname"></b></button
-          ><button id="loadout"><small>SİLAH</small><b id="weapon"></b></button
+          ><button id="difficulty" onclick="panel('settings')">
+            <small id="diffLabel">BOTLAR</small
+            ><b id="difficultyName"></b></button
           ><button onclick="panel('settings')">
             <small>SÜRE</small><b id="duration"></b>
           </button>
@@ -98,12 +99,12 @@
         <button class="gold" id="start">MAÇA BAŞLA <span>❯❯</span></button>
         <div id="notice"></div>
       </section>
-      <button id="agentButton" aria-label="Ajan seç">
-        <i class="agentPortrait" id="miniAgent"></i>
-        <div><small>AJAN SEÇ</small><strong id="agentLabel"></strong></div>
-        ❯
-      </button>
     </main>
+    <dialog id="ruleMenu">
+      <h2>Oyun modu</h2>
+      <div id="modeCards"></div>
+      <button onclick="$('ruleMenu').close()">GERİ</button>
+    </dialog>
     <dialog id="agentSelect">
       <div class="cast">
         <div class="agentIntro">
@@ -115,12 +116,10 @@
           </div>
         </div>
         <div class="selection">
-          <div class="castTop">
-            <b>AJANINI SEÇ</b><button id="agentWeapon"></button>
-          </div>
+          <div class="castTop"><b>AJANINI SEÇ</b><small>1 / 2</small></div>
           <div id="agentGrid"></div>
           <div class="castActions">
-            <button onclick="$('agentSelect').close()">GERİ</button
+            <button onclick="exit()">ÇIK</button
             ><button id="agentConfirm" class="gold"></button>
           </div>
         </div>
@@ -189,7 +188,10 @@
         İşaretin yanında eylem tuşuna veya E’ye basılı tut. Uzaklaşırsan ya da
         ölürsen ilerleme sıfırlanır.
       </p>
-      <label
+      <p id="dualText" hidden>
+        A ve B açık. İlk kurulan düzenek diğer hedefi kapatır.
+      </p>
+      <label id="singleTarget"
         >Hedef<select id="siteChoice">
           <option value="">Rastgele</option>
           <option>A</option>
@@ -234,8 +236,8 @@
       ><label
         >Zorluk<select id="level">
           <option>Kolay</option>
-          <option selected>Normal</option>
-          <option>Usta</option>
+          <option>Normal</option>
+          <option selected>Usta</option>
         </select></label
       ><label
         >Hassasiyet<input
@@ -287,7 +289,12 @@
       <h2 id="title"></h2>
       <div id="packTabs" hidden></div>
       <div id="cards"></div>
-      <button onclick="picker.close()">GERİ</button>
+      <button id="backMap" onclick="$('picker').close()">GERİ</button>
+      <div id="gunOptions" hidden>
+        <label><input type="checkbox" id="keepGun" />Sürekli kullan</label
+        ><span>Seçtiğin silahla doğarsın.</span
+        ><button onclick="exit()">ÇIK</button>
+      </div>
     </dialog>
     <dialog id="browser">
       <button style="float: right" onclick="$('browser').close()">✕</button
@@ -400,6 +407,7 @@
         <svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" /></svg>
       </button>
       <div id="feed"></div>
+      <div id="chain" aria-live="polite"></div>
       <div id="aim">+</div>
       <div id="msg"></div>
       <div id="status"></div>
@@ -419,6 +427,10 @@
         </div>
       </div>
       <div id="report" hidden></div>
+      <label id="repeatLabel"
+        ><input type="checkbox" id="repeatGun" /> Bu silahı sürekli
+        kullan</label
+      >
       <button id="resume" class="gold">DEVAM ET</button
       ><button id="pauseControls" class="openControls">KONTROLLER</button>
       <button id="quit" onclick="exit()">ANA MENÜ</button>
@@ -454,18 +466,19 @@
     <script src="vendor/app.js"></script>
     <script src="vendor/auth.js"></script>
     <script src="vendor/database.js"></script>
-    <script src="mahalle.js?v=15"></script>
-    <script src="arena.js?v=15"></script>
-    <script src="net.js?v=15"></script>
-    <script src="saha.js?v=15"></script>
-    <script src="terrain.js?v=15"></script>
-    <script src="combat.js?v=15"></script>
-    <script src="profiles.js?v=15"></script>
-    <script src="mission.js?v=15"></script>
-    <script src="agents.js?v=15"></script>
-    <script src="rotalar.js?v=15"></script>
-    <script src="game.js?v=15"></script>
-    <script src="menu-audio.js?v=15"></script>
-    <script src="controls.js?v=15"></script>
+    <script src="mahalle.js?v=16"></script>
+    <script src="arena.js?v=16"></script>
+    <script src="net.js?v=16"></script>
+    <script src="saha.js?v=16"></script>
+    <script src="terrain.js?v=16"></script>
+    <script src="combat.js?v=16"></script>
+    <script src="profiles.js?v=16"></script>
+    <script src="mac.js?v=16"></script>
+    <script src="mission.js?v=16"></script>
+    <script src="agents.js?v=16"></script>
+    <script src="rotalar.js?v=16"></script>
+    <script src="game.js?v=16"></script>
+    <script src="menu-audio.js?v=16"></script>
+    <script src="controls.js?v=16"></script>
   </body>
 </html>

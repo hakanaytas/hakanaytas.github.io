@@ -2,7 +2,7 @@
 
 **Baskın basanındır.**
 
-Hakan Aytaş • [Oyna](https://hakanaytas.github.io/cephe/?v=15)
+Hakan Aytaş • [Oyna](https://hakanaytas.github.io/cephe/?v=16)
 
 Tarayıcı tabanlı, 5’e 5 takım FPS oyunu. Klasörü bir HTTP sunucusuyla açın. WebGL bulunmadığında oyun otomatik olarak Canvas moduna geçer. Dört arena, üç pakette on iki silah ve üç bot zorluğu bulunur. Bölge maçında süre bittiğinde en çok takım puanı kazanan taraf galip gelir. Puanlar eşitse maç berabere biter. Dost ateşi kapalıdır.
 
@@ -50,9 +50,15 @@ Ana menüde takma adınıza dokunup 10 sabit karikatürden birini ve çerçeve r
 
 ### Ajan ve silah seçimi
 
-Maçtan önce 15 ajandan birini seçin. Ajanın görünümü ve yürüyüşü değişir. Can, hız ve isabet alanı tüm ajanlarda aynıdır. Seçiminiz bu tarayıcıda saklanır ve çevrim içi odada diğer oyunculara aktarılır. Skor şeridindeki profil resmi ayrı kalır.
+Harita yüklendiğinde bir kez 15 ajandan birini seçin. Ajanın görünümü ve yürüyüşü değişir. Can, hız ve isabet alanı tüm ajanlarda aynıdır. Seçiminiz bu tarayıcıda saklanır ve çevrim içi odada diğer oyunculara aktarılır. Skor şeridindeki profil resmi ayrı kalır.
 
-Silah Değiştir düğmesinden Klasik, Neon veya Fırtına paketini açıp silahların şarjör kapasitesini, hasarını ve atış hızını karşılaştırabilirsiniz. Aynı odadaki herkesin güncel sürümü açması önerilir.
+İlk doğuşta ve her yeniden doğuşta Klasik, Neon veya Fırtına paketini açıp silahların şarjör kapasitesini, hasarını ve atış hızını karşılaştırabilirsiniz. Sürekli kullan seçeneği o maçta silahı otomatik verir. Duraklatma ekranından değiştirebilirsiniz.
+
+## Maç kuralları
+
+Bölge menüsüne dokunarak beş moddan birini seçin. Takım Ölüm Maçı takım elemelerini, Herkes Tek kişisel elemeleri sayar. Bomba tek hedeflidir. Çift Hedef’te AKIN bir düzenek için iki bölgeden birini maç içinde seçer. Bölgeye gidip 3 saniye basılı tutun. KALE'nin 35 saniyelik geri sayım bitmeden 5 saniyelik imhayı tamamlaması gerekir.
+
+Eleme 100, kafadan eleme 150, asist 40 kişisel puandır. Arka arkaya 2, 3, 4, 5, 7 ve 10 elemede seri unvanları görünür. Ölünce seri sıfırlanır.
 
 Menü müziği ve ortama özgü sesler ilk dokunuşla başlar. Ayarlar ekranında iki ses seviyesini ayrı ayrı ayarlayabilirsiniz. Müzik maçta durur.
 
@@ -62,8 +68,4 @@ Vapur Deposu, Burç Pazarı, Avlu Çıkmazı ve Gece Ekspresi farklı bina ve si
 
 A ya da B çemberinde 3 saniye kalarak boş bölgeyi alın. Rakibin sahip olduğu bir bölgeyi önce tarafsız hale getirin. İki takım aynı anda çemberdeyken o bölgenin puanı ve ele geçirme süresi durur. Kontrol ettiğiniz her bölge 3 saniyede 1 takım puanı verir. Her eleme de 1 takım puanı kazandırır. Bomba modunda maçın sonucunu kurma ve imha görevi belirler.
 
-Güncellenen harita düzenlerini aynı şekilde görebilmek için tüm oyuncular v15 bağlantısını açmalıdır.
-
-![Görev ve rotalar](brifing.webp)
-
-![Yeniden doğuş kamerası](kamera.webp)
+Güncellenen harita düzenlerini aynı şekilde görebilmek için tüm oyuncular v16 bağlantısını açmalıdır.

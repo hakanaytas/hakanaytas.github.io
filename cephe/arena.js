@@ -373,16 +373,16 @@ async function setupCanvas(index) {
         g.strokeStyle = "#152530";
         g.strokeRect(x, z, b.w, b.d);
       }
-      for (const s of sites) zoneIcon(g, s);
+      if (!deathmatch()) for (const s of sites) zoneIcon(g, s);
       for (let p of Object.values(team)) {
-        if (!p.hp) continue;
+        if (p.wait || !p.hp) continue;
         g.save();
         g.translate(p.x, p.z);
         g.rotate(-p.a);
         g.fillStyle = "#222";
         g.fillRect(-0.41, -0.16, 0.82, 0.46);
         g.fillRect(0.08, -1, 0.13, 1);
-        g.fillStyle = p.side ? "#fc483b" : "#31bfff";
+        g.fillStyle = enemies(p, me) ? "#fc483b" : "#31bfff";
         g.beginPath();
         g.arc(0, 0, 0.26, 0, pi * 2);
         g.fill();
@@ -550,7 +550,7 @@ async function setupCanvas(index) {
       }
       let others = [];
       for (let p of Object.values(team)) {
-        if (p === me || !p.hp) continue;
+        if (p === me || p.wait || !p.hp) continue;
         let dx = p.x - me.x,
           dz = p.z - me.z,
           d = -dx * S - dz * C;

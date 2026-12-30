@@ -1,16 +1,16 @@
 const guns = [
-  ["MPT-76", 30, 0.115, 30, "Dengeli • Otomatik"],
-  ["AK-47", 30, 0.134, 36, "Güçlü • Otomatik"],
-  ["AWP", 8, 0.76, 82, "Dürbünlü • Ağır"],
-  ["MP5", 40, 0.08, 21, "Seri • Hafif"],
-  ["Yıldırım", 32, 0.103, 26, "Hızlı tüfek"],
-  ["Akıntı", 36, 0.071, 18, "Hafif makineli"],
-  ["Ufuk", 12, 0.37, 54, "Dürbünlü tüfek"],
-  ["Kor", 25, 0.145, 39, "Ağır tüfek"],
-  ["Boran", 60, 0.128, 27, "Destek"],
-  ["Ayaz", 14, 0.204, 44, "Ağır tabanca"],
-  ["Gece", 5, 1.1, 100, "Keskin nişancı"],
-  ["Kıyam", 8, 0.71, 96, "Yakın mesafe"],
+  ["MPT-76", 30, 0.115, 19, "Dengeli • Otomatik"],
+  ["AK-47", 30, 0.134, 23, "Güçlü • Otomatik"],
+  ["AWP", 8, 0.76, 62, "Dürbünlü • Ağır"],
+  ["MP5", 40, 0.08, 15, "Seri • Hafif"],
+  ["Yıldırım", 32, 0.103, 18, "Hızlı tüfek"],
+  ["Akıntı", 36, 0.071, 14, "Hafif makineli"],
+  ["Ufuk", 12, 0.37, 34, "Dürbünlü tüfek"],
+  ["Kor", 25, 0.145, 26, "Ağır tüfek"],
+  ["Boran", 60, 0.128, 18, "Destek"],
+  ["Ayaz", 14, 0.204, 31, "Ağır tabanca"],
+  ["Gece", 5, 1.1, 75, "Keskin nişancı"],
+  ["Kıyam", 8, 0.71, 56, "Yakın mesafe"],
 ];
 let mi = 0,
   wp = preference("gun", guns.length),
@@ -50,9 +50,11 @@ function sync() {
   city($("district"), mi);
   $("place").textContent = places[mi];
   $("privacy").hidden = !!$("code").value.trim();
-  syncAgent();
+  $("diffLabel").textContent = online ? "OYUNCU" : "BOTLAR";
   $("mapname").innerText = maps[mi][0];
-  $("weapon").innerText = guns[wp][0];
+  $("difficultyName").textContent = online
+    ? "10 kişi"
+    : $("level").selectedOptions[0].textContent;
   $("duration").innerText = $("mins").value + " dk";
   $("online").hidden = !online;
   $("solo").classList.toggle("on", !online);
@@ -81,6 +83,8 @@ if (location.hash.length === 10) {
 sync();
 initProfile();
 function pick(map, pack = Math.floor(wp / 4)) {
+  $("backMap").hidden = !map;
+  $("gunOptions").hidden = map;
   $("packTabs").hidden = map;
   $("packTabs").replaceChildren();
   if (!map)
@@ -92,7 +96,11 @@ function pick(map, pack = Math.floor(wp / 4)) {
       $("packTabs").append(b);
     });
   $("cards").classList.toggle("weapons", !map);
-  $("title").innerText = map ? "Harita seç" : "Silah seç";
+  $("title").innerText = map
+    ? "Harita seç"
+    : me?.life > 1
+      ? "Yeniden doğ • Silah seç"
+      : "Silahını seç";
   $("cards").replaceChildren();
   (map ? maps : guns).forEach((v, i) => {
     if (!map && Math.floor(i / 4) !== pack) return;
@@ -126,13 +134,14 @@ function pick(map, pack = Math.floor(wp / 4)) {
       }
       sync();
       $("picker").close();
+      if (!map) deploy();
     };
     $("cards").append(el);
   });
   if (!$("picker").open) panel("picker");
 }
 $("choose").onclick = () => pick(true);
-$("loadout").onclick = () => pick(false);
+
 async function full() {
   try {
     if (!document.fullscreenElement)
@@ -140,7 +149,7 @@ async function full() {
     await screen.orientation.lock("landscape");
   } catch {}
 }
-$("start").onclick = () => showAgents(true);
+$("start").onclick = startMatch;
 async function startMatch() {
   const opening = full();
   ac ??= new AudioContext();
@@ -346,7 +355,9 @@ function spawn(p) {
     (v) => Math.abs(v.x) <= 6 && (p.side === 0 ? v.z >= 20 : v.z <= -20),
   );
 
-  let best = -1;
+  if (soloMode())
+    base = grid.filter((v) => Math.abs(v.x) > 20 || Math.abs(v.z) >= 13);
+  let best = -Infinity;
   for (let j = 0; j < 34; j++) {
     let spot = base[Math.floor(Math.random() * base.length)],
       d = Math.min(
@@ -355,18 +366,39 @@ function spawn(p) {
           .filter((k) => k !== p && k.hp > 0)
           .map((k) => dist(spot, k)),
       );
+    if (
+      soloMode() &&
+      Object.values(team).some(
+        (k) => k !== p && k.hp && !k.wait && clear(spot, k),
+      )
+    )
+      d -= 4;
     if (d > best) {
       best = d;
       p.x = spot.x;
       p.z = spot.z;
     }
   }
-  const exitSide = config.site ? (config.site === "A" ? -1 : 1) : (p.x < 0 ? -1 : 1);
+  const exitSide =
+    mode === "B" && config.site
+      ? config.site === "A"
+        ? -1
+        : 1
+      : p.x < 0
+        ? -1
+        : 1;
   p.a = Math.atan2(p.x - exitSide * 9, p.z - Math.sign(p.z) * 17);
+  if (soloMode()) p.a = Math.atan2(p.x, p.z);
   p.goal = null;
   p.flank = null;
   p.entered = false;
   p.hp = 100;
+  p.wait = !p.bot;
+  p.streak = 0;
+  p.track = null;
+  p.retreat = null;
+  p.rounds = guns[p.w][1];
+  p.reload = 0;
   p.hits = new Map();
   p.action = 0;
   p.delay = 0;
@@ -378,6 +410,7 @@ function spawn(p) {
   if (p === me) {
     stopUse();
     resetGun();
+    rearm();
   }
 }
 async function begin(ids) {
@@ -431,6 +464,9 @@ async function begin(ids) {
   playing = true;
   menuAudio.update();
   last = lastPacket = performance.now();
+  draw();
+  hudUpdate();
+  chooseEquipment(true);
   requestAnimationFrame(frame);
 }
 function move(p, x, z, d) {
@@ -453,8 +489,8 @@ function message(s) {
   clearTimeout(timer);
   timer = setTimeout(() => ($("msg").textContent = ""), 1200);
 }
-function damage(p, q, n, method = guns[p.w][0]) {
-  if (p.side === q.side || q.immune > 0 || q.hp <= 0) return;
+function damage(p, q, n, method = guns[p.w][0], head = false) {
+  if (!enemies(p, q) || q.wait || q.immune > 0 || q.hp <= 0) return;
   if (q === me) hurt();
   if (p === me) {
     $("aim").animate(
@@ -470,15 +506,17 @@ function damage(p, q, n, method = guns[p.w][0]) {
     );
     audio(0.04, 0.09, 820);
   }
-  credit(p, q, n, method);
+  credit(p, q, n, head ? method + " • Kafa" : method);
   q.hp = Math.max(0, q.hp - n);
   if (!q.hp) {
-    if (!objective) scores[p.side]++;
+    if (!objective && !soloMode()) scores[p.side]++;
     p.k++;
     q.d++;
     q.respawn = REVIVE_TIME;
-    $("feed").textContent = p.n + "  ›  " + q.n;
-    if (p === me) message("+1  •  " + q.n);
+    p.streak = (p.streak || 0) + 1;
+    if (head) p.row.heads++;
+    p.row.best = Math.max(p.streak, p.row.best);
+    announce((killEvent = [++eventNo, p.n, q.n, p.streak, head, p.id]));
   }
 }
 function shoot(p, y) {
@@ -499,7 +537,7 @@ function shoot(p, y) {
     len = 65,
     head = false;
   for (let q of Object.values(team)) {
-    if (q.side === p.side || !q.hp) continue;
+    if (!enemies(p, q) || !q.hp || q.wait) continue;
     let x = q.x - p.x,
       z = q.z - p.z,
       l = -x * sin(p.a) - z * cos(p.a),
@@ -508,14 +546,14 @@ function shoot(p, y) {
     if (
       l > 0 &&
       l < len &&
-      side < 0.39 + l * 0.008 &&
+      side < (h >= 1.56 ? 0.207 : h < 0.75 ? 0.29 : 0.34) &&
       h > 0 &&
       h < 1.97 &&
       clear(p, q)
     ) {
       target = q;
       len = l;
-      head = h > 1.58;
+      head = h >= 1.56;
     }
   }
   if (target) {
@@ -525,37 +563,13 @@ function shoot(p, y) {
         : [3, 5, 9].includes(p.w)
           ? Math.max(0.6, 1 - Math.max(0, len - 15) * 0.02)
           : 1;
-    damage(p, target, Math.round(weapon[3] * power * (head ? 2 : 1)));
-  }
-}
-function botAI(p, dt) {
-  let foes = Object.values(team)
-      .filter((q) => q.hp && q.side !== p.side)
-      .sort((a, b) => dist(a, p) - dist(b, p)),
-    q = foes.find((q) => clear(p, q, 0.06)),
-    v = q;
-  if (tacticalBot(p, dt, q)) return;
-  if (!foes.length) return;
-  if (!q) {
-    if ((p.path -= dt) <= 0) {
-      p.goal = route(p, foes[0]);
-      p.path = 0.33;
-    }
-    v = p.goal;
-  }
-  if (!v) return;
-  let x = v.x - p.x,
-    z = v.z - p.z,
-    d = Math.hypot(x, z);
-  p.a = Math.atan2(-x, -z);
-  if (!q || d > 6) move(p, x, z, dt * (2.1 + 0.4 * config.diff));
-  else move(p, z, -x, dt * 1.6 * sin(left + p.id.charCodeAt(3)));
-  if (q && p.cd <= 0 && d < 30) {
-    p.blast = (p.blast || 0) + 1;
-    p.cd = 0.56 + Math.random() * 0.39 - config.diff * 0.105;
-    if (dist(me, p) < 15) audio(0.08, 0.17);
-    if (Math.random() < (0.44 + 0.15 * config.diff) / (1 + d * 0.042))
-      damage(p, q, 10 + 4 * config.diff);
+    damage(
+      p,
+      target,
+      head ? 100 : Math.max(1, Math.round(weapon[3] * power)),
+      weapon[0],
+      head,
+    );
   }
 }
 function reloadGun() {
@@ -575,12 +589,24 @@ function frame(t) {
   let elapsed = Math.max(0, (t - last) / 1000),
     dt = Math.min(0.075, elapsed);
   last = t;
-  if (paused && !joined) return;
+  if ((paused || choosing) && !joined) return;
+  if (
+    host &&
+    joined &&
+    matchElapsed === 0 &&
+    Object.values(team).some((p) => p.wait)
+  ) {
+    if ((readyTime += elapsed) < 25) {
+      network(t);
+      if (!choosing) message("Oyuncular hazırlanıyor");
+      return;
+    }
+  }
   if (host) {
     matchElapsed += elapsed;
     left = Math.max(0, left - elapsed);
     if (objective) tickSite(elapsed);
-    else advanceZones(dt);
+    else if (!deathmatch()) advanceZones(dt);
   }
   for (let p of Object.values(team)) {
     p.cd -= dt;
@@ -593,7 +619,7 @@ function frame(t) {
     if (p.bot && left > 0) botAI(p, dt);
   }
   kick = Math.max(0, kick - 8 * dt);
-  if (me.hp && !paused && left > 0) {
+  if (me.hp && !paused && !choosing && left > 0) {
     let x = jx + (keys.KeyD || 0) - (keys.KeyA || 0),
       z = jz + (keys.KeyS || 0) - (keys.KeyW || 0),
       speed = zoom ? 2.6 : sprint || keys.ShiftLeft ? 7 : 4.6;
@@ -646,6 +672,17 @@ function hudUpdate() {
   $("red").textContent = scores[1];
   $("mySide").textContent = colors[me.side] + " • " + me.k + " ✦";
   $("mySide").className = "t" + me.side;
+  if (soloMode()) {
+    $("mySide").textContent = "TEK • " + me.k + " ELEME";
+    $("mySide").className = "t0";
+    $("blue").textContent = me.k;
+    $("red").textContent = Math.max(
+      0,
+      ...Object.values(team)
+        .filter((q) => q !== me)
+        .map((q) => q.k),
+    );
+  }
   $("status").innerText = "✚ " + me.hp;
   $("ammo").innerText = ammo + " / " + reserve;
   $("bombCount").textContent = me.frags ?? 3;
@@ -662,12 +699,8 @@ function hudUpdate() {
   g.fillStyle = "#42565b";
   for (let b of blocks) g.fillRect(b.x - b.w / 2, b.z - b.d / 2, b.w, b.d);
   for (let q of Object.values(team))
-    if (
-      q !== me &&
-      q.hp &&
-      (me.side === q.side || dist(me, q) < 9 || clear(me, q))
-    ) {
-      g.fillStyle = ["#46c5ff", "#ff5149"][q.side];
+    if (q !== me && q.hp && !q.wait && (!enemies(me, q) || clear(me, q))) {
+      g.fillStyle = enemies(me, q) ? "#ff5149" : "#46c5ff";
       g.beginPath();
       g.arc(q.x, q.z, 0.79, 0, pi * 2);
       g.fill();
@@ -676,7 +709,7 @@ function hudUpdate() {
   for (let c of crates)
     if (!c.cool) g.fillRect(c.x - 0.95, c.z - 0.95, 1.9, 1.9);
   if (objective) radarSite(g);
-  else for (const s of sites) zoneIcon(g, s);
+  else if (!deathmatch()) for (const s of sites) zoneIcon(g, s);
   g.translate(me.x, me.z);
   g.rotate(-me.a);
   g.fillStyle = "#fff";
@@ -688,6 +721,13 @@ function hudUpdate() {
   g.restore();
 }
 function scoreBoard() {
+  if (soloMode()) {
+    $("side0").textContent = standings(Object.values(team))
+      .map((p, i) => i + 1 + ". " + p.n + "   " + p.k + "/" + p.d)
+      .join("\n");
+    $("side1").textContent = "";
+    return;
+  }
   for (let side of [0, 1]) {
     let roster = Object.values(team)
       .filter((p) => p.side === side)
@@ -711,7 +751,12 @@ function scoreBoard() {
   }
 }
 function stopGame(reason) {
-  if (!playing) return;
+  if (!playing || (choosing && !reason)) return;
+  if (reason) {
+    $("picker").close();
+    $("agentSelect").close();
+    choosing = false;
+  }
   if (reason) {
     if (objective?.result === "Bomba patladı") {
       audio(0.45, 0.7);
@@ -734,6 +779,11 @@ function stopGame(reason) {
   } else if (paused) return;
   if (ending) controlLayout.cancel();
   $("pauseControls").hidden = ending;
+  $("repeatLabel").hidden = ending;
+  $("repeatGun").checked = autoWeapon;
+  $("repeatGun").onchange = () => {
+    autoWeapon = $("keepGun").checked = $("repeatGun").checked;
+  };
   stopUse();
   pointers = {};
   keys = {};
@@ -745,9 +795,11 @@ function stopGame(reason) {
   document.exitPointerLock?.();
   $("heading").textContent =
     reason === "Maç sonu"
-      ? scores[0] === scores[1]
-        ? "Berabere"
-        : colors[Number(scores[1] > scores[0])] + " KAZANDI"
+      ? soloMode()
+        ? soloResult((host ? report() : finalData)?.rows || Object.values(team))
+        : scores[0] === scores[1]
+          ? "Berabere"
+          : colors[Number(scores[1] > scores[0])] + " KAZANDI"
       : reason || (joined ? "Maç devam ediyor" : "Duraklatıldı");
   scoreBoard();
   if (reason === "Maç sonu" && (host || finalData))
@@ -772,7 +824,7 @@ function look(x, y) {
   pitch = Math.max(-1, Math.min(1, pitch - y * s));
 }
 onkeydown = (e) => {
-  if (!playing || paused) return;
+  if (!playing || paused || choosing) return;
   if (!me.hp && e.code !== "Escape") return;
   if (!e.repeat && e.code === "KeyG") takeAction(1);
   if (!e.repeat && e.code === "KeyV") takeAction(2);
@@ -790,15 +842,16 @@ onblur = () => {
 };
 oncontextmenu = (e) => e.preventDefault();
 onmousemove = (e) => {
-  if (playing && !paused && document.pointerLockElement)
+  if (playing && !paused && !choosing && document.pointerLockElement)
     look(e.movementX, e.movementY);
 };
 document.addEventListener("pointerlockchange", () => {
-  if (!document.pointerLockElement && playing && !paused) stopGame();
+  if (!document.pointerLockElement && playing && !paused && !choosing)
+    stopGame();
 });
 let pointers = {};
 onpointerdown = (e) => {
-  if (!playing || paused) return;
+  if (!playing || paused || choosing) return;
   let el = e.target,
     id = el.closest(".touchKey")?.id || el.id,
     x = e.clientX,
@@ -862,7 +915,7 @@ onpointerup = onpointercancel = (e) => {
 };
 
 function openLink() {
-  $("gameURL").value = location.origin + location.pathname + "?v=15";
+  $("gameURL").value = location.origin + location.pathname + "?v=16";
   $("sendGame").hidden = !navigator.share;
   $("copyGame").textContent = "LİNKİ KOPYALA";
   panel("linkBox");

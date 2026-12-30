@@ -8,7 +8,7 @@ function advanceZones(dt) {
   for (const s of sites) {
     const active = new Set(
       Object.values(team)
-        .filter((p) => p.hp && dist(p, s) < 3.25 && clear(p, s))
+        .filter((p) => p.hp && !p.wait && dist(p, s) < 3.25 && clear(p, s))
         .map((p) => p.side),
     );
     if (active.size > 1) continue;
@@ -57,7 +57,9 @@ function zoneHUD() {
 }
 function tacticalBot(p, dt, enemy) {
   const slot = Number(p.id.slice(3)) % 5;
-  const goal = objective || sites[(slot + p.side) % 2];
+  const goal = dualOpen()
+    ? sites[(slot + p.side) % 2]
+    : objective || sites[(slot + p.side) % 2];
   const working = objective && p.side === Number(objective.armed);
   if (working && atSite(p) && (!objective.actor || objective.actor === p.id))
     return true;
@@ -116,19 +118,25 @@ function briefing(side) {
   dialog.oncancel = (e) => e.preventDefault();
   city($("briefArt"), mi);
   $("briefSide").textContent =
-    places[mi] + "   /   " + (colors[side] || "TAKIM ATAMASI") + "   •   5v5";
+    places[mi] +
+    " / " +
+    modes[mode][0] +
+    (soloMode() ? "" : " • " + (colors[side] || "5v5"));
   $("briefName").textContent = maps[mi][0];
   $("briefTask").textContent =
-    config.site && side === null
-      ? config.site + " • AKIN kurar, KALE imha eder."
-      : config.site
-        ? config.site +
-          (side
-            ? " bölgesini koru. Kurulan bombayı 5 sn basılı tutarak imha et."
-            : " bölgesine ulaş. Bombayı kurmak için 3 sn basılı tut.")
-        : "Bölgede 3 sn kal ve ele geçir. Her bölge 3 saniyede 1 puan kazandırır.";
-  $("briefWay").textContent =
-    "A  •  " + maps[mi][3] + "     /     B  •  " + maps[mi][4];
+    deathmatch() || mode === "X"
+      ? modes[mode][1]
+      : config.site && side === null
+        ? config.site + " • AKIN kurar, KALE imha eder."
+        : config.site
+          ? config.site +
+            (side
+              ? " bölgesini koru. Kurulan bombayı 5 sn basılı tutarak imha et."
+              : " bölgesine ulaş. Bombayı kurmak için 3 sn basılı tut.")
+          : "Bölgede 3 sn kal ve ele geçir. Her bölge 3 saniyede 1 puan kazandırır.";
+  $("briefWay").textContent = deathmatch()
+    ? "Yüksek köprü  /  Alt geçit  /  Orta yol"
+    : "A  •  " + maps[mi][3] + "     /     B  •  " + maps[mi][4];
   $("loadText").textContent = "Harita yükleniyor";
   const g = $("blueprint").getContext("2d");
   g.save();
@@ -147,20 +155,21 @@ function briefing(side) {
     const sign = Math.sign(s.x),
       z = side ? -1 : 1;
     g.strokeStyle =
-      config.site && config.site !== s.name ? "#84959a" : "#ffcc63";
+      mode === "B" && config.site !== s.name ? "#84959a" : "#ffcc63";
     g.lineWidth = 0.34;
     g.setLineDash([0.7, 0.54]);
     g.beginPath();
-    for (let v of routeLine(side, s)) g.lineTo(v.x, v.z);
+    if (!deathmatch()) for (let v of routeLine(side, s)) g.lineTo(v.x, v.z);
     g.stroke();
     g.setLineDash([]);
-    zoneIcon(g, s);
+    if (!deathmatch()) zoneIcon(g, s);
   }
   g.textAlign = "center";
   g.font = "bold 2.3px Arial";
   for (let n = 0; n < 2; n++) {
     g.fillStyle = n ? "#ff877b" : "#71d7ff";
-    g.fillText(colors[n] + (n === side ? " • SEN" : ""), 0, n ? -23.5 : 24.5);
+    if (!soloMode())
+      g.fillText(colors[n] + (n === side ? " • SEN" : ""), 0, n ? -23.5 : 24.5);
   }
   g.restore();
   dialog.showModal();
@@ -209,7 +218,13 @@ function laneArt(box, i) {
       sign(
         s * 20,
         2.5,
-        t * (blocks.find((o) => o.x === s * 20 && o.pier).d / 2 + 0.06),
+        t *
+          (Math.max(
+            ...blocks
+              .filter((o) => o.x === s * 20 && o.pier)
+              .map((o) => Math.abs(o.z) + o.d / 2),
+          ) +
+            0.06),
         2,
         0.8,
         s > 0 ? "B" : "A",
@@ -219,7 +234,7 @@ function laneArt(box, i) {
       if (!high) {
         sign(
           x,
-          1.68,
+          2.53,
           t * (bridges[0].d / 2 + 0.13),
           4.9,
           0.64,
@@ -230,10 +245,10 @@ function laneArt(box, i) {
         for (let side of [-1, 1])
           box(
             x + side * 3.42,
-            -0.39,
+            -0.23,
             t * (bridges[0].d / 2),
             0.25,
-            3.45,
+            4.8,
             0.23,
             brass,
           );
@@ -243,13 +258,17 @@ function laneArt(box, i) {
     }
     // Walkable elevated deck follows the same continuous surface as the physics.
     if (high) {
-      for (let j = -14; j <= 14; j++) {
+      for (
+        let j = -Math.floor([10, 11.5, 9, 12.5][i]);
+        j <= Math.floor([10, 11.5, 9, 12.5][i]);
+        j++
+      ) {
         const y = elevation(x, j);
         for (let k of [-1, 1]) {
           box(x + k * 3.15, y + 0.58, j, 0.09, 1.22, 0.09, steel);
           box(x + k * 3.15, y + 1.18, j, 0.14, 0.14, 1.07, brass);
         }
-        if (Math.abs(j) < 7)
+        if (Math.abs(j) < [6, 5, 7, 4][i])
           box(x, y + 0.025, j, 6.5, 0.07, 0.97, 0xa7825c, 2, 3, 1);
       }
     }
@@ -268,6 +287,7 @@ function laneArt(box, i) {
     }
   }
   for (const s of sites) {
+    if (deathmatch()) continue;
     const disc = new T.Mesh(
       new T.RingGeometry(2.95, 3.18, 48),
       new T.MeshBasicMaterial({ color: 0xffc450, side: T.DoubleSide }),
@@ -276,17 +296,24 @@ function laneArt(box, i) {
     disc.position.set(s.x, 0.045, s.z);
     scene.add(disc);
     const dir = Math.sign(s.x);
-    sign(19.27 * dir, 1.9, s.z, 2.2, 1.9, s.name, "#964021", (-dir * pi) / 2);
+    sign(
+      19.27 * dir,
+      1.9,
+      highSide(i) === dir ? s.z : 5 * dir,
+      2.2,
+      1.9,
+      s.name,
+      "#964021",
+      (-dir * pi) / 2,
+    );
   }
   if (i === 0) {
     for (const s of [-1, 1]) {
-      for (let n = 0; n < 5; n++)
-        box(s * 7, 1.48, 8 * s + (n - 2) * 0.4, 7.05, 0.09, 0.1, steel);
       box(31 * s, 8, 4, 1, 16, 1, brass);
       box(30 * s, 15, 4, 1, 1, 25, brass);
       for (let j = 0; j < 9; j++)
         box(s * 31, 9 + j * 0.6, 4, 0.13, 0.12, 3, steel);
-      sign(0, 4.1, 5.1 * s, 5, 1.18, "KARAKÖY", "#146675", s < 0 ? pi : 0);
+      sign(4 * s, 4.1, 7.31 * s, 5, 1.18, "KARAKÖY", "#146675", s < 0 ? pi : 0);
     }
   } else if (i === 1) {
     for (let b of blocks.filter((b) => b.k === 8)) {
@@ -316,7 +343,8 @@ function laneArt(box, i) {
     }
   } else if (i === 3) {
     for (let side of [-1, 1]) {
-      for (let n = -8; n <= 8; n++) {
+      for (let n = -10; n <= 10; n++) {
+        if (Math.abs(n) < 4) continue;
         box(side * 7.01, 2, n, 0.07, 0.91, 0.74, 0xffd293);
         box(side * 7.03, 0.66, n, 0.08, 0.21, 1, brass);
       }

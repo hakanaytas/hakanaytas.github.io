@@ -8,11 +8,14 @@ function smooth(x) {
 }
 const highSide = (i) => (i % 2 ? 1 : -1);
 function elevation(x, z) {
-  const outer = smooth((Math.abs(x) - 18) / 4),
+  const outer = smooth((Math.abs(x) - 18) / 3),
     high = x * highSide(mi) > 0;
-  const ramp = smooth((16 - Math.abs(z)) / 10);
+  const ramp = smooth((17 - Math.abs(z)) / [11, 12, 10, 13][mi]);
   return (
-    outer * ramp * (high ? 2.35 : -2.25) + smooth((Math.abs(z) - 17) / 7) * 0.85
+    outer *
+      ramp *
+      (high ? [2.75, 3.2, 2.45, 3.45][mi] : -[2.3, 2.65, 2.1, 2.6][mi]) +
+    smooth((Math.abs(z) - 17) / 7) * 0.85
   );
 }
 const groundAt = (p) => elevation(p.x, p.z);
@@ -36,7 +39,7 @@ function plan(i) {
     [0, -22.5, 36, 7],
   ];
   const H = highSide(i);
-  bridges = [{ x: -24 * H, z: 0, w: 9, d: [10, 13, 8, 14][i], y: 1.25 }];
+  bridges = [{ x: -24 * H, z: 0, w: 9, d: [10, 13, 8, 14][i], y: 2.15 }];
   const coords = [
     [-15, 0, 15, 0],
     [-15, -3, 15, 3],
@@ -61,52 +64,66 @@ function plan(i) {
     // Bases open sideways behind a solid screen, never towards the enemy spawn.
     home(0, s * 16, [14, 11, 13, 15][i], 3, [5.1, 6.6, 8, 5][i], s > 0 ? 4 : 3);
     crate(s * 12, 21 * s);
-    // Only two gateways into the side lanes. The outer path climbs or descends.
-    block(s * 20, 0, 1.35, [15, 18, 14, 19][i], 4.5, 1, { pier: true });
-    block(s * 28.7, 0, 2.6, [15, 18, 14, 19][i], 4.5, 1, { pier: true });
+    // A raised viaduct and a cut through the sunken road to the objective.
+    const span = [10, 11.5, 9, 12.5][i];
+    if (s === H) block(s * 20, 0, 1.35, span * 2, 5.6, 1, { pier: true });
+    block(s * 28.7, 0, 2.6, span * 2, 4.5, 1, { pier: true });
     for (let t of [-1, 1]) {
-      crate(s * 25, t * 12, 3, 2.5);
-      block(28.85 * s, 8 * t, 1.7, 2.2, 3, 0);
+      if (s !== H)
+        block(s * 20, (t * (span + 3)) / 2, 1.35, span - 3, 5, 1, {
+          pier: true,
+        });
+      crate(s * (24.1 + t * 1.45), t * (span + 0.85), 2.15, 2.6);
     }
-    crate(s * 16.9, s * 6.4, 2.25, 2.25);
-    crate(s * 13.5, -s * 7.8);
+    crate(s * 24, -s * [2, 3, 1, 2.8][i], 2.25, 2.2);
   }
-  // Different building footprints, sightline breaks and mid rotations.
   if (i === 0) {
-    home(0, 0, 12, 10, 7);
+    // Two offset wharves, cargo doglegs and a diagonal transfer aisle.
     for (let s of [-1, 1]) {
-      block(s * 7, s * 8, 7, 2.5, 3.1, 5);
-      block(s * 9, -s * 3, 2.6, 8, 3, 6);
-      block(s * 16, -s * 13, 6.5, 2.3, 3.3, 5);
-      crate(s * 2, -s * 9);
+      home(4 * s, 4 * s, 7, 6.5, 6.2);
+      block(9 * s, -4 * s, 2.7, 8, 3.4, 6);
+      block(14 * s, 11 * s, 7.5, 2.6, 3, 5);
+      block(13 * s, -12 * s, 5, 2.6, 3, 6);
+      crate(-3 * s, 10 * s);
+      crate(16.8 * s, 5 * s);
     }
   } else if (i === 1) {
-    home(0, 0, 7, 17, 8);
+    // Citadel court with four bent entrances.
     for (let s of [-1, 1]) {
-      home(s * 8, -s * 6, 4.5, 8, 6);
-      block(s * 8, s * 5, 5, 3, 3.4);
-      block(s * 16, s * 12, 7, 2.2, 4);
-      crate(s * 4, s * 11);
+      home(s * 8, 0, 4, 10, 7.6);
+      home(s * 3, s * 9, 11, 3.2, 5.2);
+      block(s * 15, s * 10, 6, 2, 3.2);
+      block(s * 14, -s * 12, 2.6, 6, 3.8);
+      crate(s * 16.5, -s * 3);
+      crate(s * 3, -s * 4);
     }
+    block(0, 0, 3, 3, 2.4, 8);
   } else if (i === 2) {
-    home(0, -2, 7, 11, 8, 1);
-    home(-0.5, 6.8, 8, 3.5, 6, 6);
-    home(6.7, 0, 4.6, 10, 9.5, 3);
-    home(-8, -5, 4.5, 9, 7.8, 4);
-    home(-8, 7, 4, 5.5, 8, 5);
-    home(7, 9, 4, 3, 3.3, 0);
-    home(7, -10, 5, 4, 9, 7);
-    home(16, 12, 5, 4, 7, 6);
-    home(-15, -13, 5, 3, 6, 3);
-    crate(-2, -11);
+    // Linked back streets, corner house and narrow courtyard shortcuts.
+    home(-6, 3, 6, 9, 8, 1);
+    home(-7, -8, 7, 6, 7, 6);
+    home(2, -3, 5, 13, 9, 3);
+    home(8.7, -7, 4, 8, 6, 5);
+    home(9, 4, 4.5, 7, 8, 4);
+    home(2, 10, 9, 3, 6, 0);
+    home(-15, 11, 6, 4, 7, 7);
+    home(15, -12, 5, 4, 8, 2);
+    home(-15, -9, 4, 6, 7, 3);
+    home(15, 10, 5, 5, 6, 6);
+    crate(-8, 11);
+    crate(15, 2);
+    crate(-16, -2);
   } else {
+    // Split carriages with crossovers through both platforms.
     for (let s of [-1, 1]) {
-      block(s * 5.3, 0, 3.4, 17, 3.7, 6);
-      home(s * 10, s * 6, 3.5, 7, 6.7);
-      block(s * 15, -s * 12, 8, 2, 3.4, 5);
-      crate(s * 2.4, s * 11);
+      for (let t of [-1, 1]) block(s * 5.3, t * 7, 3.4, 8, 3.7, 6);
+      home(s * 14, s * 11, 7, 3.4, 6.5);
+      block(s * 13, -s * 10, 3, 6, 3.4, 5);
+      crate(s * 10, s * 4);
+      crate(s * 17, -s * 6.8);
+      crate(s * 1.4, s * 8);
     }
-    block(0, 0, 7.5, 4, 6, 2);
+    home(0, 0, 6, 4, 5.8);
   }
   return a;
 }

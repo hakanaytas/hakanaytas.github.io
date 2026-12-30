@@ -2086,3 +2086,138 @@ h1 {
     width: min(80vw, 42vh);
   }
 }
+#ruleMenu {
+  width: min(690px, 94vw);
+  padding: clamp(12px, 3vh, 24px);
+  background: linear-gradient(130deg, #132d3a, #071016);
+  border: 1px solid #557281;
+}
+#ruleMenu h2 {
+  margin: 0 0 10px;
+  font-size: clamp(17px, 4.5vh, 25px);
+}
+#modeCards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 7px;
+  margin-bottom: 9px;
+}
+#modeCards button {
+  display: flex;
+  align-items: start;
+  flex-direction: column;
+  text-align: left;
+  background: #d1eaff09;
+  padding: 10px;
+  border-radius: 6px;
+  color: #ffd483;
+}
+#modeCards button.on,
+#modeCards button:hover {
+  background: #ebaa261e;
+  border-color: #ffba44;
+}
+#modeCards small {
+  font-size: clamp(11px, 2.6vh, 14px);
+  font-weight: 400;
+  color: #d4e5ea;
+  margin: 4px 0 0;
+  line-height: 1.35;
+}
+#modeCards button:last-child {
+  grid-column: 1/-1;
+}
+#difficulty {
+  background: linear-gradient(145deg, #224353, #10212b);
+}
+#difficultyName {
+  color: #ffd481;
+}
+#gunOptions:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  font-size: 12px;
+}
+#gunOptions label {
+  display: flex;
+  align-items: center;
+  justify-content: start;
+  gap: 8px;
+  color: #ffc357;
+  margin: 0;
+  cursor: pointer;
+}
+#gunOptions input {
+  width: 19px;
+  height: 19px;
+  accent-color: #ffb440;
+  margin: 0;
+}
+#gunOptions span {
+  margin-right: auto;
+  color: #aec2c9;
+}
+#chain {
+  position: absolute;
+  top: 27%;
+  left: 50%;
+  transform: translateX(-50%);
+  border-bottom: 2px solid #f9b64c;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #031420ef 16%,
+    #031420ef 84%,
+    transparent
+  );
+  padding: 7px 5vw;
+  opacity: 0;
+  pointer-events: none;
+  white-space: nowrap;
+  color: #ffd985;
+  font-size: clamp(12px, 3vh, 24px);
+  font-style: italic;
+}
+#picker:has(.weapons) {
+  padding: clamp(10px, 2.5vh, 22px);
+}
+#picker:has(.weapons) h2 {
+  font-size: clamp(15px, 4vh, 22px);
+  margin: 0 0 7px;
+}
+#agentSelect .castTop small {
+  color: #a7c8db;
+}
+@media (max-width: 550px) {
+  #modeCards {
+    grid-template-columns: 1fr;
+  }
+  #gunOptions span {
+    display: none;
+  }
+}
+@media (max-height: 435px) {
+  #gunOptions button,
+  #modeCards button {
+    padding: 6px 10px;
+  }
+  #picker .gunpic {
+    height: 19vh;
+  }
+}
+#repeatLabel:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 8px 0;
+  font-size: 13px;
+  color: #fdd485;
+}
+#repeatGun {
+  width: 18px;
+  height: 18px;
+  accent-color: #ffbc4f;
+}

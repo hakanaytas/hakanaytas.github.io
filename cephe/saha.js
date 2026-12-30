@@ -47,7 +47,7 @@ function pose(p, t) {
     olive = shirt,
     vest = 0x393c33,
     trim = 0x82765e,
-    orange = p.side === 0 ? 0x20baff : 0xff2921;
+    orange = (soloMode() ? p === me : p.side === 0) ? 0x20baff : 0xff2921;
   let footHeight = groundAt(m);
   let point = (x, y, z) => [
     m.x + x * girth * C - z * S,
@@ -439,7 +439,7 @@ function drawActors(t) {
     r.setColorAt(r.count++, color.setHex(col));
   }
   for (let p of Object.values(team)) {
-    if (p === me || p.hp <= 0) continue;
+    if (p === me || p.wait || p.hp <= 0) continue;
     for (let v of pose(p, t)) {
       if (v.face != null) {
         drawHead(p, v);

@@ -42,30 +42,39 @@ function initProfile() {
     $("profileBtn").click();
   }
 }
+let pendingMode = "B";
 function syncMode() {
   const joining = online && !!$("code").value.trim();
-  $("normal").hidden = $("bombMode").hidden = joining;
+  $("normal").hidden = joining;
+  $("normal").classList.add("active");
+  $("normal").textContent = modes[mode][0].toLocaleUpperCase("tr") + "  ▾";
   $("missionSetup").hidden = joining || !bombMode;
-  $("normal").classList.toggle("active", !bombMode);
-  $("bombMode").classList.toggle("active", bombMode);
   $("missionSetup").textContent = online
-    ? "HEDEF " + ($("siteChoice").value || "↻")
+    ? mode === "X"
+      ? "A / B"
+      : $("siteChoice").value || "↻"
     : ($("role").selectedIndex ? "KALE" : "AKIN") + " ›";
 }
-$("normal").onclick = () => {
-  bombMode = false;
-  sync();
-};
-$("missionSetup").onclick = $("bombMode").onclick = () => {
+function bombSettings(k) {
+  pendingMode = k;
   $("roleLabel").hidden = online;
+  $("singleTarget").hidden = k === "X";
+  $("dualText").hidden = k !== "X";
   panel("mission");
-};
+}
+$("missionSetup").onclick = () => bombSettings(mode);
 $("acceptMission").onclick = () => {
+  mode = pendingMode;
   bombMode = true;
   $("mission").close();
+  $("ruleMenu").close();
   sync();
 };
 function updateRoster() {
+  if (soloMode()) {
+    $("roster0").hidden = $("roster1").hidden = true;
+    return;
+  }
   const list = Object.values(team);
   const sig = list.map((p) => [
     p.side,
@@ -128,12 +137,14 @@ function usingSite() {
   return !!(
     objective &&
     me.hp &&
+    !choosing &&
     !paused &&
     (keys.KeyE || usePointer !== null)
   );
 }
 function atSite(p) {
-  return p.hp && dist(p, objective) <= 2.65 && clear(p, objective);
+  const dest = targetFor(p);
+  return p.hp && !p.wait && dist(p, dest) <= 2.65 && clear(p, dest);
 }
 function eligible(p) {
   if (!atSite(p) || p.side !== Number(objective.armed)) return false;
@@ -155,12 +166,19 @@ function tickSite(elapsed) {
       ? finishSite(0, "Bomba patladı")
       : finishSite(1, "Süre doldu • Bölge korundu");
   let actor = team[o.actor];
+  if (actor && dualOpen() && targetFor(actor).name !== o.name) actor = null;
   if (!actor || !eligible(actor)) {
     o.progress = 0;
     actor = Object.values(team)
       .filter(eligible)
       .sort((a, b) => Number(a.bot) - Number(b.bot))[0];
     o.actor = actor?.id || "";
+    if (actor && dualOpen()) {
+      let v = targetFor(actor);
+      o.name = v.name;
+      o.x = v.x;
+      o.z = v.z;
+    }
   }
   if (!actor) return;
   o.progress += Math.min(0.2, elapsed) / (o.armed ? 5 : 3);
@@ -173,6 +191,13 @@ function tickSite(elapsed) {
   left = 35;
 }
 function updateTask() {
+  if (deathmatch()) {
+    $("task").hidden = false;
+    $("task").textContent = soloMode()
+      ? "LİDER • " + standings(Object.values(team))[0].n
+      : "TAKIM ÖLÜM MAÇI";
+    return;
+  }
   if (!objective) return zoneHUD();
   const o = objective,
     working = me.side === Number(o.armed),
@@ -180,11 +205,14 @@ function updateTask() {
     action = o.armed ? "İMHA ET" : "KUR";
   $("task").hidden = false;
   $("task").textContent =
-    o.name +
+    (dualOpen() && !actor ? "A / B" : o.name) +
     " • " +
     (actor
       ? (o.armed ? "İmha " : "Kurulum ") + Math.floor(o.progress * 100) + "%"
-      : (working ? action : "KORU") + " · " + Math.round(dist(me, o)) + " m");
+      : (working ? action : "KORU") +
+        " · " +
+        Math.round(dist(me, targetFor(me))) +
+        " m");
   $("task").classList.toggle("armed", o.armed);
   let button = $("interact");
   button.hidden = !working || !atSite(me);
@@ -201,6 +229,10 @@ function updateTask() {
   }
 }
 function radarSite(g) {
+  if (dualOpen()) {
+    for (let s of sites) zoneIcon(g, s);
+    return;
+  }
   g.save();
   g.translate(objective.x, objective.z);
   g.fillStyle = objective.armed ? "#ff6543" : "#ffcd58";
@@ -213,9 +245,8 @@ function radarSite(g) {
   g.fillText(objective.name, 0, 1.7);
   g.restore();
 }
-function drawSite(g, project, tag, scale) {
-  const o = objective,
-    v = project(o, groundAt(o) + 0.45);
+function drawSite(g, project, tag, scale, o = objective) {
+  const v = project(o, groundAt(o) + 0.45);
   if (!v) return;
   const color = o.armed ? "#ff7259" : "#ffd057",
     w = Math.min(90, (scale * 0.85) / v.d);

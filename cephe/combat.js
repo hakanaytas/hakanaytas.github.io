@@ -23,6 +23,8 @@ function enlist(p) {
       d: 0,
       assist: 0,
       damage: 0,
+      heads: 0,
+      best: 0,
     };
     matchStats.set(p.id, row);
   }
@@ -67,7 +69,7 @@ function showReport(data) {
   }
   const rows = data.rows,
     lookup = new Map(rows.map((p) => [p.id, p]));
-  const points = (p) => 100 * p.k + 40 * p.assist;
+  const points = personal;
   const sorted = [...rows].sort(
     (a, b) => points(b) - points(a) || b.damage - a.damage || a.d - b.d,
   );
@@ -96,37 +98,46 @@ function showReport(data) {
       : "Puan kazanılmadı",
     high,
   );
-  let duel = node("div", "", out, "duel");
-  for (let s of [0, 1]) {
-    let side = rows.filter((p) => p.side === s),
-      sum = (k) => side.reduce((n, p) => n + p[k], 0),
-      part = node("section", "", duel, "t" + s);
-    node("strong", colors[s] + "   " + scores[s], part);
-    node(
-      "div",
-      sum("k") +
-        " eleme • " +
-        sum("damage") +
-        " hasar • " +
-        sum("assist") +
-        " asist",
-      part,
-    );
+  if (!soloMode()) {
+    let duel = node("div", "", out, "duel");
+    for (let s of [0, 1]) {
+      let side = rows.filter((p) => p.side === s),
+        sum = (k) => side.reduce((n, p) => n + p[k], 0),
+        part = node("section", "", duel, "t" + s);
+      node("strong", colors[s] + "   " + scores[s], part);
+      node(
+        "div",
+        sum("k") +
+          " eleme • " +
+          sum("damage") +
+          " hasar • " +
+          sum("assist") +
+          " asist",
+        part,
+      );
+    }
   }
   node(
     "p",
-    objective
-      ? "Eleme +100 • Asist +40 • Takım sonucunu görev belirler."
-      : "Eleme +100   •   Asist +40   •   Takım skoru • Eleme +1, her bölge 3 saniyede +1.",
+    "Eleme +100 • Kafa +50 • Asist +40 • " + modes[mode][0],
     out,
     "legend",
   );
+  if (rows.some((p) => p.best))
+    node(
+      "p",
+      "En uzun seri • " +
+        sorted.reduce((a, b) => (a.best >= b.best ? a : b)).n +
+        " ×" +
+        Math.max(...rows.map((p) => p.best)),
+      out,
+    );
   let table = node("table", "", out);
   function line(labels, header, cls) {
     let tr = node("tr", "", table, cls);
     for (let label of labels) node(header ? "th" : "td", label, tr);
   }
-  line(["Oyuncu", "Eleme", "Ölüm", "Asist", "Hasar", "Puan"], true);
+  line(["Oyuncu", "Eleme", "Kafa", "Ölüm", "Asist", "Hasar", "Puan"], true);
   for (let p of sorted)
     line(
       [
@@ -134,13 +145,14 @@ function showReport(data) {
           p.n +
           (p.out ? " (ayrıldı)" : ""),
         p.k,
+        p.heads,
         p.d,
         p.assist,
         p.damage,
         points(p),
       ],
       false,
-      "t" + p.side,
+      soloMode() ? "" : "t" + p.side,
     );
   let log = node("details", "", out);
   node("summary", "Eleme kaydı (" + data.log.length + ")", log);
@@ -154,7 +166,7 @@ function showReport(data) {
     for (let id of [k, v]) {
       let p = lookup.get(id);
       if (id === v) node("b", w + " ›", entry);
-      node("strong", p.n, entry, "t" + p.side);
+      node("strong", p.n, entry, soloMode() ? "" : "t" + p.side);
     }
   }
 }
@@ -240,7 +252,8 @@ function specialAttack(p, cmd, aim) {
       .filter((q) => {
         let d = dist(p, q);
         return (
-          q.side !== p.side &&
+          enemies(p, q) &&
+          !q.wait &&
           q.hp &&
           d < 2.35 &&
           clear(p, q) &&
@@ -254,7 +267,7 @@ function specialAttack(p, cmd, aim) {
 function explode(b) {
   flames.push({ id: b.id, x: b.x, z: b.z, y: b.y, ttl: 0.62 });
   for (let q of Object.values(team)) {
-    if (q.side === b.owner.side || !q.hp) continue;
+    if (!enemies(b.owner, q) || q.wait || !q.hp) continue;
     let range = Math.hypot(dist(q, b), groundAt(q) + 0.8 - b.y);
     if (range < 6 && clear(b, q))
       damage(b.owner, q, Math.round(Math.min(120, 25 * (6 - range))), "Bomba");
@@ -291,7 +304,8 @@ function combatTick(dt) {
       c.cool = Math.max(0, c.cool - dt);
       if (c.cool) continue;
       for (let p of Object.values(team)) {
-        if (p.bot || !p.hp || dist(p, c) > 1.65 || !clear(p, c)) continue;
+        if (p.bot || p.wait || !p.hp || dist(p, c) > 1.65 || !clear(p, c))
+          continue;
         let needsAmmo =
           p === me ? reserve < guns[wp][1] * 3 : live[p.id]?.r === 1;
         if (!needsAmmo && p.frags >= 3) continue;
@@ -410,19 +424,21 @@ function fieldOverlay() {
     g.fillRect(x - w / 2, y - 2, w, 2);
     g.fillText(text, x, y - 5);
   }
-  if (objective) drawSite(g, project, tag, scale);
-  else
+  if (dualOpen())
+    for (const site of sites) drawSite(g, project, tag, scale, site);
+  else if (objective) drawSite(g, project, tag, scale);
+  else if (!deathmatch())
     for (const s of sites) {
       const v = project(s, groundAt(s) + 0.8);
       if (v && v.d < 25 && clear(me, s))
         tag(v, s.name + " · " + Math.round(v.d) + " m", zoneColor(s));
     }
   for (let p of Object.values(team)) {
-    if (p === me || !p.hp) continue;
+    if (p === me || p.wait || !p.hp) continue;
     let pos = render.paint ? p : poses.get(p.id) || p;
     if (!clear(me, pos)) continue;
     let v = project(pos, groundAt(pos) + 2.04);
-    if (v) tag(v, p.n, p.side ? "#ff8179" : "#66d6ff");
+    if (v) tag(v, p.n, enemies(p, me) ? "#ff8179" : "#66d6ff");
   }
   for (let c of crates) {
     if (c.cool || !clear(me, c)) continue;

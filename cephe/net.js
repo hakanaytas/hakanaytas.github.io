@@ -59,7 +59,8 @@ function lobbyList() {
     "/10 oyuncu • " +
     config.min +
     " dk • " +
-    (config.site ? "Bomba / " + config.site : "Bölge kontrolü");
+    modes[mode][0] +
+    (mode === "B" ? " / " + config.site : "");
   for (let side of [0, 1]) {
     let members = ids.filter((id) => roster[id] === side),
       button = $("pick" + side);
@@ -70,19 +71,18 @@ function lobbyList() {
       members.length +
       "/5" +
       (roster[uid] === side ? " ✓" : "");
+    if (soloMode()) button.textContent = "Oyuncular";
     for (const id of members) {
       const member = document.createElement("div");
       member.className = "member";
       member.append(
         profiles.icon(profiles.code({ id }), id),
-        (id === uid ? "★ " : "") +
-          live[id].n +
-          " · " +
-          agents[agentIndex(live[id].j)][0],
+        (id === uid ? "★ " : "") + live[id].n,
       );
       button.append(member);
     }
-    button.disabled = members.length === 5 && roster[uid] !== side;
+    button.disabled =
+      soloMode() || (members.length === 5 && roster[uid] !== side);
     button.onclick = () =>
       room
         .child("p/" + uid)
@@ -144,8 +144,7 @@ async function browse() {
               '<div class="pan"></div><div><small></small><strong></strong></div><div></div><b></b>';
             city(el.firstChild, v.m);
             el.querySelector("small").textContent =
-              (v.s ? "MAÇTA" : "BEKLİYOR") +
-              (id.startsWith("B") ? " • BOMBA" : " • BÖLGE");
+              (v.s ? "MAÇTA" : "BEKLİYOR") + " • " + modes[roomMode(id)][0];
             el.querySelector("strong").textContent = maps[v.m][0];
             el.children[2].textContent = v.n + "/10 oyuncu";
             el.lastChild.textContent = v.n === 10 ? "DOLU" : "KATIL ›";
@@ -213,15 +212,17 @@ function reconcile() {
     if (counts[side] >= 5) continue;
     counts[side]++;
     recruit(id, v.n, v.w, side);
-    message(v.n + " • " + colors[side]);
+    message(v.n + (soloMode() ? " katıldı" : " • " + colors[side]));
   }
 }
 async function connect() {
   host = !$("code").value.trim();
   let id = host
     ? (config.site ? "B" : "T") +
+      "0" +
+      mode +
       Array.from(
-        crypto.getRandomValues(new Uint8Array(8)),
+        crypto.getRandomValues(new Uint8Array(6)),
         (v) => "ABCDEFGHJKMNPQRSTUVWXYZ23456789"[v % 31],
       ).join("")
     : $("code").value.trim().toUpperCase();
@@ -257,6 +258,7 @@ async function connect() {
       throw Error("Oda kapalı veya dolu.");
     ownerId = data.u;
     config = data.config;
+    mode = roomMode(id);
     mi = config.mi;
     menuAudio.update();
   }
@@ -336,6 +338,7 @@ async function connect() {
           return;
         }
         objective = data.objective || null;
+        if (data.event) announce(data.event);
         if (data.zones)
           data.zones.forEach(([owner, charge], j) =>
             Object.assign(sites[j], { owner, charge }),
@@ -351,9 +354,10 @@ async function connect() {
         else {
           stopUse();
           resetGun();
+          if (old.life > 0) rearm();
         }
         if (me.hp < old.hp) hurt();
-        if (me.k > old.k) message("Rakip elendi +1");
+
         if (left <= 0) stopGame("Maç sonu");
       });
   });
@@ -374,6 +378,10 @@ function network(t) {
         ![v.x, v.z, v.a, v.y].every(Number.isFinite)
       )
         continue;
+      if (p.wait) {
+        if (!Number.isInteger(v.j) || !agents[v.j] || !guns[v.w]) continue;
+        releasePlayer(p, v.w, v.j);
+      }
       if (free(v.x, v.z) && clear(p, v, 0.32)) {
         p.x = v.x;
         p.z = v.z;
@@ -398,6 +406,7 @@ function network(t) {
       a,
       hp,
       respawn,
+      wait,
       agent,
       stock,
       frags,
@@ -416,6 +425,7 @@ function network(t) {
         z: +z.toFixed(2),
         a: +a.toFixed(3),
         hp,
+        wait,
         agent,
         stock,
         frags,
@@ -435,6 +445,7 @@ function network(t) {
       .set(
         JSON.stringify({
           time: left,
+          event: killEvent || undefined,
           scores,
           team: data,
           kit: kitState(),

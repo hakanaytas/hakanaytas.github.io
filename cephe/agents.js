@@ -167,7 +167,7 @@ const agents = [
   ],
 ];
 const packs = ["Klasik", "Neon", "Fırtına"],
-  armory = ["silah.webp", "neon.webp?v=15", "firtina.webp"];
+  armory = ["silah.webp", "neon.webp?v=16", "firtina.webp"];
 const gunPaint = [
   0x55574e, 0x99502d, 0x72754c, 0xc4a880, 0xeeba15, 0x13c1c4, 0xdbbc93,
   0xc02932, 0xdadfe1, 0x247cd7, 0x995bea, 0xf88823,
@@ -206,17 +206,9 @@ function selectPreview(i) {
   for (const [idx, button] of [...$("agentGrid").children].entries())
     button.setAttribute("aria-pressed", idx === i);
 }
-function showAgents(enter = false) {
-  enterAfter = enter;
+function showAgents() {
   selectPreview(agentId);
-  $("agentConfirm").textContent = enter
-    ? online
-      ? $("code").value.trim()
-        ? "ODAYA KATIL"
-        : "ODA KUR"
-      : "MAÇA BAŞLA"
-    : "AJANI SEÇ";
-  $("agentWeapon").textContent = guns[wp][0] + " • SİLAH DEĞİŞTİR";
+  $("agentConfirm").textContent = "SİLAH SEÇ →";
   panel("agentSelect");
 }
 agents.forEach(([name], i) => {
@@ -227,19 +219,15 @@ agents.forEach(([name], i) => {
   b.onclick = () => selectPreview(i);
   $("agentGrid").append(b);
 });
-$("agentButton").onclick = () => showAgents();
-$("agentWeapon").onclick = () => pick(false);
+$("agentSelect").oncancel = (e) => e.preventDefault();
+$("picker").oncancel = (e) => {
+  if (choosing) e.preventDefault();
+};
 $("agentConfirm").onclick = () => {
+  if (!choosing || hasAgent) return;
+  hasAgent = true;
   agentId = previewId;
   rememberChoice("agent", agentId);
-  sync();
   $("agentSelect").close();
-  if (enterAfter) startMatch();
+  pick(false);
 };
-function syncAgent() {
-  $("agentLabel").textContent = agents[agentId][0];
-  portraitAt($("miniAgent"), agentId);
-  $("agentWeapon").textContent = guns[wp][0] + " • SİLAH DEĞİŞTİR";
-  $("loadout").style.setProperty("--sheet", sheet(wp));
-  $("loadout").style.setProperty("--pos", gunPos(wp));
-}
