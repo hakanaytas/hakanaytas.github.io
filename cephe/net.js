@@ -123,7 +123,7 @@ async function browse() {
           let rows = Object.entries(snap.val() || {})
             .filter(
               ([id, v]) =>
-                ["1", "2"].includes(id[1]) &&
+                ["3", "4"].includes(id[1]) &&
                 Number.isInteger(v.m) &&
                 v.m >= 0 &&
                 v.m < 4 &&
@@ -144,7 +144,7 @@ async function browse() {
             el.className = "room";
             el.innerHTML =
               '<div class="pan"></div><div><small></small><strong></strong></div><div></div><b></b>';
-            const mapIndex = v.m + (id[1] === "2" ? 4 : 0);
+            const mapIndex = v.m + (id[1] === "4" ? 4 : 0);
             city(el.firstChild, mapIndex);
             el.querySelector("small").textContent =
               (v.s ? "MAÇTA" : "BEKLİYOR") + " • " + modes[roomMode(id)][0];
@@ -222,7 +222,7 @@ async function connect() {
   host = !$("code").value.trim();
   let id = host
     ? (config.site ? "B" : "T") +
-      (mi < 4 ? "1" : "2") +
+      (mi < 4 ? "3" : "4") +
       mode +
       Array.from(
         crypto.getRandomValues(new Uint8Array(6)),
@@ -230,7 +230,7 @@ async function connect() {
       ).join("")
     : $("code").value.trim().toUpperCase();
   if (!/^[A-Z0-9]{9}$/.test(id)) throw Error("9 karakterli oda kodunu gir.");
-  if (!["1", "2"].includes(id[1]))
+  if (!["3", "4"].includes(id[1]))
     throw Error("Oda sürümü farklı. Yeni bir oda kurun.");
   uid = await login();
   room = db.ref("rooms/" + id);
@@ -265,7 +265,7 @@ async function connect() {
     ownerId = data.u;
     config = data.config;
     mode = roomMode(id);
-    mi = config.mi + (id[1] === "2" ? 4 : 0);
+    mi = config.mi + (id[1] === "4" ? 4 : 0);
     config.mi = mi;
     menuAudio.update();
   }
@@ -364,6 +364,8 @@ async function connect() {
           if (old.life > 0) rearm();
         }
         if (me.hp < old.hp) hurt();
+        else if (me.hp > old.hp && old.life === me.life)
+          message("İlk yardım • " + me.hp + " can");
 
         if (left <= 0) stopGame("Maç sonu");
       });
@@ -414,6 +416,7 @@ function network(t) {
       hp,
       respawn,
       wait,
+      immune,
       agent,
       stock,
       frags,
@@ -433,6 +436,7 @@ function network(t) {
         a: +a.toFixed(3),
         hp,
         wait,
+        immune: Math.max(0, +immune.toFixed(2)),
         agent,
         stock,
         frags,

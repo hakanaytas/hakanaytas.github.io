@@ -24,7 +24,7 @@ const soloMode = () => mode === "F",
   deathmatch = () => mode === "F" || mode === "D";
 const enemies = (a, b) => a.id !== b.id && (soloMode() || a.side !== b.side);
 const roomMode = (id) =>
-  ["0", "1", "2"].includes(id?.[1]) && modes[id[2]]
+  ["3", "4"].includes(id?.[1]) && modes[id[2]]
     ? id[2]
     : id?.startsWith("B")
       ? "B"

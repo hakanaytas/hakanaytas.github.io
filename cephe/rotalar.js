@@ -66,7 +66,16 @@ function tacticalBot(p, dt, enemy) {
   if (enemy) return false;
   if (!p.entered && slot === 2) {
     p.entered = true;
-    p.flank = point(layouts[mi][4]);
+    const wing = point(layouts[mi][4]),
+      walk = fieldFor(goal);
+    const start = grid.reduce((a, b) => (dist(a, p) < dist(b, p) ? a : b));
+    const via = grid.find((v) => dist(v, wing) < 0.01);
+    if (
+      via &&
+      fieldFor(wing).cost.get(start) + walk.cost.get(via) <=
+        walk.cost.get(start) + 13
+    )
+      p.flank = wing;
   }
   if (p.flank && (dist(p, p.flank) < 1.6 || objective?.armed)) {
     p.flank = null;
@@ -91,23 +100,86 @@ function tacticalBot(p, dt, enemy) {
   move(p, x, z, dt * (3.2 + 0.25 * config.diff));
   return true;
 }
-function routeLine(side, target) {
-  const start = grid.find((p) => dist(p, baseAt(side)) < 0.01);
-  const queue = [start],
-    via = new Map([[start, null]]);
-  for (let v of queue) {
-    if (dist(v, target) < 0.3) {
-      const chain = [];
-      for (let q = v; q; q = via.get(q)) chain.unshift(q);
-      return chain;
-    }
-    for (let q of v.edges)
-      if (!via.has(q)) {
-        queue.push(q);
-        via.set(q, v);
+// Weighted graph distances are in metres. Diagonal steps cost sqrt(2) more.
+const distanceFields = new Map();
+function fieldFor(target) {
+  const key = target.x + "/" + target.z;
+  if (distanceFields.has(key)) return distanceFields.get(key);
+  const end = grid.find((v) => dist(v, target) < 0.01);
+  if (!end) return null;
+  const queue = [end],
+    cost = new Map([[end, 0]]),
+    next = new Map();
+  for (const v of queue)
+    for (const n of v.edges) {
+      const d = cost.get(v) + dist(v, n);
+      if (d + 1e-6 < (cost.get(n) ?? Infinity)) {
+        cost.set(n, d);
+        next.set(n, v);
+        queue.push(n);
       }
+    }
+  const result = { cost, next };
+  distanceFields.set(key, result);
+  return result;
+}
+function routeLine(side, target) {
+  const start = grid.find((p) => dist(p, baseAt(side)) < 0.01),
+    path = [],
+    field = fieldFor(target);
+  for (let v = start; v; v = field.next.get(v)) path.push(v);
+  return path;
+}
+const aerial = new Image();
+function tacticalPreview(side) {
+  const c = $("blueprint"),
+    g = c.getContext("2d"),
+    X = (p) => 465 + 15 * p.x,
+    Y = (p) => 405 + 15 * (0.9355 * p.z - 0.3534 * groundAt(p));
+  g.drawImage(aerial, 0, 0, 930, 810);
+  g.fillStyle = "#03112638";
+  g.fillRect(0, 0, 930, 810);
+  function marker(p, label, ink, w) {
+    let x = Math.min(920 - w / 2, Math.max(w / 2 + 10, X(p))),
+      y = Math.max(46, Math.min(764, Y(p)));
+    g.beginPath();
+    g.roundRect(x - w / 2, y - 36, w, 72, 24);
+    g.fillStyle = "#071626";
+    g.fill();
+    g.strokeStyle = ink;
+    g.lineWidth = 5;
+    g.stroke();
+    g.fillStyle = ink;
+    g.font = "900 " + (w === 78 ? 51 : 30) + "px Arial";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillText(label, x, y + 2, w - 12);
   }
-  return [];
+  if (!deathmatch())
+    for (const [j, s] of sites.entries()) {
+      if (mode === "B" && s.name !== config.site) continue;
+      const path = routeLine(side, s);
+      g.beginPath();
+      for (const p of path) g.lineTo(X(p), Y(p));
+      g.lineJoin = "round";
+      g.strokeStyle = "#10141dbb";
+      g.lineWidth = 12;
+      g.stroke();
+      g.strokeStyle = j ? "#fff4d6" : "#ffbd43";
+      g.setLineDash([13, 9]);
+      g.lineWidth = 7;
+      g.stroke();
+      g.setLineDash([]);
+      marker(s, s.name, g.strokeStyle, 78);
+    }
+  if (!soloMode())
+    for (let j = 0; j < 2; j++)
+      marker(
+        baseAt(j),
+        colors[j] + (side === j ? " • SEN" : ""),
+        j ? "#ff9685" : "#6ae4ff",
+        side === j ? 188 : 113,
+      );
 }
 function briefing(side) {
   const dialog = $("loadingMap");
@@ -134,54 +206,28 @@ function briefing(side) {
     ? maps[mi][3] + "   •   " + maps[mi][4]
     : "A  •  " + maps[mi][3] + "     /     B  •  " + maps[mi][4];
   $("loadText").textContent = "Harita yükleniyor";
-  const g = $("blueprint").getContext("2d");
-  g.save();
-  g.clearRect(0, 0, 600, 520);
-  g.translate(300, 260);
-  g.scale(10, 10);
-  for (let [x, z, w, d] of floorZones) {
-    g.fillStyle = "#102633ed";
-    g.fillRect(x - w / 2, z - d / 2, w, d);
+  aerial.onload = () => tacticalPreview(side);
+  aerial.src = "kus" + mi + ".webp";
+  if (!deathmatch()) {
+    $("briefWay").textContent = sites
+      .filter((s) => mode !== "B" || s.name === config.site)
+      .map((s) => {
+        const path = routeLine(side, s);
+        const length = fieldFor(s).cost.get(path[0]);
+        return (
+          s.name +
+          "  ·  " +
+          maps[mi][3 + sites.indexOf(s)] +
+          "   ≈ " +
+          Math.round(length / 4.6) +
+          " sn"
+        );
+      })
+      .join("    /    ");
   }
-  for (const b of bridges) {
-    g.fillStyle = "#21707f";
-    g.fillRect(b.x - b.w / 2, b.z - b.d / 2, b.w, b.d);
-    g.fillStyle = "#9aced2";
-    for (let j = -3; j <= 3; j += 2)
-      g.fillRect(b.x + j, b.z - b.d / 2, 0.24, b.d);
-  }
-  for (let b of blocks) {
-    g.fillStyle = b.k === 4 ? "#a77b53" : "#506775";
-    g.fillRect(b.x - b.w / 2, b.z - b.d / 2, b.w, b.d);
-  }
-  for (let s of sites) {
-    const sign = Math.sign(s.x),
-      z = side ? -1 : 1;
-    g.strokeStyle =
-      mode === "B" && config.site !== s.name ? "#84959a" : "#ffcc63";
-    g.lineWidth = 0.34;
-    g.setLineDash([0.7, 0.54]);
-    g.beginPath();
-    if (!deathmatch()) for (let v of routeLine(side, s)) g.lineTo(v.x, v.z);
-    g.stroke();
-    g.setLineDash([]);
-    if (!deathmatch()) zoneIcon(g, s);
-  }
-  g.textAlign = "center";
-  g.font = "bold 2.3px Arial";
-  for (let n = 0; n < 2; n++) {
-    g.fillStyle = n ? "#ff877b" : "#71d7ff";
-    if (!soloMode())
-      g.fillText(
-        colors[n] + (n === side ? " • SEN" : ""),
-        Math.max(-18, Math.min(18, baseAt(n).x)),
-        baseAt(n).z + 1,
-      );
-  }
-  g.restore();
   dialog.showModal();
 }
-function laneArt(box, i) {
+function laneArt(box, i, tileRoof) {
   const steel = 0x284653,
     brass = 0xe8aa41;
   function sign(x, y, z, width, height, label, col, rotation = 0) {
@@ -242,7 +288,9 @@ function laneArt(box, i) {
           i === 6 ? 0x52372a : 0xa84929,
           4,
         );
-        roof.rotation.y = Math.PI / 4;
+        roof.material.map = tileRoof;
+        roof.material.color.setHex(i === 6 ? 0x866e61 : 0xffffff);
+        roof.geometry.rotateY(Math.PI / 4);
         roof.scale.set((w + 0.55) * 0.71, 1, (d + 0.55) * 0.71);
       }
       if (i === 1 && x * z > 0)
@@ -434,4 +482,61 @@ function laneArt(box, i) {
           n % 2 ? 0x738637 : 0x465f2a,
         );
     }
+}
+// Roof trim, window ledges, rain pipes and street furniture share the batched scene.
+function cityFinish(i, box) {
+  const red = 0xae472d,
+    iron = 0x293542;
+  for (const [n, b] of blocks.entries()) {
+    const { x, z, w, d, h, k } = b;
+    if (k !== 7) continue;
+    const y = groundAt(b),
+      e = y + h;
+    if (![0, 6, 7].includes(i)) {
+      box(x, e + 0.105, z, w - 0.35, 0.13, d - 0.35, 0xe9cfb0, 1, 2, 2);
+      for (let s of [-1, 1]) {
+        box(x + s * (w / 2 - 0.16), e + 0.25, z, 0.2, 0.4, d, 0xb69971);
+        box(x, e + 0.25, z + s * (d / 2 - 0.16), w, 0.4, 0.2, 0xb69971);
+      }
+      if (i !== 1) {
+        box(x + 0.45, e + 0.56, z, 1.65, 0.88, 1.35, 0x766254, 1);
+        box(x + 0.45, e + 1, z, 1.8, 0.1, 1.45, iron);
+      }
+    }
+    if (b.tile != null) continue;
+    for (let s of [-1, 1]) {
+      const col = i === 1 ? 0xe0b686 : 0x59372b;
+      box(
+        x + s * (w * 0.5 - 0.2),
+        y + h * 0.5,
+        z + s * (d * 0.5 + 0.055),
+        0.12,
+        h,
+        0.12,
+        iron,
+      );
+      box(x, y + h * 0.505, z + s * d * 0.5, w + 0.2, 0.12, 0.3, col);
+      box(x + s * w * 0.5, y + h * 0.505, z, 0.3, 0.12, d + 0.2, col);
+      if ([0, 4, 7].includes(i)) {
+        box(x, e + 0.78, z, w * 0.8, 0.13, 0.24, red);
+        const u = x + s * w * 0.28,
+          v = z + s * (d * 0.5 + 0.23);
+        box(u, y + 3.45, v, 1.6, 0.17, 0.58, iron);
+        for (let j = -3; j <= 3; j++)
+          box(u + j * 0.235, y + 3.8, v + 0.24 * s, 0.04, 0.78, 0.04, iron);
+        box(u, y + 4.18, v + 0.24 * s, 1.6, 0.06, 0.07, iron);
+        box(u, y + 3.68, v, 1.3, 0.22, 0.33, 0x35662d);
+        for (let j = -2; j <= 2; j++)
+          box(
+            u + j * 0.24,
+            y + 3.82 + 0.06 * (j % 2),
+            v,
+            0.17,
+            0.2,
+            0.18,
+            n % 2 ? 0xff4771 : 0xf98a2b,
+          );
+      }
+    }
+  }
 }

@@ -274,6 +274,16 @@ function clear(a, b, r = 0) {
 }
 function route(p, target) {
   let near = (v) => grid.reduce((a, b) => (dist(v, a) < dist(v, b) ? a : b));
+  if (sites.some((s) => dist(s, target) < 0.01)) {
+    const field = fieldFor(target);
+    let current = near(p),
+      lastNode = null;
+    while (current && clear(p, current, 0.385)) {
+      lastNode = current;
+      current = field.next.get(current);
+    }
+    if (lastNode && dist(p, lastNode) > 0.15) return lastNode;
+  }
   let from = near(p),
     end = near(target),
     queue = [from],
@@ -357,25 +367,31 @@ function fillBots() {
   }
 }
 function spawn(p) {
-  let base = grid.filter((v) => dist(v, baseAt(p.side)) <= 3.4);
+  let base = entryPoints(p.side);
   if (soloMode())
     base = grid.filter((v) => Math.abs(v.x) > 20 || Math.abs(v.z) >= 13);
   let best = -Infinity;
-  for (let j = 0; j < 34; j++) {
-    let spot = base[Math.floor(Math.random() * base.length)],
-      d = Math.min(
-        60,
-        ...Object.values(team)
-          .filter((k) => k !== p && k.hp > 0)
-          .map((k) => dist(spot, k)),
-      );
+  const offset = Math.floor(Math.random() * base.length);
+  for (let j = 0; j < (soloMode() ? 42 : base.length); j++) {
+    const spot = soloMode()
+      ? base[Math.floor(Math.random() * base.length)]
+      : base[(offset + j) % base.length];
+    let d = Math.min(
+      60,
+      ...Object.values(team)
+        .filter((k) => k !== p && k.hp > 0)
+        .map((k) => dist(spot, k)),
+    );
     if (
-      soloMode() &&
       Object.values(team).some(
-        (k) => k !== p && k.hp && !k.wait && clear(spot, k),
+        (k) => enemies(p, k) && k.hp && !k.wait && clear(spot, k),
       )
     )
-      d -= 4;
+      d -= 16;
+    if (
+      Object.values(team).some((k) => k !== p && k.hp && dist(spot, k) < 0.75)
+    )
+      d -= 40;
     if (d > best) {
       best = d;
       p.x = spot.x;
@@ -428,12 +444,13 @@ async function begin(ids) {
     v.edges = grid.filter(
       (q) => q !== v && dist(q, v) < 2.2 && clear(q, v, 0.4),
     );
+  distanceFields.clear();
   briefing(mySide);
   try {
     await new Promise((r) =>
       requestAnimationFrame(() => requestAnimationFrame(r)),
     );
-    await setup(mi, wp);
+    await Promise.all([setup(mi, wp), aerial.decode().catch(() => {})]);
     $("loadText").textContent = "Rotalar hazırlanıyor";
     makeCrates();
     $("loadText").textContent = "Takımlar hazır";
@@ -680,6 +697,10 @@ function hudUpdate() {
         .map((q) => q.k),
     );
   }
+  $("guard").hidden = !(me.hp && me.immune > 0 && !choosing);
+  if (!$("guard").hidden)
+    $("guard").textContent = "KORUMA  " + me.immune.toFixed(1) + " sn";
+  $("status").style.setProperty("--hp", me.hp + "%");
   $("status").innerText = "✚ " + me.hp;
   $("ammo").innerText = ammo + " / " + reserve;
   $("bombCount").textContent = me.frags ?? 3;
@@ -693,7 +714,12 @@ function hudUpdate() {
   g.save();
   g.translate(80, 80);
   g.scale(2.55, 2.55);
-  g.fillStyle = "#42565b";
+  if (aerial.naturalWidth) {
+    g.globalAlpha = 0.6;
+    g.drawImage(aerial, -31, -28.86, 62, 57.72);
+    g.globalAlpha = 1;
+  }
+  g.fillStyle = "#061322aa";
   for (let b of blocks) g.fillRect(b.x - b.w / 2, b.z - b.d / 2, b.w, b.d);
   for (let q of Object.values(team))
     if (q !== me && q.hp && !q.wait && (!enemies(me, q) || clear(me, q))) {
@@ -704,7 +730,10 @@ function hudUpdate() {
     }
   g.fillStyle = "#ffdf75";
   for (let c of crates)
-    if (!c.cool) g.fillRect(c.x - 0.95, c.z - 0.95, 1.9, 1.9);
+    if (!c.cool) {
+      g.fillStyle = c.med ? "#55ffc2" : "#ffdf75";
+      g.fillRect(c.x - 1, c.z - 1, 2, 2);
+    }
   if (objective) radarSite(g);
   else if (!deathmatch()) for (const s of sites) zoneIcon(g, s);
   g.translate(me.x, me.z);
@@ -912,7 +941,7 @@ onpointerup = onpointercancel = (e) => {
 };
 
 function openLink() {
-  $("gameURL").value = location.origin + location.pathname + "?v=17";
+  $("gameURL").value = location.origin + location.pathname + "?v=18";
   $("sendGame").hidden = !navigator.share;
   $("copyGame").textContent = "LİNKİ KOPYALA";
   panel("linkBox");

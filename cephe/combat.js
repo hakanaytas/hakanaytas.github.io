@@ -171,18 +171,26 @@ function showReport(data) {
   }
 }
 function makeCrates() {
-  for (let [x, z] of [
+  const taken = [];
+  for (const [x, z, med] of [
     [-24, 0],
     [24, 0],
-    [0, 21],
-    [0, -21],
-    [-6, -5],
-    [6, 5],
+    [0, 18],
+    [0, -18],
+    [-10, 5, true],
+    [10, -5, true],
   ]) {
-    let spot = grid.reduce((a, b) =>
-      dist({ x, z }, a) < dist({ x, z }, b) ? a : b,
-    );
-    crates.push({ x: spot.x, z: spot.z, cool: 0 });
+    let spot = grid
+      .filter(
+        (v) =>
+          sites.every((s) => dist(s, v) > 5) &&
+          [0, 1].every((t) => dist(baseAt(t), v) > 7) &&
+          taken.every((p) => dist(p, v) > 6) &&
+          v.edges.length >= 5,
+      )
+      .sort((a, b) => dist({ x, z }, a) - dist({ x, z }, b))[0];
+    taken.push(spot);
+    crates.push({ x: spot.x, z: spot.z, cool: 0, med });
   }
 }
 function takeAction(kind) {
@@ -306,6 +314,16 @@ function combatTick(dt) {
       for (let p of Object.values(team)) {
         if (p.bot || p.wait || !p.hp || dist(p, c) > 1.65 || !clear(p, c))
           continue;
+        if (c.med) {
+          if (p.hp >= 100) continue;
+          p.hp = Math.min(100, p.hp + 35);
+          c.cool = 25;
+          if (p === me) {
+            message("İlk yardım • " + p.hp + " can");
+            audio(0.08, 0.25, 690);
+          }
+          break;
+        }
         let needsAmmo =
           p === me ? reserve < guns[wp][1] * 3 : live[p.id]?.r === 1;
         if (!needsAmmo && p.frags >= 3) continue;
@@ -411,7 +429,7 @@ function fieldOverlay() {
     if (x < 0 || x > W || y < 0 || y > H) return;
     return { x, y, d };
   }
-  function tag(v, text, color) {
+  function tag(v, text, color, player) {
     let font = Math.max(11, Math.min(15, H / 42 + 4));
     g.font = "bold " + font + "px Arial";
     g.textAlign = "center";
@@ -423,6 +441,14 @@ function fieldOverlay() {
     g.fillStyle = color;
     g.fillRect(x - w / 2, y - 2, w, 2);
     g.fillText(text, x, y - 5);
+    if (player && v.d < 14) {
+      const size = font + 8,
+        left = x - w / 2 - size - 2;
+      profiles.draw(g, player, left, y - size, size);
+      g.strokeStyle = color;
+      g.lineWidth = 1;
+      g.strokeRect(left, y - size, size, size);
+    }
   }
   if (dualOpen())
     for (const site of sites) drawSite(g, project, tag, scale, site);
@@ -434,19 +460,38 @@ function fieldOverlay() {
         tag(v, s.name + " · " + Math.round(v.d) + " m", zoneColor(s));
     }
   for (let p of Object.values(team)) {
-    if (p === me || p.wait || !p.hp) continue;
+    if (p === me || p.wait || !p.hp || (!enemies(me, p) && dist(me, p) < 1.15))
+      continue;
     let pos = render.paint ? p : poses.get(p.id) || p;
     if (!clear(me, pos)) continue;
     let v = project(pos, groundAt(pos) + 2.04);
-    if (v) tag(v, p.n, enemies(p, me) ? "#ff8179" : "#66d6ff");
+    if (v) tag(v, p.n, enemies(p, me) ? "#ff8179" : "#66d6ff", p);
   }
   for (let c of crates) {
-    if (c.cool || !clear(me, c)) continue;
+    if (
+      c.cool ||
+      !clear(me, c) ||
+      Object.values(team).some(
+        (p) => p !== me && p.hp && !p.wait && dist(p, c) < 1.2,
+      )
+    )
+      continue;
     let v = project(c, groundAt(c) + 0.34);
     if (!v) continue;
-    let w = Math.min(70, Math.max(10, (scale * 0.9) / v.d)),
+    let w = Math.min(44, Math.max(10, (scale * 0.68) / v.d)),
       x = v.x,
       y = v.y;
+    if (c.med) {
+      g.fillStyle = "#08392f";
+      g.fillRect(x - w / 2, y - w * 0.35, w, w * 0.7);
+      g.strokeStyle = "#68ffc2";
+      g.strokeRect(x - w / 2, y - w * 0.35, w, w * 0.7);
+      g.fillStyle = "#87ffd6";
+      g.fillRect(x - w * 0.25, y - w * 0.07, w * 0.5, w * 0.14);
+      g.fillRect(x - w * 0.07, y - w * 0.25, w * 0.14, w * 0.5);
+      if (v.d < 9) tag({ ...v, y: y - w * 0.38 }, "+35 CAN", "#68ffc2");
+      continue;
+    }
     g.fillStyle = "#182422";
     g.fillRect(x - w / 2, y - w * 0.32, w, w * 0.64);
     g.strokeStyle = "#eec364";

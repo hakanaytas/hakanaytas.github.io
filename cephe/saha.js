@@ -99,8 +99,8 @@ function pose(p, t) {
       footY = 0.11 + 0.19 * up,
       kneeZ = 0.13 + (0.19 / gait) * sw + 0.12 * up,
       kneeY = 0.48 + 0.1 * up + bob;
-    limb(olive, x, hip, 0, x * 1.1, kneeY, kneeZ, 0.235);
-    limb(olive, x * 1.1, kneeY, kneeZ, x * 1.24, footY, footZ, 0.185);
+    limb(0x374052, x, hip, 0, x * 1.1, kneeY, kneeZ, 0.235);
+    limb(0x323848, x * 1.1, kneeY, kneeZ, x * 1.24, footY, footZ, 0.185);
     shape(vest, x * 1.13, kneeY, kneeZ + 0.077, 0.172, 0.2, 0.114);
     shape(black, x * 1.24, footY, footZ + 0.042, 0.184, 0.19, 0.325, -up * 0.6);
     shape(black, x * 1.24, footY + 0.082, footZ, 0.169, 0.19, 0.18);
@@ -136,10 +136,10 @@ function pose(p, t) {
       olive,
       0,
       y - 0.15,
-      z + 0.085,
+      z + 0.034,
       0.55 * girth,
       0.45,
-      0.46 * girth,
+      0.395 * girth,
       -0.11,
     );
   shape(shirt, 0, y + 0.16, z - 0.015, 0.62, 0.318, 0.39);
@@ -168,6 +168,16 @@ function pose(p, t) {
     shape(col, x + lean, chin + h, z + 0.065 + f, w, H, d, 0, roll, box);
   }
   face(skin, 0, -0.12, -0.02, 0.152, 0.165, 0.154);
+  parts.push({
+    gear: k,
+    pos: point(0, y - 0.006, z),
+    a,
+    tilt: -0.1,
+    roll: sway * stride * sin(phase),
+    w: 0.665 * build,
+    h: 0.64 * height,
+    d: 0.54 * girth,
+  });
   const toward = (m.x - me.x) * S + (m.z - me.z) * C;
   if (toward > -0.08 * dist(me, m)) {
     parts.push({
@@ -292,11 +302,11 @@ function pose(p, t) {
     let x = side * 0.262 * girth,
       ex = x * 1.26,
       ey = y - 0.086 + 0.025 * stride * sin(phase) * side,
-      ez = z + (side > 0 ? 0.11 : 0.235);
+      ez = z + (side > 0 ? 0.15 : 0.225);
     limb(olive, x, y + 0.173, z, ex, ey, ez, 0.173);
     shape(orange, x * 1.097, y + 0.09, z + 0.054, 0.204, 0.108, 0.204);
     limb(
-      olive,
+      0x443b34,
       ex,
       ey,
       ez,
@@ -365,7 +375,27 @@ let rigs,
 async function loadHeads() {
   const im = new Image();
   im.src = "yuz.webp";
-  await im.decode();
+  const atlas = new Image();
+  atlas.src = "yelek18.webp";
+  const back = new Image();
+  back.src = "sirt18.webp";
+  await Promise.all([im.decode(), atlas.decode(), back.decode()]);
+  uniforms = Array.from({ length: 30 }, (_, i) => {
+    const c = document.createElement("canvas");
+    c.width = c.height = 204;
+    c.getContext("2d").drawImage(
+      i >= 15 ? back : atlas,
+      (i % 5) * 204 + 2,
+      Math.floor((i % 15) / 5) * 204 + 2,
+      200,
+      200,
+      0,
+      0,
+      204,
+      204,
+    );
+    return c;
+  });
   faceTiles = agents.map((_, i) => {
     const c = document.createElement("canvas");
     c.width = c.height = 220;
@@ -383,7 +413,49 @@ async function loadHeads() {
     return c;
   });
 }
-const heads = new Map();
+let uniforms = [];
+const outfits = new Map(),
+  packs3D = new Map(),
+  heads = new Map();
+function outfit(p, v, rear = false) {
+  const cache = rear ? packs3D : outfits;
+  let item = cache.get(p.id);
+  if (!item || item.userData.agent !== v.gear) {
+    if (item) {
+      scene.remove(item);
+      item.material.map.dispose();
+      item.material.dispose();
+      item.geometry.dispose();
+    }
+    const tex = new T.CanvasTexture(uniforms[v.gear + (rear ? 15 : 0)]);
+    tex.colorSpace = T.SRGBColorSpace;
+    const geo = new T.PlaneGeometry(1, 1, 16, 6),
+      pos = geo.attributes.position;
+    for (let j = 0; j < pos.count; j++) {
+      const x = pos.getX(j),
+        y = pos.getY(j);
+      pos.setXYZ(
+        j,
+        x * (0.96 + 0.12 * y),
+        y,
+        (rear ? 0.66 : -0.61) * Math.sqrt(Math.max(0, 1 - 3.94 * x * x)) +
+          0.09 * y * y,
+      );
+    }
+    geo.computeVertexNormals();
+    item = new T.Mesh(
+      geo,
+      new T.MeshBasicMaterial({ map: tex, alphaTest: 0.5, side: T.DoubleSide }),
+    );
+    item.userData.agent = v.gear;
+    cache.set(p.id, item);
+    scene.add(item);
+  }
+  item.visible = true;
+  item.position.set(...v.pos);
+  item.rotation.set(v.tilt, v.a, v.roll, "YXZ");
+  item.scale.set(v.w, v.h, v.d);
+}
 function drawHead(p, anchor) {
   let key = agentIndex(p.agent);
   let sprite = heads.get(p.id);
@@ -424,7 +496,7 @@ function drawActors(t) {
     }
     let fabric = new T.CanvasTexture(cloth);
     rigs = [
-      new T.SphereGeometry(0.5, 10, 8),
+      new T.SphereGeometry(0.5, 14, 10),
       new T.BoxGeometry(),
       new T.CircleGeometry(0.47, 12),
     ].map((geo, i) => {
@@ -438,6 +510,8 @@ function drawActors(t) {
       return mesh;
     });
   }
+  for (const item of packs3D.values()) item.visible = false;
+  for (const item of outfits.values()) item.visible = false;
   for (const h of heads.values()) h.visible = false;
   for (let r of rigs) r.count = 0;
   let obj = new T.Object3D(),
@@ -448,8 +522,19 @@ function drawActors(t) {
     r.setColorAt(r.count++, color.setHex(col));
   }
   for (let p of Object.values(team)) {
-    if (p === me || p.wait || p.hp <= 0) continue;
+    if (
+      p === me ||
+      p.wait ||
+      p.hp <= 0 ||
+      (!enemies(me, p) && dist(me, p) < 1.15)
+    )
+      continue;
     for (let v of pose(p, t)) {
+      if (v.gear != null) {
+        outfit(p, v);
+        outfit(p, v, true);
+        continue;
+      }
       if (v.face != null) {
         drawHead(p, v);
         continue;
@@ -476,6 +561,7 @@ function paintActor(g, p, f, mid, W, S, C) {
     x -= me.x;
     z -= me.z;
     v.dz = -x * S - z * C;
+    if (v.gear != null) v.dz -= 0.26;
     v.px = ((x * C - z * S) * f) / v.dz + W / 2;
     v.py = mid + ((1.52 + groundAt(me) - y) * f) / v.dz;
   }
@@ -489,6 +575,11 @@ function paintActor(g, p, f, mid, W, S, C) {
     g.rotate(v.roll * c + v.tilt * s);
     let w = scale * Math.hypot(c * v.w, s * v.d),
       h = scale * v.h;
+    if (v.gear != null) {
+      g.drawImage(uniforms[v.gear + (c < 0 ? 0 : 15)], -w / 2, -h / 2, w, h);
+      g.restore();
+      continue;
+    }
     if (v.face != null) {
       g.drawImage(faceTiles[v.face], -w / 2, -h / 2, w, h);
       g.restore();

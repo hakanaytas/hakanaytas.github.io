@@ -86,7 +86,7 @@ async function setup(i, w) {
   render.shadowMap.autoUpdate = false;
   render.shadowMap.needsUpdate = true;
   let [atlas, homes, panorama] = await Promise.all(
-    ["doku.webp", "cephe17.webp", "ufuk17.webp"].map((url) =>
+    ["zemin18.webp", "cephe17.webp", "ufuk17.webp"].map((url) =>
       new T.TextureLoader().loadAsync(url),
     ),
   );
@@ -116,7 +116,7 @@ async function setup(i, w) {
   dome.position.y = 14;
   scene.add(dome);
   sky = dome;
-  scene.fog.density = 0.014;
+  scene.fog.density = 0.011;
   let tex = [];
   for (let j = 0; j < 4; j++) {
     let canvas = document.createElement("canvas");
@@ -136,6 +136,7 @@ async function setup(i, w) {
       );
     let t = new T.CanvasTexture(canvas);
     t.colorSpace = T.SRGBColorSpace;
+    t.anisotropy = 4;
     t.wrapS = t.wrapT = T.RepeatWrapping;
     tex[j] = t;
     let tile = document.createElement("canvas");
@@ -155,6 +156,7 @@ async function setup(i, w) {
       );
     let face = new T.CanvasTexture(tile);
     face.colorSpace = T.SRGBColorSpace;
+    face.anisotropy = 4;
     face.wrapS = T.RepeatWrapping;
     tex[4 + j] = face;
   }
@@ -192,7 +194,12 @@ async function setup(i, w) {
     20,
   );
   scenery(i, box);
-  laneArt(box, i);
+  const tileRoof = await new T.TextureLoader().loadAsync("kiremit18.webp");
+  tileRoof.colorSpace = T.SRGBColorSpace;
+  tileRoof.wrapS = tileRoof.wrapT = T.RepeatWrapping;
+  tileRoof.repeat.set(6, 1);
+  laneArt(box, i, tileRoof);
+  cityFinish(i, box);
   for (let { mat, items } of Object.values(batches)) {
     let mesh = new T.InstancedMesh(cube, mat, items.length);
     items.forEach((q, j) => mesh.setMatrixAt(j, q));
@@ -304,7 +311,7 @@ async function setupCanvas(index) {
   };
   onresize();
   let [tex, homes, pano] = await Promise.all(
-    ["doku.webp", "cephe17.webp", "ufuk17.webp"].map(async (src) => {
+    ["zemin18.webp", "cephe17.webp", "ufuk17.webp"].map(async (src) => {
       let img = new Image();
       img.src = src;
       await img.decode();

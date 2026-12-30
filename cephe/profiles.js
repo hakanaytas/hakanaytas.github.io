@@ -283,7 +283,35 @@ const profiles = (() => {
     }
     return v;
   }
+  const portraits = new Image(),
+    pics = new Map();
+  portraits.src = "caps.webp";
+  function draw(g, p, x, y, w) {
+    const idx = code(p) % 11,
+      src = p.id === uid ? saved.photo : remote.get(p.id);
+    if (idx === 10 && src) {
+      if (!pics.has(src)) {
+        let im = new Image();
+        im.src = src;
+        pics.set(src, im);
+      }
+      const im = pics.get(src);
+      if (im.naturalWidth) g.drawImage(im, x, y, w, w);
+    } else if (portraits.naturalWidth)
+      g.drawImage(
+        portraits,
+        (idx % 5) * 128,
+        idx >= 5 ? 128 : 0,
+        128,
+        128,
+        x,
+        y,
+        w,
+        w,
+      );
+  }
   return {
+    draw,
     code,
     icon,
     menu,
