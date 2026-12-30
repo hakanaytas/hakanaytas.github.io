@@ -1,13 +1,13 @@
 // Costume, build, height, headwear and gait. Damage volumes stay uniform.
 const agents = [
   [
-    "İskele",
+    "Hakan",
     "Vapur ustası",
     "Martı benden, simit senden.",
     0x20858b,
-    1.35,
+    1.02,
     0.99,
-    0xff761b,
+    0x211a15,
     0x30221b,
     0.88,
   ],
@@ -144,14 +144,14 @@ const agents = [
     0.96,
   ],
   [
-    "Bas",
+    "Şükran",
     "DJ",
     "Sesi biraz açalım.",
-    0x773cb0,
+    0x422f36,
     0.93,
     0.98,
-    0xb83ee4,
-    0xa438da,
+    0x2d2423,
+    0x302526,
     1.1,
   ],
   [
@@ -166,16 +166,25 @@ const agents = [
     0.9,
   ],
 ];
-const packs = ["Klasik", "Neon", "Fırtına"],
-  armory = ["silah.webp", "neon.webp?v=19", "firtina.webp"];
+const packs = ["Tabanca", "Piyade", "Taktik", "Nişancı", "Özel"];
 const gunPaint = [
-  0x55574e, 0x99502d, 0x72754c, 0xc4a880, 0xeeba15, 0x13c1c4, 0xdbbc93,
-  0xc02932, 0xdadfe1, 0x247cd7, 0x995bea, 0xf88823,
+  0x303746, 0xc3bfb1, 0x655949, 0xb29569, 0x733d1c, 0x242e37, 0x616842,
+  0xb69e73, 0x263442, 0x505d44, 0x666562, 0x874727, 0x6c714d, 0x3d3935,
+  0x9f6233, 0xa7b0bd, 0x835439, 0x3c4449, 0x697344, 0xb23820,
 ];
-const scoped = (i) => [2, 6, 10].includes(i);
-const gunPos = (i) =>
-  (i % 2) * 100 + "% " + (Math.floor(i / 2) % 2) * 100 + "%";
-const sheet = (i) => "url(" + armory[Math.floor(i / 4)] + ")";
+const scoped = (i) => i === 7 || (i >= 10 && i <= 15);
+const gunPos = () => "center bottom";
+const finish = (i) =>
+  ({
+    8: "grayscale(.92) sepia(.32) brightness(.68)",
+    9: "grayscale(.94) sepia(.09) brightness(.84)",
+    10: "grayscale(.88) brightness(.83)",
+    11: "grayscale(.87) sepia(.28) brightness(.83)",
+    16: "grayscale(.88) sepia(.27) brightness(.72)",
+    17: "grayscale(.92) sepia(.48) brightness(.77)",
+    18: "grayscale(.7) sepia(.22) brightness(.79)",
+  })[i] || "none";
+const sheet = (i) => "url(cephane/" + i + ".png)";
 const agentIndex = (i) => (Number.isInteger(i) && agents[i] ? i : 0);
 function preference(key, max) {
   try {
@@ -189,45 +198,20 @@ function rememberChoice(key, n) {
     localStorage.setItem("baskin." + key, n);
   } catch {}
 }
-let agentId = preference("agent", agents.length),
-  previewId = agentId,
-  enterAfter = false;
-function portraitAt(el, i) {
-  el.style.backgroundPosition =
-    (i % 5) * 25 + "% " + Math.floor(i / 5) * 50 + "%";
+let agentId = 1;
+function assigned(name) {
+  const n = name
+    .toLocaleLowerCase("tr")
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/ı/g, "i")
+    .replace(/[^a-z0-9]/g, "");
+  if (n.includes("sukran")) return 13;
+  if (n.includes("hakan")) return 0;
+  let hash = 17;
+  for (const ch of n) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14][hash % 13];
 }
-function selectPreview(i) {
-  previewId = i;
-  const [name, role, line] = agents[i];
-  $("agentName").textContent = name;
-  $("agentRole").textContent = role;
-  $("quip").textContent = "“" + line + "”";
-  portraitAt($("heroFace"), i);
-  for (const [idx, button] of [...$("agentGrid").children].entries())
-    button.setAttribute("aria-pressed", idx === i);
-}
-function showAgents() {
-  selectPreview(agentId);
-  $("agentConfirm").textContent = "SİLAH SEÇ →";
-  panel("agentSelect");
-}
-agents.forEach(([name], i) => {
-  const b = document.createElement("button");
-  b.className = "agentPortrait";
-  portraitAt(b, i);
-  b.textContent = name;
-  b.onclick = () => selectPreview(i);
-  $("agentGrid").append(b);
-});
-$("agentSelect").oncancel = (e) => e.preventDefault();
 $("picker").oncancel = (e) => {
   if (choosing) e.preventDefault();
-};
-$("agentConfirm").onclick = () => {
-  if (!choosing || hasAgent) return;
-  hasAgent = true;
-  agentId = previewId;
-  rememberChoice("agent", agentId);
-  $("agentSelect").close();
-  pick(false);
 };

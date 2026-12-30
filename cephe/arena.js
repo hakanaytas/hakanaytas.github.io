@@ -5,9 +5,9 @@ const T = THREE,
   cos = Math.cos,
   dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const maps = [
-  ["Boğaz", "#a6dafa", "#ffac69", "İskele", "Tramvay"],
+  ["Boğaz • Feribot", "#a6dafa", "#ffac69", "İskele güverte", "Sancak güverte"],
   ["Sur", "#b1d2e4", "#d99652", "Burç", "Çarşı"],
-  ["İstasyon", "#99d6ff", "#dcaa7e", "Mavi Sokak", "Rampa"],
+  ["İstasyon • Dar Sokak", "#99d6ff", "#dcaa7e", "Avlu", "Minibüs"],
   ["Taş Teras", "#f9bea1", "#f58c47", "Abbara", "Seyir terası"],
   ["Kordon", "#8fcff8", "#e3bf82", "Rıhtım", "Saat Kulesi"],
   ["Kapadokya", "#ffd6ba", "#ffa65b", "Kaya avlusu", "Balon vadisi"],
@@ -193,7 +193,8 @@ async function setup(i, w) {
     20,
     20,
   );
-  scenery(i, box);
+  if (i === 0) ferry(box);
+  else scenery(i, box);
   const tileRoof = await new T.TextureLoader().loadAsync("kiremit18.webp");
   tileRoof.colorSpace = T.SRGBColorSpace;
   tileRoof.wrapS = tileRoof.wrapT = T.RepeatWrapping;
@@ -260,6 +261,18 @@ function deathView() {
   };
 }
 function draw() {
+  if (scene?.userData.sea) {
+    const geo = scene.userData.sea.geometry,
+      v = geo.attributes.position,
+      t = performance.now() * 0.001;
+    for (let i = 0; i < v.count; i++)
+      v.setY(
+        i,
+        0.19 * sin(v.getX(i) * 1.28 + t) +
+          0.11 * cos(v.getZ(i) * 1.4 + t * 1.6),
+      );
+    v.needsUpdate = true;
+  }
   const view = deathView();
   if (view) {
     if (render.paint) return render.above(view);

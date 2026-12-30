@@ -199,7 +199,7 @@ function pose(p, t) {
       face(skin, side * 0.145, -0.012, 0.003, 0.052, 0.089, 0.059);
       face(black, side * 0.06, 0.023, 0.145, 0.035, 0.035, 0.016);
       face(black, side * 0.062, 0.057, 0.14, 0.076, 0.016, 0.016, -side * 0.14);
-      if ([0, 2, 10].includes(k)) {
+      if ([2, 10].includes(k)) {
         face(
           k === 2 ? 0xf5bc49 : black,
           side * 0.069,
@@ -329,10 +329,10 @@ function pose(p, t) {
     black,
     0.084,
     y + 0.204,
-    z + 0.39,
+    z + (p.w < 4 ? 0.49 : 0.39),
     0.095,
     0.112,
-    0.65,
+    p.w < 4 ? 0.25 : 0.65,
     -recoil * 0.1,
     0,
     true,
@@ -344,7 +344,7 @@ function pose(p, t) {
     z + 0.48,
     0.104,
     0.074,
-    p.w === 9 ? 0.21 : 0.44,
+    p.w < 4 ? 0.21 : 0.44,
     -recoil * 0.1,
     0,
     true,
@@ -356,16 +356,24 @@ function pose(p, t) {
     black,
     0.084,
     y + 0.216 + recoil * 0.04,
-    z + 0.792,
-    0.047,
-    0.046,
-    0.305,
+    z + (p.w < 4 ? 0.6 : 0.792),
+    p.w === 19 ? 0.14 : 0.047,
+    p.w === 19 ? 0.14 : 0.046,
+    p.w < 4 ? 0.07 : 0.305,
     0,
     0,
     true,
   );
   if (recoil > 0.46)
-    shape(0xffba37, 0.084, y + 0.23, z + 0.97, 0.133, 0.15, 0.255);
+    shape(
+      0xffba37,
+      0.084,
+      y + 0.23,
+      z + (p.w < 4 ? 0.66 : 0.97),
+      0.133,
+      0.15,
+      0.255,
+    );
   shape(orange, 0, y + 0.09, z - 0.277, 0.25, 0.09, 0.025, 0, 0, true);
   shape(orange, 0, y + 0.11, z + 0.208, 0.22, 0.064, 0.018, 0, 0, true);
   return parts;
@@ -379,7 +387,9 @@ async function loadHeads() {
   atlas.src = "yelek18.webp";
   const back = new Image();
   back.src = "sirt18.webp";
-  await Promise.all([im.decode(), atlas.decode(), back.decode()]);
+  const duo = new Image();
+  duo.src = "ikili.webp";
+  await Promise.all([duo.decode(), im.decode(), atlas.decode(), back.decode()]);
   uniforms = Array.from({ length: 30 }, (_, i) => {
     const c = document.createElement("canvas");
     c.width = c.height = 204;
@@ -399,6 +409,24 @@ async function loadHeads() {
   faceTiles = agents.map((_, i) => {
     const c = document.createElement("canvas");
     c.width = c.height = 220;
+    if (i === 0 || i === 13) {
+      const ctx = c.getContext("2d");
+      ctx.beginPath();
+      ctx.ellipse(110, 110, i ? 105 : 87, 108, 0, 0, 2 * pi);
+      ctx.clip();
+      ctx.drawImage(
+        duo,
+        i ? duo.width / 2 : 0,
+        0,
+        duo.width / 2,
+        duo.height,
+        0,
+        0,
+        220,
+        220,
+      );
+      return c;
+    }
     c.getContext("2d").drawImage(
       im,
       (i % 5) * 220 + 2,
@@ -609,16 +637,18 @@ function weaponView(t) {
   if ($("rifle").dataset.gun !== String(wp)) {
     $("rifle").dataset.gun = wp;
     $("rifle").style.backgroundImage = sheet(wp);
+    $("rifle").style.filter = finish(wp);
     $("rifle").style.backgroundPosition = gunPos(wp);
-    $("burst").style.left =
-      [13, 7, 6, 13, 10, 9, 6, 9, 20, 27, 15, 20][wp] + "%";
-    $("burst").style.top =
-      [18, 21, 18, 25, 15, 14, 18, 18, 22, 28, 20, 22][wp] + "%";
+    const [x, y] = muzzles[wp];
+    $("burst").style.left = x + "%";
+    $("burst").style.top = y + "%";
   }
   $("burst").hidden = kick < 0.63;
   $("hands").style.transform =
     "translate(" +
-    ((zoom ? -11 : 0) + 1.2 * sin(step) + breath) +
+    ((zoom ? (wp < 4 ? -25 : -12) : wp < 4 ? -11 : 0) +
+      1.2 * sin(step) +
+      breath) +
     "%," +
     (19 +
       cos(step) * 1.3 +
@@ -630,6 +660,28 @@ function weaponView(t) {
     (kick * 4 - 29 * reload) +
     "deg)";
 }
+const muzzles = [
+  [26, 15],
+  [21, 14],
+  [22, 14],
+  [19, 14],
+  [6, 20],
+  [12, 18],
+  [13, 20],
+  [7, 20],
+  [8, 21],
+  [7, 21],
+  [5, 17],
+  [6, 19],
+  [10, 25],
+  [5, 26],
+  [10, 26],
+  [4, 25],
+  [6, 18],
+  [5, 20],
+  [8, 16],
+  [10, 11],
+];
 let flags = [];
 function scenery(i, box) {
   let basalt = i === 1,

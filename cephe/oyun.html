@@ -4,13 +4,13 @@
     name="viewport"
     content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"
   /><title>BASKIN • Hakan Aytaş</title
-  ><link rel="stylesheet" href="stil.css?v=19" />
+  ><link rel="stylesheet" href="stil.css?v=20" />
   <link rel="icon" type="image/svg+xml" href="cephe.svg" />
   <link rel="apple-touch-icon" href="cephe-180.png" />
   <meta name="apple-mobile-web-app-title" content="Baskın" /><meta
     name="description"
     content="Baskın basanındır. AKIN ve KALE ile çevrimiçi takım maçı ve bomba modu."
-  /><link rel="manifest" href="manifest.webmanifest?v=19" /><meta
+  /><link rel="manifest" href="manifest.webmanifest?v=20" /><meta
     name="theme-color"
     content="#061620"
   />
@@ -99,26 +99,6 @@
       <div id="modeCards"></div>
       <button onclick="$('ruleMenu').close()">GERİ</button>
     </dialog>
-    <dialog id="agentSelect">
-      <div class="cast">
-        <div class="agentIntro">
-          <div class="agentPortrait" id="heroFace"></div>
-          <div class="agentInfo">
-            <small id="agentRole"></small>
-            <h2 id="agentName"></h2>
-            <p id="quip"></p>
-          </div>
-        </div>
-        <div class="selection">
-          <div class="castTop"><b>AJANINI SEÇ</b><small>1 / 2</small></div>
-          <div id="agentGrid"></div>
-          <div class="castActions">
-            <button onclick="exit()">ÇIK</button
-            ><button id="agentConfirm" class="gold"></button>
-          </div>
-        </div>
-      </div>
-    </dialog>
     <dialog id="identity">
       <form method="dialog">
         <div class="profileHead">
@@ -136,15 +116,14 @@
           </div>
         </div>
         <div class="pickTitle">
-          CAPS KADROSU <strong id="faceName"></strong>
+          OTOMATİK AJAN <strong id="faceName"></strong>
         </div>
-        <div id="portraits"></div>
         <div class="pickTitle">
           ÇERÇEVE
           <div id="frames"></div>
         </div>
         <div class="photoActions">
-          <button type="button" id="uploadBtn">＋ Fotoğraf seç</button
+          <button type="button" id="uploadBtn">＋ Kendi fotoğrafım</button
           ><input
             hidden
             type="file"
@@ -161,6 +140,7 @@
             aria-label="Fotoğrafı yakınlaştır"
           />
         </div>
+        <button type="button" id="resetPortrait">Ajan portresini kullan</button>
         <p id="profileHelp">
           Adın ve profil resmin bu cihazda kaydedilir. Odaya girince diğer
           oyunculara görünür.
@@ -462,19 +442,19 @@
     <script src="vendor/app.js"></script>
     <script src="vendor/auth.js"></script>
     <script src="vendor/database.js"></script>
-    <script src="mahalle.js?v=19"></script>
-    <script src="arena.js?v=19"></script>
-    <script src="net.js?v=19"></script>
-    <script src="saha.js?v=19"></script>
-    <script src="terrain.js?v=19"></script>
-    <script src="combat.js?v=19"></script>
-    <script src="profiles.js?v=19"></script>
-    <script src="mac.js?v=19"></script>
-    <script src="mission.js?v=19"></script>
-    <script src="agents.js?v=19"></script>
-    <script src="rotalar.js?v=19"></script>
-    <script src="game.js?v=19"></script>
-    <script src="menu-audio.js?v=19"></script>
-    <script src="controls.js?v=19"></script>
+    <script src="mahalle.js?v=20"></script>
+    <script src="arena.js?v=20"></script>
+    <script src="net.js?v=20"></script>
+    <script src="saha.js?v=20"></script>
+    <script src="terrain.js?v=20"></script>
+    <script src="combat.js?v=20"></script>
+    <script src="profiles.js?v=20"></script>
+    <script src="mac.js?v=20"></script>
+    <script src="mission.js?v=20"></script>
+    <script src="agents.js?v=20"></script>
+    <script src="rotalar.js?v=20"></script>
+    <script src="game.js?v=20"></script>
+    <script src="menu-audio.js?v=20"></script>
+    <script src="controls.js?v=20"></script>
   </body>
 </html>

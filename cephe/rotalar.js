@@ -53,10 +53,18 @@ function zoneHUD() {
       Math.max(0, Math.round(near.charge * (me.side ? -100 : 100))) +
       "%"
     : label;
-  if (tag.textContent !== str) tag.textContent = str;
+  tag.textContent = "BÖLGE " + scores[0] + " – " + scores[1] + "  /  " + str;
 }
 function tacticalBot(p, dt, enemy) {
   const slot = Number(p.id.slice(3)) % 5;
+  if (
+    freeBomb() &&
+    !objective.armed &&
+    p.side === 1 &&
+    slot >= 2 &&
+    matchElapsed > 4
+  )
+    return false;
   const goal = freeBomb()
     ? mobileGoal(p, slot)
     : dualOpen()
@@ -218,7 +226,7 @@ function briefing(side) {
     $("briefWay").textContent =
       "3 sn kurulum   /   35 sn geri sayım   /   5 sn imha";
   aerial.onload = () => tacticalPreview(side);
-  aerial.src = "kus" + mi + ".webp";
+  aerial.src = "rota20-" + mi + ".webp";
   if (!deathmatch() && !freeBomb()) {
     $("briefWay").textContent = sites
       .filter((s) => mode !== "B" || s.name === config.site)
@@ -386,79 +394,44 @@ function laneArt(box, i, tileRoof) {
       cyl(x, y + 9, z, 0.4, w * 0.52, 2.2, 0x774438, 8);
     }
   }
-  if (i === 1) {
-    sign(0, 3.6, -8.65, 4, 0.9, "SUR KAPISI", "#643321", pi);
+  const bridge = bridges[0];
+  if (i !== 0)
     for (const s of [-1, 1]) {
+      for (const end of [-1, 1]) {
+        const x = bridge.x + s * 4.26,
+          z = bridge.z + end * (bridge.d / 2 - 0.28);
+        box(
+          x,
+          (bridge.y - 3) / 2,
+          z,
+          0.42,
+          bridge.y + 3,
+          0.42,
+          i === 6 ? 0x654735 : 0x948472,
+          1,
+        );
+      }
       sign(
-        10 * s,
-        2.55,
-        s > 0 ? 15.58 : -15.58,
-        4,
-        0.8,
-        s > 0 ? "BAKIRCILAR" : "BURÇ",
-        "#5d2717",
+        bridge.x,
+        bridge.y + 0.33,
+        bridge.z + s * (bridge.d / 2 + 0.12),
+        5,
+        0.66,
+        [
+          "SAHİL",
+          "BURÇ",
+          "ALT GEÇİT",
+          "ABBARA",
+          "KORDON",
+          "VADİ",
+          "DERE",
+          "KALEİÇİ",
+        ][i],
+        "#153945",
         s > 0 ? 0 : pi,
       );
     }
-  }
-  if (i === 2) {
-    sign(0, 3.25, 12.08, 5.4, 1.02, "MAHALLE BAKKALI", "#114839");
-    for (let n = 0; n < 16; n++)
-      box(
-        (n - 7.5) * 0.46,
-        2.6,
-        12.58,
-        0.46,
-        0.2,
-        1.4,
-        n % 2 ? 0xc43820 : 0xffeac4,
-      );
-  }
-  const bridge = bridges[0];
-  if (i === 0) {
-    sign(8, 3.5, -16.04, 6, 1.1, "BOĞAZ İSKELESİ", "#123449", pi);
-    sign(-11, 3, -4.45, 4.5, 1, "← İSKELE", "#123449");
-  }
-  if (i === 2) {
-    sign(-9, 3.2, 11.05, 4, 1, "MAVİ SOKAK", "#173056");
-    sign(15, 3.2, 13.05, 4, 1, "RAMPA →", "#173056");
-  }
-  for (const s of [-1, 1]) {
-    for (const end of [-1, 1]) {
-      const x = bridge.x + s * 4.26,
-        z = bridge.z + end * (bridge.d / 2 - 0.28);
-      box(
-        x,
-        (bridge.y - 3) / 2,
-        z,
-        0.42,
-        bridge.y + 3,
-        0.42,
-        i === 6 ? 0x654735 : 0x948472,
-        1,
-      );
-    }
-    sign(
-      bridge.x,
-      bridge.y + 0.33,
-      bridge.z + s * (bridge.d / 2 + 0.12),
-      5,
-      0.66,
-      [
-        "SAHİL",
-        "BURÇ",
-        "ALT GEÇİT",
-        "ABBARA",
-        "KORDON",
-        "VADİ",
-        "DERE",
-        "KALEİÇİ",
-      ][i],
-      "#153945",
-      s > 0 ? 0 : pi,
-    );
-  }
-  if (i === 0 || i === 4 || i === 7) {
+  if (i === 4 || i === 7) {
     box(0, -0.57, -40, 85, 0.95, 28, 0x157993);
     for (let u = -28; u <= 28; u += 2)
       box(u, 1.35, -25.87, 0.09, 0.8, 0.09, steel);
@@ -478,21 +451,22 @@ function laneArt(box, i, tileRoof) {
       ring.position.set(site.x, 0, site.z);
       scene.add(ring);
     }
-  for (const s of [-1, 1])
-    for (let n = 0; n < 7; n++) {
-      const x = s * 31.5,
-        z = n * 7 - 22;
-      cyl(x, 2, z, 0.23, 0.34, 6, 0x634229);
-      if (i === 6) cyl(x, 6, z, 0.1, 2.4, 9, 0x264e38);
-      else
-        solid(
-          new T.IcosahedronGeometry(2.6, 1),
-          x,
-          4 + (n % 3),
-          z,
-          n % 2 ? 0x738637 : 0x465f2a,
-        );
-    }
+  if (i !== 0)
+    for (const s of [-1, 1])
+      for (let n = 0; n < 7; n++) {
+        const x = s * 31.5,
+          z = n * 7 - 22;
+        cyl(x, 2, z, 0.23, 0.34, 6, 0x634229);
+        if (i === 6) cyl(x, 6, z, 0.1, 2.4, 9, 0x264e38);
+        else
+          solid(
+            new T.IcosahedronGeometry(2.6, 1),
+            x,
+            4 + (n % 3),
+            z,
+            n % 2 ? 0x738637 : 0x465f2a,
+          );
+      }
 }
 // Roof trim, window ledges, rain pipes and street furniture share the batched scene.
 function cityFinish(i, box) {

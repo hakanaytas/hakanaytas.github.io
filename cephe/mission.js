@@ -10,6 +10,7 @@ function rememberName(raw) {
     nickname ||
     "Kartal" + Math.floor(100 + Math.random() * 900);
   nickname = name;
+  agentId = assigned(name);
   $("nick").value = name;
   profiles.menu(name);
   try {
@@ -47,7 +48,8 @@ function syncMode() {
   const joining = online && !!$("code").value.trim();
   $("normal").hidden = joining;
   $("normal").classList.add("active");
-  $("normal").textContent = modes[mode][0].toLocaleUpperCase("tr") + "  ▾";
+  $("normal").textContent =
+    "OYUN MODU  /  " + modes[mode][0].toLocaleUpperCase("tr") + "  ▾";
   $("missionSetup").hidden = joining || !bombMode;
   $("missionSetup").textContent = online
     ? mode === "X"
@@ -185,6 +187,7 @@ function mobileGoal(p, slot) {
   if (p.side === 1) return sites[slot % 2];
   if (o.dropped) return o;
   if (p.id === o.carrier) return botPlant || sites[slot % 2];
+  if (slot === 1 || slot === 3) return sites[slot === 1 ? 0 : 1];
   return team[o.carrier] || sites[slot % 2];
 }
 function setupSite() {

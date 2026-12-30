@@ -16,7 +16,7 @@ const modes = {
   ],
 };
 let readyTime = 0;
-let mode = "T",
+let mode = "D",
   choosing = false,
   autoWeapon = false,
   hasAgent = false,
@@ -27,7 +27,7 @@ const soloMode = () => mode === "F",
   deathmatch = () => mode === "F" || mode === "D";
 const enemies = (a, b) => a.id !== b.id && (soloMode() || a.side !== b.side);
 const roomMode = (id) =>
-  ["5", "6"].includes(id?.[1]) && modes[id[2]]
+  ["7", "8"].includes(id?.[1]) && modes[id[2]]
     ? id[2]
     : id?.startsWith("B")
       ? "B"
@@ -86,8 +86,11 @@ function chooseEquipment(first) {
   jx = jz = 0;
   stopUse();
   document.exitPointerLock?.();
-  if (first) showAgents();
-  else pick(false);
+  if (first) {
+    hasAgent = true;
+    wp = 0;
+    deploy();
+  } else pick(false);
 }
 function releasePlayer(p, w, j) {
   p.w = w;

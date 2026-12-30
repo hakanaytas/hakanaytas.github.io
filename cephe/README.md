@@ -2,7 +2,7 @@
 
 **Baskın basanındır.**
 
-Hakan Aytaş • [Oyna](https://hakanaytas.github.io/cephe/?v=19)
+Hakan Aytaş • [Oyna](https://hakanaytas.github.io/cephe/?v=20)
 
 Tarayıcı tabanlı, 5’e 5 takım FPS oyunu. Klasörü bir HTTP sunucusuyla açın. WebGL bulunmadığında oyun otomatik olarak Canvas moduna geçer. Sekiz arena, üç pakette on iki silah ve üç bot zorluğu bulunur. Bölge maçında süre bittiğinde en çok takım puanı kazanan taraf galip gelir. Puanlar eşitse maç berabere biter. Dost ateşi kapalıdır.
 
@@ -46,19 +46,15 @@ Ayarlar → Kontrolleri özelleştir veya maç sırasında Duraklat → Kontroll
 
 Otomatik seçeneği fareli bilgisayarlarda dokunmatik tuşları gizler. Göster ve Gizle seçenekleriyle bu kararı değiştirebilirsiniz. Tuşlar gizliyken hareket için WASD, koşu için Shift, ateş ve nişan için fare, şarjör için R, görev için E, bomba için G ve bıçak için V kullanın. Duraklatma düğmesi her zaman erişilebilir.
 
-## Caps kadrosu
+## Ajan ve silahlar
 
-Ana menüde takma adınıza dokunup 10 sabit karikatürden birini ve çerçeve rengini seçin. Portreler yapay zekâ ile çizilmiştir. Fotoğraf seç düğmesiyle kendi görselinizi de kullanabilirsiniz. Yakınlaştırmak için kaydırıcıyı, kadrajı değiştirmek için önizlemeyi sürükleyin. Kaydet düğmesi profilinizi bu tarayıcıya kaydeder. Çevrimiçi odalarda diğer oyuncular takma adınızı ve seçtiğiniz portreyi görür. Kişisel fotoğraflar için yalnızca kırpılmış küçük önizleme paylaşılır.
+Adınız ajanı otomatik belirler. Hakan ve Şükran için özel portreler vardır. Aynı adı kullanan kişiler aynı ajanı alır. Profilden çerçeve seçebilir veya skor satırında kişisel fotoğrafınızı kullanabilirsiniz. Ajanlar yalnızca görünüşü değiştirir.
 
-### Ajan ve silah seçimi
-
-Harita yüklendiğinde bir kez 15 ajandan birini seçin. Ajanın görünümü ve yürüyüşü değişir. Can, hız ve isabet alanı tüm ajanlarda aynıdır. Seçiminiz bu tarayıcıda saklanır ve çevrim içi odada diğer oyunculara aktarılır. Skor şeridindeki profil resmi ayrı kalır.
-
-İlk doğuşta ve her yeniden doğuşta Klasik, Neon veya Fırtına paketini açıp silahların şarjör kapasitesini, hasarını ve atış hızını karşılaştırabilirsiniz. Sürekli kullan seçeneği o maçta silahı otomatik verir. Duraklatma ekranından değiştirebilirsiniz.
+Maça Poyraz 9 tabancasıyla girersiniz. Her basış bir atış yapar. İlk yeniden doğuşta beş gruptan bir silah seçin. Sürekli kullan seçeneği maç boyunca geçerlidir. Beş grupta 20 ayrı PNG bulunur. Bazı modeller ortak gövde ve farklı yüzeyler kullanır. Özel grubundaki Havai Fişek darbe anında renkli bir alan etkisi oluşturur.
 
 ## Maç kuralları
 
-Bölge menüsüne dokunarak beş moddan birini seçin. Takım Ölüm Maçı takım elemelerini, Herkes Tek kişisel elemeleri sayar. Bomba modunda kurulum yeri serbesttir. Çift Hedef’te AKIN bir düzenek için iki bölgeden birini maç içinde seçer. Bölgeye gidip 3 saniye basılı tutun. KALE'nin 35 saniyelik geri sayım bitmeden 5 saniyelik imhayı tamamlaması gerekir.
+Sarı Oyun Modu düğmesine dokunarak beş moddan birini seçin. Takım Ölüm Maçı takım elemelerini, Herkes Tek kişisel elemeleri sayar. Bomba modunda kurulum yeri serbesttir. Çift Hedef’te AKIN bir düzenek için iki bölgeden birini maç içinde seçer. Bölgeye gidip 3 saniye basılı tutun. KALE'nin 35 saniyelik geri sayım bitmeden 5 saniyelik imhayı tamamlaması gerekir.
 
 Eleme 100, kafadan eleme 150, asist 40 kişisel puandır. Arka arkaya 2, 3, 4, 5, 7 ve 10 elemede seri unvanları görünür. Ölünce seri sıfırlanır.
 
@@ -66,8 +62,8 @@ Menü müziği ve ortama özgü sesler ilk dokunuşla başlar. Ayarlar ekranınd
 
 ## Bölge 5v5 ve yeni haritalar
 
-İstasyon’da Mavi Sokak ve viyadük, Sur’da burçlar ve çarşı, Boğaz’da iskele ve tramvay hattı iki hedefe açılır. Mardin Taş Teras, İzmir Kordon, Nevşehir Kapadokya, Trabzon Uzungöl ve Antalya Kaleiçi ile toplam sekiz harita vardır. Gerçek yerlerden esinlenen özgün oyun planlarıdır. Yükleme ekranı 3B sahnenin kuş bakışı görüntüsünü ve yaklaşık yürüyüş sürelerini gösterir. Kesikli çizgiler başlangıçtan hedeflere yürünebilen rotaları gösterir.
+Boğaz’da feribotun yan güverteleri ve kapalı salon, İstasyon’da dar sokaklar, Sur’da iki avlu bulunur. Diğer beş harita Taş Teras, Kordon, Kapadokya, Uzungöl ve Kaleiçi. Üst skor takım elemelerini sayar. Bölge modunda maç sonucunu görev satırında ayrı gösterilen bölge puanları belirler.
 
 A ya da B çemberinde 3 saniye kalarak boş bölgeyi alın. Rakibin sahip olduğu bir bölgeyi önce tarafsız hale getirin. İki takım aynı anda çemberdeyken o bölgenin puanı ve ele geçirme süresi durur. Kontrol ettiğiniz her bölge 3 saniyede 1 takım puanı verir. Her eleme de 1 takım puanı kazandırır. Bomba modunda maçın sonucunu kurma ve imha görevi belirler.
 
-Güncellenen harita düzenlerini aynı şekilde görebilmek için tüm oyuncular v19 bağlantısını açmalıdır.
+Güncellenen harita düzenlerini aynı şekilde görebilmek için tüm oyuncular v20 bağlantısını açmalıdır.

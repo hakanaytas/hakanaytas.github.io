@@ -449,7 +449,7 @@ h1 {
 .gunpic {
   width: 110px;
   height: 105px;
-  background: url(silah.webp) 0 0/200% 200%;
+  background: url(cephane/0.png) center bottom/contain no-repeat;
   margin: 0 auto 5px;
 }
 #rooms {
@@ -494,7 +494,7 @@ h1 {
   transform-origin: 60% 80%;
 }
 #rifle {
-  background: url(silah.webp) 0 0/200% 200%;
+  background: url(cephane/0.png) center bottom/contain no-repeat;
   position: absolute;
   inset: 0;
   clip-path: inset(1% 1% 0 1%);
@@ -674,7 +674,7 @@ h1 {
   background:
     linear-gradient(90deg, #03121ac9 0%, #06192250 38%, transparent 62%),
     linear-gradient(0deg, #020d15a6, transparent 40%),
-    url(iskele.webp) 71% 25% / cover;
+    url(hakan20.webp) 71% 25% / cover;
   padding: 0 6vw;
   overflow: auto;
   touch-action: pan-y;
@@ -935,7 +935,7 @@ h1 {
   #home {
     background:
       linear-gradient(0deg, #05141b 23%, #04121b9c 48%, transparent 67%),
-      url(iskele.webp) 80% 0 / auto 72% no-repeat,
+      url(hakan20.webp) 80% 0 / auto 72% no-repeat,
       #05141b;
     align-items: flex-end;
     padding: 0 5vw max(5vh, env(safe-area-inset-bottom));
@@ -1571,7 +1571,7 @@ h1 {
 .portrait {
   display: block;
   aspect-ratio: 1;
-  background-image: url(caps.webp);
+  background-image: url(kadro.webp);
   background-size: 500% 200%;
   border-radius: 6px;
   box-shadow: inset 0 0 0 1px var(--ring);
@@ -2375,4 +2375,47 @@ h1 {
   #regular .teams {
     margin: 4px 0;
   }
+}
+#home .mode #normal.active {
+  background: #ffbd48;
+  color: #121f27;
+  font-weight: 1000;
+  font-size: clamp(11px, 1.6vw, 15px);
+  padding: 7px 10px;
+  box-shadow: inset 0 -3px 0 #bc7729;
+}
+#home .mode {
+  align-items: stretch;
+}
+#home .mode #missionSetup {
+  background: #132b36;
+  color: white;
+}
+#home .mode #profileBtn {
+  margin-left: auto;
+}
+#identity #resetPortrait {
+  grid-column: 2;
+  grid-row: 3;
+}
+@media (max-width: 720px) {
+  #home .mode #normal.active {
+    font-size: 10px;
+    padding: 4px;
+  }
+}
+#ammo::before {
+  display: block;
+  content: attr(data-weapon);
+  font-size: 10px;
+  color: #ffd78c;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+#packTabs button.on {
+  background: #ffc55a;
+  color: #081519;
+}
+#hands {
+  width: min(58vh, 65vw);
 }

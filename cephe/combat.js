@@ -107,7 +107,11 @@ function showReport(data) {
         "strong",
         colors[s] +
           "   " +
-          (objective ? (scores[s] ? "KAZANDI" : "") : scores[s]),
+          (objective
+            ? scores[s]
+              ? "KAZANDI"
+              : ""
+            : scores[s] + (mode === "T" ? " bölge puanı" : " eleme")),
         part,
       );
       node(
@@ -287,6 +291,16 @@ function explode(b) {
   for (let q of Object.values(team)) {
     if (!enemies(b.owner, q) || q.wait || !q.hp) continue;
     let range = Math.hypot(dist(q, b), groundAt(q) + 0.8 - b.y);
+    if (b.id < 0) {
+      if (range < 4.2 && clear(b, q))
+        damage(
+          b.owner,
+          q,
+          Math.round(72 * (1 - Math.max(0, range - 0.9) / 3.4)),
+          "Havai Fişek",
+        );
+      continue;
+    }
     if (range < 6 && clear(b, q))
       damage(b.owner, q, Math.round(Math.min(120, 25 * (6 - range))), "Bomba");
   }
@@ -294,6 +308,34 @@ function explode(b) {
 function advanceBomb(b, t) {
   let x = b.x + b.vx * t,
     z = b.z + b.vz * t;
+  if (b.id < 0) {
+    const y = b.y + b.vy * t,
+      roof = under(x, z);
+    if (
+      !free(x, z, 0.12) ||
+      y <= elevation(x, z) + 0.15 ||
+      (roof && y >= roof.y - 0.1)
+    ) {
+      b.fuse = 0;
+      return;
+    }
+    b.x = x;
+    b.z = z;
+    b.y = y;
+    b.vy -= 2 * t;
+    if (
+      Object.values(team).some(
+        (q) =>
+          q.hp &&
+          !q.wait &&
+          enemies(b.owner, q) &&
+          dist(q, b) < 0.64 &&
+          Math.abs(groundAt(q) + 1 - b.y) < 1.05,
+      )
+    )
+      b.fuse = 0;
+    return;
+  }
   if (free(x, b.z, 0.1)) b.x = x;
   else b.vx *= -0.41;
   if (free(b.x, z, 0.1)) b.z = z;
@@ -345,7 +387,8 @@ function combatTick(dt) {
     }
     flames = flames.filter((b) => (b.ttl -= dt) > 0);
     grenades = grenades.filter((b) => {
-      for (let t = dt; t > 0; t -= 0.016) advanceBomb(b, Math.min(0.016, t));
+      for (let t = dt; t > 0 && b.fuse > 0; t -= 0.016)
+        advanceBomb(b, Math.min(0.016, t));
       b.fuse -= dt;
       if (b.fuse > 0) return true;
       explode(b);
@@ -515,6 +558,16 @@ function fieldOverlay() {
   for (let b of grenades) {
     let v = project(b, b.y);
     if (!v || !clear(me, b)) continue;
+    if (b.id < 0) {
+      g.fillStyle = "#fffdd3";
+      g.shadowBlur = 14;
+      g.shadowColor = "#ff5912";
+      g.beginPath();
+      g.arc(v.x, v.y, Math.max(4, (scale * 0.13) / v.d), 0, 2 * pi);
+      g.fill();
+      g.shadowBlur = 0;
+      continue;
+    }
     let radius = Math.max(5, (scale * 0.115) / v.d);
     g.beginPath();
     g.arc(v.x, v.y, radius, 0, pi * 2);
@@ -530,6 +583,29 @@ function fieldOverlay() {
     let progress = 1 - b.ttl / 0.62,
       size = Math.min(W * 0.8, (scale * (0.65 + progress * 3.6)) / v.d);
     g.globalAlpha = 1 - progress;
+    if (b.id < 0) {
+      g.save();
+      g.globalCompositeOperation = "lighter";
+      g.lineWidth = 2;
+      for (let j = 0; j < 58; j++) {
+        let angle = j * 2.4,
+          ray = size * (0.45 + (0.54 * (j % 9)) / 8),
+          dx = cos(angle) * ray,
+          dy = sin(angle) * ray + size * progress * 0.29;
+        g.strokeStyle = ["#ff3a49", "#ffc526", "#18ddff", "#dd40ff", "#80ff77"][
+          j % 5
+        ];
+        g.beginPath();
+        g.moveTo(v.x + dx * 0.66, v.y + dy * 0.66);
+        g.lineTo(v.x + dx, v.y + dy);
+        g.stroke();
+        g.fillStyle = "#fff6b4";
+        g.fillRect(v.x + dx, v.y + dy, 3, 3);
+      }
+      g.restore();
+      g.globalAlpha = 1;
+      continue;
+    }
     let glow = g.createRadialGradient(v.x, v.y, 0, v.x, v.y, size);
     for (let [stop, color] of [
       [0, "#fffdda"],

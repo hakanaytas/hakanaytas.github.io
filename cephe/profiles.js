@@ -1,17 +1,4 @@
 const profiles = (() => {
-  const names = [
-    "Nusret",
-    "İlber Ortaylı",
-    "Nur Yerlitaş",
-    "Fatih Terim",
-    "CZN Burak",
-    "Yusuf Dikeç",
-    "Mahmut Tuncer",
-    "Köksal Baba",
-    "Aykut Elmas",
-    "Yılmaz Vural",
-    "Fotoğrafım",
-  ];
   const borders = ["#ffbe48", "#73caff", "#fc7385", "#68e6ba", "#cba8ff"];
   const store = "baskin.portrait.v1";
   const valid = (n) => Number.isInteger(n) && n >= 0 && n < 55;
@@ -37,29 +24,29 @@ const profiles = (() => {
       el.style.backgroundSize = "cover";
       el.style.backgroundPosition = "center";
     } else {
-      if (idx === 10) idx = 0;
-      el.style.backgroundImage = "";
-      el.style.backgroundSize = "";
-      el.style.backgroundPosition =
-        (idx % 5) * 25 + "% " + (idx >= 5 ? 100 : 0) + "%";
+      agentPaint(el, Number(el.dataset.agent) || 0);
     }
     return el;
   }
+  function agentPaint(el, j) {
+    let special = j === 0 || j === 13;
+    el.style.backgroundImage = special ? "url(ikili.webp)" : "url(kadro.webp)";
+    el.style.backgroundSize = special ? "200% 100%" : "500% 300%";
+    el.style.backgroundPosition = special
+      ? j
+        ? "100% 0"
+        : "0 0"
+      : (j % 5) * 25 + "% " + Math.floor(j / 5) * 50 + "%";
+  }
   function icon(n, id) {
-    return paint(
-      document.createElement("div"),
-      n,
-      id === uid ? saved.photo : remote.get(id),
-    );
+    const el = document.createElement("div");
+    el.dataset.agent =
+      id === uid ? agentId : (team[id]?.agent ?? live[id]?.j ?? 1);
+    return paint(el, n, id === uid ? saved.photo : remote.get(id));
   }
   function code(p) {
     if (p.id === uid) return saved.i;
-    if (p.bot) {
-      const i = Object.values(team)
-        .filter((q) => q.bot)
-        .findIndex((q) => q.id === p.id);
-      return (i + 1 + (saved.i % 11)) % 10;
-    }
+    if (p.bot) return 0;
     const n = live[p.id]?.i;
     return valid(n) ? n : 0;
   }
@@ -69,29 +56,22 @@ const profiles = (() => {
     $("profileBtn").replaceChildren(icon(saved.i, uid), nick, "✎");
   }
   function render() {
+    const j = assigned($("nick").value);
+    $("facePreview").dataset.agent = j;
     paint($("facePreview"), draft.i, draft.photo);
-    $("faceName").textContent = names[draft.i % 11];
-    for (const [j, btn] of [...$("portraits").children].entries())
-      btn.setAttribute("aria-pressed", j === draft.i % 11);
-    for (const [j, btn] of [...$("frames").children].entries())
-      btn.setAttribute("aria-pressed", j === Math.floor(draft.i / 11));
+    $("faceName").textContent = agents[j][0];
+    for (const [i, b] of [...$("frames").children].entries())
+      b.setAttribute("aria-pressed", i === Math.floor(draft.i / 11));
     $("photoZoom").hidden = !bitmap || draft.i % 11 !== 10;
+    $("resetPortrait").hidden = draft.i % 11 !== 10;
     $("profileHelp").textContent =
-      draft.i % 11 === 10
-        ? "Kadraj için önizlemeyi sürükle. Küçük profil fotoğrafın odadaki oyunculara görünür."
-        : "Adın ve portren bu cihazda kaydedilir ve odadaki oyunculara görünür.";
+      "Adın ajanını belirler. Özel fotoğrafın varsa skor sırasında o görünür.";
   }
-  for (let i = 0; i < 10; i++) {
-    const button = paint(document.createElement("button"), i);
-    button.type = "button";
-    button.title = names[i];
-    button.setAttribute("aria-label", names[i]);
-    button.onclick = () => {
-      draft.i = draft.i - (draft.i % 11) + i;
-      render();
-    };
-    $("portraits").append(button);
-  }
+  $("nick").oninput = render;
+  $("resetPortrait").onclick = () => {
+    draft = { i: Math.floor(draft.i / 11) * 11 };
+    render();
+  };
   borders.forEach((color, i) => {
     const btn = document.createElement("button");
     btn.type = "button";
@@ -249,6 +229,7 @@ const profiles = (() => {
     return msg;
   }
   function read(id, v) {
+    if (v.j !== -1 && typeof v.n === "string") v.j = assigned(v.n);
     if (Array.isArray(v.m))
       [v.x, v.z, v.a, v.cmd, v.u, v.r, v.life, v.y, v.shot] = v.m;
     if (id === uid || !Array.isArray(v.h) || v.i % 11 !== 10 || remote.has(id))
@@ -285,25 +266,34 @@ const profiles = (() => {
   }
   const portraits = new Image(),
     pics = new Map();
-  portraits.src = "caps.webp";
+  portraits.src = "kadro.webp";
+  const duo = new Image();
+  duo.src = "ikili.webp";
   function draw(g, p, x, y, w) {
-    const idx = code(p) % 11,
+    const j = agentIndex(p.agent),
       src = p.id === uid ? saved.photo : remote.get(p.id);
-    if (idx === 10 && src) {
+    if (code(p) % 11 === 10 && src) {
       if (!pics.has(src)) {
-        let im = new Image();
+        const im = new Image();
         im.src = src;
         pics.set(src, im);
       }
-      const im = pics.get(src);
-      if (im.naturalWidth) g.drawImage(im, x, y, w, w);
-    } else if (portraits.naturalWidth)
+      if (pics.get(src).naturalWidth) {
+        g.drawImage(pics.get(src), x, y, w, w);
+        return;
+      }
+    }
+    const special = j === 0 || j === 13,
+      im = special ? duo : portraits,
+      sw = im.width / (special ? 2 : 5),
+      sh = im.height / (special ? 1 : 3);
+    if (im.naturalWidth)
       g.drawImage(
-        portraits,
-        (idx % 5) * 128,
-        idx >= 5 ? 128 : 0,
-        128,
-        128,
+        im,
+        special ? (j ? sw : 0) : (j % 5) * sw,
+        special ? 0 : Math.floor(j / 5) * sh,
+        sw,
+        sh,
         x,
         y,
         w,

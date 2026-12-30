@@ -123,7 +123,7 @@ async function browse() {
           let rows = Object.entries(snap.val() || {})
             .filter(
               ([id, v]) =>
-                ["5", "6"].includes(id[1]) &&
+                ["7", "8"].includes(id[1]) &&
                 Number.isInteger(v.m) &&
                 v.m >= 0 &&
                 v.m < 4 &&
@@ -144,7 +144,7 @@ async function browse() {
             el.className = "room";
             el.innerHTML =
               '<div class="pan"></div><div><small></small><strong></strong></div><div></div><b></b>';
-            const mapIndex = v.m + (id[1] === "6" ? 4 : 0);
+            const mapIndex = v.m + (id[1] === "8" ? 4 : 0);
             city(el.firstChild, mapIndex);
             el.querySelector("small").textContent =
               (v.s ? "MAÇTA" : "BEKLİYOR") + " • " + modes[roomMode(id)][0];
@@ -225,7 +225,7 @@ async function connect() {
   host = !$("code").value.trim();
   let id = host
     ? (config.site ? "B" : "T") +
-      (mi < 4 ? "5" : "6") +
+      (mi < 4 ? "7" : "8") +
       mode +
       Array.from(
         crypto.getRandomValues(new Uint8Array(6)),
@@ -233,7 +233,7 @@ async function connect() {
       ).join("")
     : $("code").value.trim().toUpperCase();
   if (!/^[A-Z0-9]{9}$/.test(id)) throw Error("9 karakterli oda kodunu gir.");
-  if (!["5", "6"].includes(id[1]))
+  if (!["7", "8"].includes(id[1]))
     throw Error("Oda sürümü farklı. Yeni bir oda kurun.");
   uid = await login();
   room = db.ref("rooms/" + id);
@@ -268,7 +268,7 @@ async function connect() {
     ownerId = data.u;
     config = data.config;
     mode = roomMode(id);
-    mi = config.mi + (id[1] === "6" ? 4 : 0);
+    mi = config.mi + (id[1] === "8" ? 4 : 0);
     config.mi = mi;
     menuAudio.update();
   }

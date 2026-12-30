@@ -1,19 +1,27 @@
 const guns = [
-  ["MPT-76", 30, 0.115, 19, "Dengeli • Otomatik"],
-  ["AK-47", 30, 0.134, 23, "Güçlü • Otomatik"],
-  ["AWP", 8, 0.76, 62, "Dürbünlü • Ağır"],
-  ["MP5", 40, 0.08, 15, "Seri • Hafif"],
-  ["Yıldırım", 32, 0.103, 18, "Hızlı tüfek"],
-  ["Akıntı", 36, 0.071, 14, "Hafif makineli"],
-  ["Ufuk", 12, 0.37, 34, "Dürbünlü tüfek"],
-  ["Kor", 25, 0.145, 26, "Ağır tüfek"],
-  ["Boran", 60, 0.128, 18, "Destek"],
-  ["Ayaz", 14, 0.204, 31, "Ağır tabanca"],
-  ["Gece", 5, 1.1, 75, "Keskin nişancı"],
-  ["Kıyam", 8, 0.71, 56, "Yakın mesafe"],
+  ["Poyraz 9", 15, 0.215, 26, "Tekli"],
+  ["Gümüş", 12, 0.25, 30, "Tekli"],
+  ["Altıpatlar", 6, 0.48, 48, "Toplu"],
+  ["Kum", 9, 0.325, 36, "Ağır tabanca"],
+  ["Ceviz", 30, 0.129, 23, "Otomatik"],
+  ["Kuzgun", 30, 0.108, 19, "Karabina"],
+  ["Kalkan", 35, 0.099, 17, "Kompakt"],
+  ["Sahra", 15, 0.3, 34, "Dürbünlü"],
+  ["Çevik", 30, 0.076, 15, "Hafif"],
+  ["Zeytin", 50, 0.083, 13, "Seri"],
+  ["Kırağı", 7, 0.59, 54, "Dürbünlü"],
+  ["Çınar", 10, 0.4, 41, "Dürbünlü"],
+  ["Bozkır", 5, 0.94, 76, "Dürbünlü"],
+  ["Pars", 8, 0.66, 58, "Dürbünlü"],
+  ["Kartal", 12, 0.34, 38, "Dürbünlü"],
+  ["Ayaz", 6, 1.1, 84, "Dürbünlü"],
+  ["Atlas", 24, 0.143, 25, "Ağır otomatik"],
+  ["Tufan", 30, 0.102, 20, "Yakın mesafe"],
+  ["Demir", 70, 0.135, 20, "Destek"],
+  ["Havai Fişek", 4, 1.05, 72, "Renkli alan etkisi"],
 ];
 let mi = 0,
-  wp = preference("gun", guns.length),
+  wp = 0,
   online = false,
   nickname,
   team = {},
@@ -31,6 +39,7 @@ let mi = 0,
   last = 0,
   ending = false,
   ac,
+  tapUntil = 0,
   fire = false,
   sprint = false,
   jx = 0,
@@ -46,6 +55,13 @@ function skyRect(img, i) {
   return [(i % 2) * w + 3, Math.floor(i / 2) * h + 3, w - 6, h - 6];
 }
 function city(el, i) {
+  if (el.id !== "briefArt") {
+    el.style.backgroundImage =
+      "linear-gradient(0deg,#031426cc,transparent),url(rota20-" + i + ".webp)";
+    el.style.backgroundSize = "cover";
+    el.style.backgroundPosition = "center";
+    return;
+  }
   el.style.backgroundImage = 'url("ufuk17.webp")';
   el.style.backgroundSize = "200% 400%";
   el.style.backgroundPosition =
@@ -122,6 +138,7 @@ function pick(map, pack = Math.floor(wp / 4)) {
       pic.className = "gunpic";
       pic.style.backgroundPosition = gunPos(i);
       pic.style.backgroundImage = sheet(i);
+      pic.style.filter = finish(i);
       el.innerText += " • " + v[1] + " mermi";
       let info = document.createElement("div");
       info.className = "gunInfo";
@@ -153,7 +170,7 @@ const shell =
   !document.referrer.startsWith(location.origin + "/")
     ? window
     : window.parent;
-const gameLink = new URL("./?v=19", location.href).href;
+const gameLink = new URL("./?v=20", location.href).href;
 let entering = null;
 async function full() {
   if (entering) return entering;
@@ -346,6 +363,8 @@ function route(p, target) {
   return from;
 }
 function resetGun() {
+  tapUntil = 0;
+  $("ammo").dataset.weapon = guns[wp][0];
   ammo = guns[wp][1];
   reserve = ammo * 2;
   special = actionTime = 0;
@@ -376,8 +395,9 @@ function recruit(id, n, w, side, bot = false) {
     side,
     bot,
     agent: bot
-      ? (agentId + 1 + Object.values(team).filter((q) => q.bot).length) %
-        agents.length
+      ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14].filter(
+          (v) => v !== agentId,
+        )[Object.values(team).filter((q) => q.bot).length]
       : id === uid
         ? agentId
         : agentIndex(live[id]?.j),
@@ -400,7 +420,7 @@ function fillBots() {
     let need = 5 - Object.values(team).filter((p) => p.side === side).length;
     for (let j = side * 5; need > 0 && j < side * 5 + 5; j++) {
       if (team["bot" + j]) continue;
-      recruit("bot" + j, botNames[j], (j + mi) % guns.length, side, true);
+      recruit("bot" + j, botNames[j], (j * 3 + mi) % guns.length, side, true);
       need--;
     }
   }
@@ -483,6 +503,7 @@ async function begin(ids) {
       (q) => q !== v && dist(q, v) < 2.2 && clear(q, v, 0.4),
     );
   distanceFields.clear();
+  organize();
   briefing(mySide);
   try {
     await new Promise((r) =>
@@ -561,10 +582,10 @@ function damage(p, q, n, method = guns[p.w][0], head = false) {
   credit(p, q, n, head ? method + " • Kafa" : method);
   q.hp = Math.max(0, q.hp - n);
   if (!q.hp) {
-    if (objective) bombKills[p.side]++;
-    else if (!soloMode()) scores[p.side]++;
-    p.k++;
-    q.d++;
+    p.k = p.row.k;
+    q.d = q.row.d;
+    bombKills[p.side]++;
+    if (mode === "D") scores[p.side] = bombKills[p.side];
     dropDevice(q);
     q.respawn = REVIVE_TIME;
     p.streak = (p.streak || 0) + 1;
@@ -623,13 +644,26 @@ function shoot(p, y) {
       head = h >= 1.56;
     }
   }
+  if (p.w === 19) {
+    const angle = Math.min(0.75, Math.max(-0.75, y));
+    grenades.push({
+      id: -++nextId,
+      owner: p,
+      x: p.x,
+      y: groundAt(p) + 1.42,
+      z: p.z,
+      vx: -sin(p.a) * 32 * cos(angle),
+      vz: -cos(p.a) * 32 * cos(angle),
+      vy: 32 * sin(angle),
+      fuse: 1.25,
+    });
+    return;
+  }
   if (target) {
     const power =
-      p.w === 11
-        ? Math.max(0.08, 1 - Math.max(0, len - 4) / 12)
-        : [3, 5, 9].includes(p.w)
-          ? Math.max(0.6, 1 - Math.max(0, len - 15) * 0.02)
-          : 1;
+      p.w < 4 || [8, 9, 17].includes(p.w)
+        ? Math.max(0.6, 1 - Math.max(0, len - 15) * 0.02)
+        : 1;
     damage(
       p,
       target,
@@ -706,9 +740,12 @@ function frame(t) {
         loading = 0;
         audio(0.1, 0.1);
       }
-    } else if (fire && me.cd <= 0 && actionTime <= 0) {
-      if (ammo) shoot(me, pitch);
-      else {
+    } else if ((fire || t < tapUntil) && me.cd <= 0 && actionTime <= 0) {
+      tapUntil = 0;
+      if (ammo) {
+        shoot(me, pitch);
+        if (wp < 4) fire = false;
+      } else {
         reloadGun();
         fire = false;
       }
@@ -735,7 +772,7 @@ function hudUpdate() {
   let seconds = Math.ceil(left);
   $("timer").textContent =
     Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
-  const shown = objective ? bombKills : scores;
+  const shown = bombKills;
   $("blue").textContent = shown[0];
   $("red").textContent = shown[1];
   $("mySide").textContent =
@@ -762,7 +799,7 @@ function hudUpdate() {
     $("guard").textContent = "KORUMA  " + me.immune.toFixed(1) + " sn";
   $("status").style.setProperty("--hp", me.hp + "%");
   $("status").innerText = "✚ " + me.hp;
-  $("ammo").innerText = ammo + " / " + reserve;
+  $("ammo").textContent = ammo + " / " + reserve;
   $("bombCount").textContent = me.frags ?? 3;
   $("fragInfo").textContent = "G · " + (me.frags ?? 3);
   $("grenade").classList.toggle("empty", me.frags === 0);
@@ -855,7 +892,7 @@ function scoreBoard() {
           ? side
             ? "6 – 10"
             : "1 – 5"
-          : colors[side] + " · " + (objective ? bombKills[side] : scores[side]),
+          : colors[side] + " · " + bombKills[side],
         "Rütbe",
         "E",
         "Ö",
@@ -887,7 +924,7 @@ function stopGame(reason) {
   if (!playing || (choosing && !reason)) return;
   if (reason) {
     $("picker").close();
-    $("agentSelect").close();
+
     choosing = false;
   }
   if (reason) {
@@ -924,6 +961,7 @@ function stopGame(reason) {
   jx = jz = 0;
   $("pad").firstElementChild.style.transform = "none";
   paused = true;
+  tapUntil = 0;
   fire = false;
   document.exitPointerLock?.();
   $("heading").textContent =
@@ -1015,6 +1053,7 @@ onpointerdown = (e) => {
   if (e.pointerType === "mouse" && !el.closest(".touchKey")) {
     if (e.button === 2) return scope();
     if (!document.pointerLockElement) render.domElement.requestPointerLock?.();
+    if (wp < 4 && !loading) tapUntil = performance.now() + 135;
     fire = true;
     return;
   }
@@ -1026,7 +1065,10 @@ onpointerdown = (e) => {
         : id === "pad" || controlLayout.moveArea(x)
           ? "move"
           : "look";
-  if (type === "fire") fire = true;
+  if (type === "fire") {
+    if (wp < 4 && !loading) tapUntil = performance.now() + 135;
+    fire = true;
+  }
   if (type === "run") sprint = true;
   pointers[e.pointerId] = { type, x, y };
   el.setPointerCapture(e.pointerId);
