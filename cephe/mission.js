@@ -52,12 +52,13 @@ function syncMode() {
   $("missionSetup").textContent = online
     ? mode === "X"
       ? "A / B"
-      : $("siteChoice").value || "↻"
+      : "SERBEST"
     : ($("role").selectedIndex ? "KALE" : "AKIN") + " ›";
 }
 function bombSettings(k) {
   pendingMode = k;
   $("roleLabel").hidden = online;
+  $("missionName").textContent = k === "B" ? "Serbest kurulum" : "Çift Hedef";
   $("singleTarget").hidden = k === "X";
   $("dualText").hidden = k !== "X";
   panel("mission");
@@ -115,13 +116,85 @@ function updateRoster() {
     }
   }
 }
+// The host owns the single device. Never send the carrier's live coordinates
+// in the objective packet. Only team-mates get a marker before deployment.
+const freeBomb = () => mode === "B";
+let botPlant = null;
+function giveDevice(p) {
+  const o = objective;
+  o.carrier = p.id;
+  o.dropped = false;
+  o.actor = "";
+  o.progress = 0;
+  p.goal = null;
+  p.path = 0;
+  p.flank = null;
+  if (p.bot) {
+    const area = grid.filter(
+      (v) =>
+        v.edges.length >= 6 &&
+        dist(v, baseAt(0)) > 17 &&
+        dist(v, baseAt(1)) > 12 &&
+        dist(v, p) > 6 &&
+        Math.abs(v.z) < 15,
+    );
+    botPlant = area[Math.floor(Math.random() * area.length)] || sites[0];
+  }
+}
+function dropDevice(p) {
+  if (
+    !host ||
+    !freeBomb() ||
+    !objective ||
+    objective.armed ||
+    objective.carrier !== p.id
+  )
+    return;
+  Object.assign(objective, {
+    carrier: "",
+    actor: "",
+    progress: 0,
+    dropped: true,
+    x: p.x,
+    z: p.z,
+  });
+  botPlant = null;
+}
+function deviceStep() {
+  const o = objective;
+  if (!freeBomb() || o.armed) return;
+  const holder = team[o.carrier];
+  if (holder?.hp && !holder.wait) return;
+  if (holder) dropDevice(holder);
+  const teamReady = Object.values(team).filter(
+    (p) => p.side === 0 && p.hp && !p.wait,
+  );
+  if (o.dropped) {
+    const next = teamReady
+      .filter((p) => dist(p, o) < 1.65 && clear(p, o))
+      .sort(
+        (a, b) => Number(a.bot) - Number(b.bot) || dist(a, o) - dist(b, o),
+      )[0];
+    if (next) giveDevice(next);
+  } else if (teamReady.length)
+    giveDevice(teamReady[Math.floor(Math.random() * teamReady.length)]);
+}
+function mobileGoal(p, slot) {
+  const o = objective;
+  if (o.armed) return o;
+  if (p.side === 1) return sites[slot % 2];
+  if (o.dropped) return o;
+  if (p.id === o.carrier) return botPlant || sites[slot % 2];
+  return team[o.carrier] || sites[slot % 2];
+}
 function setupSite() {
-  const target = sites.find((s) => s.name === config.site);
-  const v = target;
+  const v = sites.find((s) => s.name === config.site);
   objective = {
-    name: config.site,
-    x: v.x,
-    z: v.z,
+    name: freeBomb() ? "◆" : v.name,
+    x: freeBomb() ? 0 : v.x,
+    z: freeBomb() ? 0 : v.z,
+    carrier: "",
+    dropped: false,
     armed: false,
     actor: "",
     progress: 0,
@@ -143,11 +216,23 @@ function usingSite() {
   );
 }
 function atSite(p) {
+  if (freeBomb() && !objective.armed)
+    return !!(
+      p.hp &&
+      !p.wait &&
+      p.id === objective.carrier &&
+      free(p.x, p.z, 0.35)
+    );
   const dest = targetFor(p);
   return p.hp && !p.wait && dist(p, dest) <= 2.65 && clear(p, dest);
 }
 function eligible(p) {
   if (!atSite(p) || p.side !== Number(objective.armed)) return false;
+  if (freeBomb() && !objective.armed) {
+    if (p.bot)
+      return !!(botPlant && dist(p, botPlant) < 1.65 && clear(p, botPlant));
+    if (objective.actor === p.id && dist(p, objective) > 0.55) return false;
+  }
   if (p.bot) return true;
   if (p === me) return usingSite();
   let v = live[p.id];
@@ -165,14 +250,20 @@ function tickSite(elapsed) {
     return o.armed
       ? finishSite(0, "Bomba patladı")
       : finishSite(1, "Süre doldu • Bölge korundu");
+  deviceStep();
   let actor = team[o.actor];
   if (actor && dualOpen() && targetFor(actor).name !== o.name) actor = null;
   if (!actor || !eligible(actor)) {
     o.progress = 0;
+    o.actor = "";
     actor = Object.values(team)
       .filter(eligible)
       .sort((a, b) => Number(a.bot) - Number(b.bot))[0];
     o.actor = actor?.id || "";
+    if (actor && freeBomb() && !o.armed) {
+      o.x = actor.x;
+      o.z = actor.z;
+    }
     if (actor && dualOpen()) {
       let v = targetFor(actor);
       o.name = v.name;
@@ -185,6 +276,14 @@ function tickSite(elapsed) {
   if (o.progress < 1 - 1e-8) return;
   if (o.armed) return finishSite(1, actor.n + " bombayı imha etti");
   o.armed = true;
+  o.carrier = "";
+  o.dropped = false;
+  for (const p of Object.values(team)) {
+    p.flank = null;
+    p.goal = null;
+    p.path = 0;
+  }
+  stopUse();
   o.actor = "";
   o.progress = 0;
   o.planter = actor.n;
@@ -213,9 +312,24 @@ function updateTask() {
         " · " +
         Math.round(dist(me, targetFor(me))) +
         " m");
+  if (freeBomb() && !o.armed) {
+    const carrier = team[o.carrier];
+    $("task").textContent =
+      me.side === 1
+        ? "KALE • Kurulumu engelle"
+        : o.dropped
+          ? "◆ Bombayı al · " + Math.round(dist(me, o)) + " m"
+          : !carrier
+            ? "Bomba dağıtılıyor"
+            : actor
+              ? "◆ " + actor.n + " kuruyor • %" + Math.floor(o.progress * 100)
+              : o.carrier === me.id
+                ? "◆ Bomba sende • Dur ve kur"
+                : "◆ " + carrier.n + " • Koru";
+  }
   $("task").classList.toggle("armed", o.armed);
   let button = $("interact");
-  button.hidden = !working || !atSite(me);
+  button.hidden = !me.hp || choosing || !working || !atSite(me);
   if (!button.hidden && !actor && $("hud").classList.contains("hideKeys"))
     $("task").textContent = action + " • E BASILI TUT";
   button.textContent =
@@ -229,6 +343,19 @@ function updateTask() {
   }
 }
 function radarSite(g) {
+  if (freeBomb() && !objective.armed) {
+    if (me.side !== 0) return;
+    const loc = objective.dropped ? objective : team[objective.carrier];
+    if (!loc) return;
+    g.save();
+    g.translate(loc.x, loc.z);
+    g.rotate(Math.PI / 4);
+    g.lineWidth = 0.9;
+    g.strokeStyle = "#ffe376";
+    g.strokeRect(-2, -2, 4, 4);
+    g.restore();
+    return;
+  }
   if (dualOpen()) {
     for (let s of sites) zoneIcon(g, s);
     return;
@@ -246,6 +373,17 @@ function radarSite(g) {
   g.restore();
 }
 function drawSite(g, project, tag, scale, o = objective) {
+  if (freeBomb() && !o.armed) {
+    if (me.side !== 0 || o.carrier === me.id) return;
+    if (!o.dropped) {
+      const p = team[o.carrier];
+      if (p) {
+        const pos = project(p, groundAt(p) + 2.6);
+        if (pos) tag(pos, "◆ BOMBA", "#ffca53");
+      }
+      return;
+    }
+  }
   const v = project(o, groundAt(o) + 0.45);
   if (!v) return;
   const color = o.armed ? "#ff7259" : "#ffd057",
@@ -264,7 +402,10 @@ function drawSite(g, project, tag, scale, o = objective) {
   g.restore();
   tag(
     { ...v, y: v.y - w * 0.3 - 4 },
-    o.name + "  •  " + Math.round(dist(me, o)) + " m",
+    (freeBomb() ? (o.armed ? "BOMBA" : "AL") : o.name) +
+      "  •  " +
+      Math.round(dist(me, o)) +
+      " m",
     color,
   );
 }

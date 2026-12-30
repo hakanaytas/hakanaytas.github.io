@@ -853,7 +853,8 @@ h1 {
 #linkBox button {
   margin: 3px 0;
 }
-#hud.fallen:not(.editing) > :not(#clock, #mySide, #pause, #revive, #task) {
+#hud.fallen:not(.editing)
+  > :not(#clock, #mySide, #pause, #revive, #task, #feed) {
   display: none !important;
 }
 #revive {
@@ -2278,5 +2279,100 @@ h1 {
 @media (orientation: portrait) {
   #blueprint {
     width: min(87vw, 47vh);
+  }
+}
+#hud #mySide,
+#hud #clock {
+  pointer-events: auto;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+#hud #mySide {
+  white-space: pre;
+  background: #051421ee;
+  font-size: 11px;
+  letter-spacing: 0.01em;
+}
+#hud.fallen #mySide,
+#hud.fallen #feed {
+  display: block !important;
+}
+#hud #feed {
+  top: clamp(59px, 17vh, 116px);
+  right: 2%;
+  font: 700 clamp(10px, 1.34vw, 14px) Arial;
+  pointer-events: none;
+}
+.kill {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 3px 0 0 auto;
+  padding: 5px 7px;
+  width: max-content;
+  background: #061322ed;
+  border-right: 2px solid #85959e;
+  border-radius: 3px;
+}
+.kill.killer {
+  border-color: #ffd67e;
+}
+.kill.victim {
+  border-color: #ff6865;
+}
+.kill span,
+.line span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.kill span {
+  max-width: 12vw;
+}
+.kill .method {
+  color: #ffda99;
+  font-size: 0.87em;
+}
+#result:not(.final) {
+  width: min(94vw, 820px);
+}
+#regular .teams > div {
+  letter-spacing: 0;
+  white-space: normal;
+}
+#regular .line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22% repeat(4, 9%);
+  text-align: center;
+  align-items: center;
+  min-height: 24px;
+  font: 600 clamp(10px, 1.55vw, 14px) Arial;
+  border-bottom: 1px solid #ffffff12;
+  color: #dce4ec;
+}
+#regular .line span:first-child {
+  text-align: left;
+  padding-left: 3px;
+}
+#regular .line.columns {
+  color: inherit;
+  font-weight: 900;
+}
+#regular .line.mine {
+  background: #ffba4920;
+  color: #ffe4a2;
+}
+#regular .line.down {
+  opacity: 0.67;
+}
+#regular small {
+  letter-spacing: 0.03em;
+}
+@media (max-height: 376px) {
+  #regular .line {
+    min-height: 19px;
+  }
+  #regular .teams {
+    margin: 4px 0;
   }
 }

@@ -148,13 +148,52 @@ function pick(map, pack = Math.floor(wp / 4)) {
 }
 $("choose").onclick = () => pick(true);
 
+const shell =
+  window.parent === window ||
+  !document.referrer.startsWith(location.origin + "/")
+    ? window
+    : window.parent;
+const gameLink = new URL("./?v=19", location.href).href;
+let entering = null;
 async function full() {
+  if (entering) return entering;
+  entering = (async () => {
+    const doc = shell.document;
+    try {
+      if (
+        !doc.fullscreenElement &&
+        !shell.matchMedia("(display-mode: fullscreen)").matches
+      )
+        await doc.documentElement.requestFullscreen({ navigationUI: "hide" });
+    } catch {}
+    try {
+      await shell.screen.orientation.lock("landscape");
+    } catch {}
+  })();
   try {
-    if (!document.fullscreenElement)
-      await document.documentElement.requestFullscreen();
-    await screen.orientation.lock("landscape");
+    await entering;
+  } finally {
+    entering = null;
+  }
+}
+async function leaveScreen() {
+  try {
+    shell.screen.orientation.unlock();
+  } catch {}
+  try {
+    if (shell.document.fullscreenElement) await shell.document.exitFullscreen();
   } catch {}
 }
+function toggleScreen() {
+  if (shell.document.fullscreenElement) leaveScreen();
+  else full();
+}
+function firstTap(e) {
+  if (!e.isTrusted) return;
+  document.removeEventListener("click", firstTap, true);
+  if (!e.target.closest('[aria-label="Tam ekran"]')) full();
+}
+document.addEventListener("click", firstTap, true);
 $("start").onclick = startMatch;
 async function startMatch() {
   const opening = full();
@@ -167,9 +206,7 @@ async function startMatch() {
     open: $("privacy").value === "open",
     min: +$("mins").value,
     mode: "5v5",
-    ...(bombMode
-      ? { site: $("siteChoice").value || (Math.random() < 0.5 ? "A" : "B") }
-      : {}),
+    ...(bombMode ? { site: "A" } : {}),
     diff: $("level").selectedIndex,
   };
   warn(online ? "Firebase bağlantısı kuruluyor…" : "Harita hazırlanıyor…");
@@ -201,8 +238,9 @@ async function exit() {
       new Promise((r) => setTimeout(r, 450)),
     ]);
   }
-  location.replace(location.href.split("#")[0]);
-  location.reload();
+  await leaveScreen();
+  shell.history.replaceState(null, "", gameLink);
+  shell.location.reload();
 }
 for (let id of ["lobby", "result"]) $(id).oncancel = (e) => e.preventDefault();
 function audio(vol, dur, freq) {
@@ -315,7 +353,8 @@ function resetGun() {
   zoom = false;
   $("scope").classList.remove("on");
 }
-let scores = [0, 0];
+let scores = [0, 0],
+  bombKills = [0, 0];
 const colors = ["AKIN", "KALE"],
   botNames = [
     "Alaz",
@@ -398,8 +437,7 @@ function spawn(p) {
       p.z = spot.z;
     }
   }
-  const goal =
-    sites[mode === "B" ? Number(config.site === "B") : Number(p.x > 0)];
+  const goal = sites[Number(p.x > 0)];
   const facing = soloMode() ? { x: 0, z: 0 } : route(p, goal);
   p.a = Math.atan2(p.x - facing.x, p.z - facing.z);
   p.goal = null;
@@ -523,14 +561,29 @@ function damage(p, q, n, method = guns[p.w][0], head = false) {
   credit(p, q, n, head ? method + " • Kafa" : method);
   q.hp = Math.max(0, q.hp - n);
   if (!q.hp) {
-    if (!objective && !soloMode()) scores[p.side]++;
+    if (objective) bombKills[p.side]++;
+    else if (!soloMode()) scores[p.side]++;
     p.k++;
     q.d++;
+    dropDevice(q);
     q.respawn = REVIVE_TIME;
     p.streak = (p.streak || 0) + 1;
     if (head) p.row.heads++;
     p.row.best = Math.max(p.streak, p.row.best);
-    announce((killEvent = [++eventNo, p.n, q.n, p.streak, head, p.id]));
+    killEvent = [
+      ++eventNo,
+      p.n,
+      q.n,
+      p.streak,
+      head,
+      p.id,
+      method,
+      q.id,
+      p.side,
+    ];
+    recentKills.push(killEvent);
+    if (recentKills.length > 3) recentKills.shift();
+    announce(killEvent);
   }
 }
 function shoot(p, y) {
@@ -682,13 +735,20 @@ function hudUpdate() {
   let seconds = Math.ceil(left);
   $("timer").textContent =
     Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
-  $("blue").textContent = scores[0];
-  $("red").textContent = scores[1];
-  $("mySide").textContent = colors[me.side] + " • " + me.k + " ✦";
+  const shown = objective ? bombKills : scores;
+  $("blue").textContent = shown[0];
+  $("red").textContent = shown[1];
+  $("mySide").textContent =
+    (soloMode() ? "TEK" : colors[me.side]) +
+    " · " +
+    rankName(me) +
+    "   " +
+    me.k +
+    " E / " +
+    me.d +
+    " Ö   ▤";
   $("mySide").className = "t" + me.side;
   if (soloMode()) {
-    $("mySide").textContent = "TEK • " + me.k + " ELEME";
-    $("mySide").className = "t0";
     $("blue").textContent = me.k;
     $("red").textContent = Math.max(
       0,
@@ -746,34 +806,81 @@ function hudUpdate() {
   g.fill();
   g.restore();
 }
+const rankName = (p) =>
+  ["Er", "Onbaşı", "Çavuş", "Teğmen", "Yüzbaşı", "Albay", "Mareşal"][
+    [0, 2, 4, 7, 10, 15, 25].filter((limit) => p.k >= limit).length - 1
+  ];
+let boardKey = "";
 function scoreBoard() {
-  if (soloMode()) {
-    $("side0").textContent = standings(Object.values(team))
-      .map((p, i) => i + 1 + ". " + p.n + "   " + p.k + "/" + p.d)
-      .join("\n");
-    $("side1").textContent = "";
-    return;
-  }
+  const rows = Object.values(team);
+  const sig =
+    JSON.stringify(
+      rows.map((p) => [
+        p.id,
+        p.n,
+        p.k,
+        p.d,
+        p.hp > 0,
+        p.row?.assist,
+        p.row?.heads,
+        p.assist,
+        p.heads,
+        p.side,
+      ]),
+    ) +
+    objective?.carrier +
+    scores;
+  if (sig === boardKey) return;
+  boardKey = sig;
+  const list = soloMode() ? standings(rows) : [];
   for (let side of [0, 1]) {
-    let roster = Object.values(team)
-      .filter((p) => p.side === side)
-      .sort((a, b) => b.k - a.k || a.d - b.d);
-    $("side" + side).textContent =
-      colors[side] +
-      "   " +
-      scores[side] +
-      "\n" +
-      roster
-        .map(
-          (p) =>
-            (p === me ? "★ " : p.bot ? "• " : "") +
-            p.n +
-            "   " +
-            p.k +
-            "/" +
-            p.d,
-        )
-        .join("\n");
+    const panel = $("side" + side);
+    panel.replaceChildren();
+    const members = soloMode()
+      ? list.slice(side * 5, side * 5 + 5)
+      : standings(rows.filter((p) => p.side === side));
+    const line = (fields, style = "") => {
+      const row = document.createElement("div");
+      row.className = "line " + style;
+      for (const label of fields) {
+        let cell = document.createElement("span");
+        cell.textContent = label;
+        row.append(cell);
+      }
+      panel.append(row);
+    };
+    line(
+      [
+        soloMode()
+          ? side
+            ? "6 – 10"
+            : "1 – 5"
+          : colors[side] + " · " + (objective ? bombKills[side] : scores[side]),
+        "Rütbe",
+        "E",
+        "Ö",
+        "A",
+        "K",
+      ],
+      "columns",
+    );
+    for (let p of members) {
+      const stat = p.row || p;
+      line(
+        [
+          (p.id === uid ? "★ " : "") +
+            (!p.hp ? "✕ " : "") +
+            (objective?.carrier === p.id && me.side === 0 ? "◆ " : "") +
+            p.n,
+          rankName(p),
+          p.k,
+          p.d,
+          stat.assist || 0,
+          stat.heads || 0,
+        ],
+        p.id === uid ? "mine" : !p.hp ? "down" : "",
+      );
+    }
   }
 }
 function stopGame(reason) {
@@ -835,6 +942,7 @@ function stopGame(reason) {
   $("result").scrollTop = 0;
 }
 $("resume").onclick = () => {
+  full();
   paused = false;
   $("result").close();
   last = performance.now();
@@ -850,6 +958,14 @@ function look(x, y) {
   pitch = Math.max(-1, Math.min(1, pitch - y * s));
 }
 onkeydown = (e) => {
+  if (e.code === "Tab" && playing && !choosing) {
+    e.preventDefault();
+    if (!e.repeat) {
+      if (paused && $("result").open) $("resume").click();
+      else stopGame();
+    }
+    return;
+  }
   if (!playing || paused || choosing) return;
   if (!me.hp && e.code !== "Escape") return;
   if (!e.repeat && e.code === "KeyG") takeAction(1);
@@ -882,6 +998,10 @@ onpointerdown = (e) => {
     id = el.closest(".touchKey")?.id || el.id,
     x = e.clientX,
     y = e.clientY;
+  if (el.closest("#clock,#mySide")) {
+    stopGame();
+    return;
+  }
   if (id === "pause" || !me.hp) return;
   if (id === "interact") {
     el.setPointerCapture(e.pointerId);
@@ -941,7 +1061,7 @@ onpointerup = onpointercancel = (e) => {
 };
 
 function openLink() {
-  $("gameURL").value = location.origin + location.pathname + "?v=18";
+  $("gameURL").value = gameLink;
   $("sendGame").hidden = !navigator.share;
   $("copyGame").textContent = "LİNKİ KOPYALA";
   panel("linkBox");

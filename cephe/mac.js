@@ -6,7 +6,10 @@ const modes = {
     "Her eleme takıma bir puan kazandırır. Süre sonunda önde olan kazanır.",
   ],
   F: ["Herkes Tek", "Takım yok. Herkes rakibin. En çok eleme yapan kazanır."],
-  B: ["Bomba", "Tek hedefi AKIN kurar, KALE savunur."],
+  B: [
+    "Bomba",
+    "Bomba rastgele bir AKIN oyuncusuna gider. Her yerde kurabilirsin. KALE kurulan bombayı imha eder.",
+  ],
   X: [
     "Çift Hedef",
     "AKIN, A veya B’ye tek düzenek kurar. KALE aktif noktaya gidip imha eder.",
@@ -24,7 +27,7 @@ const soloMode = () => mode === "F",
   deathmatch = () => mode === "F" || mode === "D";
 const enemies = (a, b) => a.id !== b.id && (soloMode() || a.side !== b.side);
 const roomMode = (id) =>
-  ["3", "4"].includes(id?.[1]) && modes[id[2]]
+  ["5", "6"].includes(id?.[1]) && modes[id[2]]
     ? id[2]
     : id?.startsWith("B")
       ? "B"
@@ -108,11 +111,30 @@ function rearm() {
   if (autoWeapon) deploy();
   else chooseEquipment(false);
 }
+const recentKills = [];
 function announce(event) {
   if (!event || event[0] <= seenEvent) return;
   seenEvent = event[0];
   const [, who, victim, streak, head, killer] = event;
-  $("feed").textContent = who + (head ? "  ⊕  " : "  ›  ") + victim;
+  const line = document.createElement("div");
+  line.className =
+    "kill" + (event[7] === uid ? " victim" : killer === uid ? " killer" : "");
+  for (const [name, cls] of [
+    [killer === uid ? "Sen · " + who : who, soloMode() ? "t0" : "t" + event[8]],
+    [event[6] + (head ? " • KAFA" : "") + " ›", "method"],
+    [
+      event[7] === uid ? "Sen · " + victim : victim,
+      soloMode() ? "t1" : "t" + (1 - event[8]),
+    ],
+  ]) {
+    let label = document.createElement("span");
+    label.className = cls;
+    label.textContent = name;
+    line.append(label);
+  }
+  $("feed").prepend(line);
+  if ($("feed").children.length > 3) $("feed").lastChild.remove();
+  setTimeout(() => line.remove(), 5200);
   const badge = {
     2: "ÇİFTE ELEME",
     3: "KELLE AVCISI",

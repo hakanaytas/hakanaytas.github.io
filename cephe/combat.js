@@ -83,8 +83,7 @@ function showReport(data) {
   if (objective)
     node(
       "p",
-      objective.name +
-        " bölgesi • " +
+      (freeBomb() ? "Serbest kurulum • " : objective.name + " bölgesi • ") +
         [objective.planter && "Kuran • " + objective.planter, objective.result]
           .filter(Boolean)
           .join(" / "),
@@ -104,7 +103,13 @@ function showReport(data) {
       let side = rows.filter((p) => p.side === s),
         sum = (k) => side.reduce((n, p) => n + p[k], 0),
         part = node("section", "", duel, "t" + s);
-      node("strong", colors[s] + "   " + scores[s], part);
+      node(
+        "strong",
+        colors[s] +
+          "   " +
+          (objective ? (scores[s] ? "KAZANDI" : "") : scores[s]),
+        part,
+      );
       node(
         "div",
         sum("k") +
@@ -137,13 +142,17 @@ function showReport(data) {
     let tr = node("tr", "", table, cls);
     for (let label of labels) node(header ? "th" : "td", label, tr);
   }
-  line(["Oyuncu", "Eleme", "Kafa", "Ölüm", "Asist", "Hasar", "Puan"], true);
+  line(
+    ["Oyuncu", "Rütbe", "Eleme", "Kafa", "Ölüm", "Asist", "Hasar", "Puan"],
+    true,
+  );
   for (let p of sorted)
     line(
       [
         (p.id === uid ? "★ " : p.bot ? "BOT · " : "") +
           p.n +
           (p.out ? " (ayrıldı)" : ""),
+        rankName(p),
         p.k,
         p.heads,
         p.d,
@@ -155,6 +164,7 @@ function showReport(data) {
       soloMode() ? "" : "t" + p.side,
     );
   let log = node("details", "", out);
+  log.open = !!objective;
   node("summary", "Eleme kaydı (" + data.log.length + ")", log);
   for (let [sec, k, v, w] of [...data.log].reverse()) {
     let entry = node("div", "", log, "event");

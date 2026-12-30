@@ -2,11 +2,11 @@
 
 **Baskın basanındır.**
 
-Hakan Aytaş • [Oyna](https://hakanaytas.github.io/cephe/?v=18)
+Hakan Aytaş • [Oyna](https://hakanaytas.github.io/cephe/?v=19)
 
 Tarayıcı tabanlı, 5’e 5 takım FPS oyunu. Klasörü bir HTTP sunucusuyla açın. WebGL bulunmadığında oyun otomatik olarak Canvas moduna geçer. Sekiz arena, üç pakette on iki silah ve üç bot zorluğu bulunur. Bölge maçında süre bittiğinde en çok takım puanı kazanan taraf galip gelir. Puanlar eşitse maç berabere biter. Dost ateşi kapalıdır.
 
-**Telefon** — Solda hareket edin, sağda sürükleyerek bakın. Büyük daire ateş eder, hedef simgesi yakınlaştırır, dairesel ok şarjör değiştirir. Tam ekran ve yatay kilit tarayıcı desteğine bağlıdır.
+**Telefon** — Solda hareket edin, sağda sürükleyerek bakın. Büyük daire ateş eder, hedef simgesi yakınlaştırır, dairesel ok şarjör değiştirir. İlk dokunuşta tam ekran ve yatay kilit istenir. Yatay kilit desteklenmezse oyun dik ekranda yana döner.
 
 **Bilgisayar** — İlk tıklama fareyi yakalar. WASD, Shift, sol ve sağ tık, R, Esc.
 
@@ -33,7 +33,9 @@ Maç sonunda takım karşılaştırması, oyuncu tablosu ve açılır eleme kayd
 
 ## Bomba modu
 
-Oda sahibi tek bir hedef seçer veya A ve B arasından rastgele seçim yaptırır. AKIN, radarın gösterdiği bölgede 3 saniye basılı tutarak bombayı kurar. KALE süre dolana kadar kurulumu engellerse kazanır. Kurulum tamamlandığında maç saati 35 saniyelik geri sayıma geçer. KALE bu sürede 5 saniye basılı tutarak imha ederse kazanır. Bomba patlarsa AKIN kazanır. Bilgisayarda E tuşunu, telefonda hedefin yakınındaki eylem düğmesini kullanın. El bombaları bu görevden bağımsızdır.
+Bomba modunda tek düzenek hazır AKIN oyuncularından birine rastgele verilir. Taşıyıcı elenirse veya odadan ayrılırsa bir AKIN oyuncusu üzerinden geçerek düzeneği alabilir. Herhangi bir yürünebilir noktada durup 3 saniye basılı tutarak kurun. Çift Hedef modunda kurulum A veya B bölgesinde yapılır. KALE süre dolana kadar kurulumu engellerse kazanır. Kurulum tamamlandığında maç saati 35 saniyelik geri sayıma geçer. KALE bu sürede 5 saniye basılı tutarak imha ederse kazanır. Bomba patlarsa AKIN kazanır. Bilgisayarda E tuşunu, telefonda hedefin yakınındaki eylem düğmesini kullanın. El bombaları bu görevden bağımsızdır.
+
+Üstteki sayaca veya rütbeye dokunarak ya da Tab tuşuyla maç tablosunu açın. Çevrimiçi oyun devam eder. Bomba ve Çift Hedef modlarında sayaç yanındaki sayılar takım elemeleridir. Kazananı görev sonucu belirler. Maç rütbesi eleme sayısına göre yükselir. Er (0), Onbaşı (2), Çavuş (4), Teğmen (7), Yüzbaşı (10), Albay (15), Mareşal (25).
 
 Profil resimleri skorun iki yanında tek sıra hâlinde görünür. Kendi portrenizin altında altın renkli bir çizgi bulunur. Elenen oyuncunun yanında yeniden doğana kadar çarpı ve kalan saniye gösterilir. İlk girişte seçilen ad o tarayıcıda saklanır. Menüdeki kalem simgesiyle değiştirebilirsiniz.
 
@@ -56,7 +58,7 @@ Harita yüklendiğinde bir kez 15 ajandan birini seçin. Ajanın görünümü ve
 
 ## Maç kuralları
 
-Bölge menüsüne dokunarak beş moddan birini seçin. Takım Ölüm Maçı takım elemelerini, Herkes Tek kişisel elemeleri sayar. Bomba tek hedeflidir. Çift Hedef’te AKIN bir düzenek için iki bölgeden birini maç içinde seçer. Bölgeye gidip 3 saniye basılı tutun. KALE'nin 35 saniyelik geri sayım bitmeden 5 saniyelik imhayı tamamlaması gerekir.
+Bölge menüsüne dokunarak beş moddan birini seçin. Takım Ölüm Maçı takım elemelerini, Herkes Tek kişisel elemeleri sayar. Bomba modunda kurulum yeri serbesttir. Çift Hedef’te AKIN bir düzenek için iki bölgeden birini maç içinde seçer. Bölgeye gidip 3 saniye basılı tutun. KALE'nin 35 saniyelik geri sayım bitmeden 5 saniyelik imhayı tamamlaması gerekir.
 
 Eleme 100, kafadan eleme 150, asist 40 kişisel puandır. Arka arkaya 2, 3, 4, 5, 7 ve 10 elemede seri unvanları görünür. Ölünce seri sıfırlanır.
 
@@ -68,4 +70,4 @@ Menü müziği ve ortama özgü sesler ilk dokunuşla başlar. Ayarlar ekranınd
 
 A ya da B çemberinde 3 saniye kalarak boş bölgeyi alın. Rakibin sahip olduğu bir bölgeyi önce tarafsız hale getirin. İki takım aynı anda çemberdeyken o bölgenin puanı ve ele geçirme süresi durur. Kontrol ettiğiniz her bölge 3 saniyede 1 takım puanı verir. Her eleme de 1 takım puanı kazandırır. Bomba modunda maçın sonucunu kurma ve imha görevi belirler.
 
-Güncellenen harita düzenlerini aynı şekilde görebilmek için tüm oyuncular v18 bağlantısını açmalıdır.
+Güncellenen harita düzenlerini aynı şekilde görebilmek için tüm oyuncular v19 bağlantısını açmalıdır.

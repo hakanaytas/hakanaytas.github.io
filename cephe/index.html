@@ -3,488 +3,57 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"
-  /><title>BASKIN • Hakan Aytaş</title
-  ><link rel="stylesheet" href="stil.css?v=18" />
+  /><title>BASKIN • Hakan Aytaş</title>
   <link rel="icon" type="image/svg+xml" href="cephe.svg" />
   <link rel="apple-touch-icon" href="cephe-180.png" />
   <meta name="apple-mobile-web-app-title" content="Baskın" /><meta
     name="description"
     content="Baskın basanındır. AKIN ve KALE ile çevrimiçi takım maçı ve bomba modu."
-  /><link rel="manifest" href="manifest.webmanifest?v=18" /><meta
+  /><link rel="manifest" href="manifest.webmanifest?v=19" /><meta
     name="theme-color"
     content="#061620"
   />
+  <style>
+    html,
+    body {
+      margin: 0;
+      inset: 0;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: #061620;
+      overscroll-behavior: none;
+    }
+    iframe {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      border: 0;
+      display: block;
+      transform-origin: 0 0;
+    }
+    @media (orientation: portrait) {
+      iframe {
+        width: 100vh;
+        width: 100dvh;
+        height: 100vw;
+        transform: translateX(100vw) rotate(90deg);
+      }
+    }
+  </style>
   <body>
-    <main id="home">
-      <header>
-        <div class="brand">
-          <svg
-            width="34"
-            height="34"
-            viewBox="0 0 36 36"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="3"
-          >
-            <path d="M4 6h28v14L18 31 4 20Z" />
-            <path d="m10 15 8-5 8 5m-16 6 8-5 8 5" />
-          </svg>
-          <div>
-            HAKAN AYTAŞ<small id="connection" aria-live="polite"
-              >BAĞLANIYOR</small
-            >
-          </div>
-        </div>
-        <button
-          id="linkBtn"
-          aria-label="Oyun bağlantısını paylaş"
-          onclick="openLink()"
-        >
-          <svg viewBox="0 0 24 24">
-            <path
-              d="M10 13a4 4 0 0 0 6 .3l4-4a4 4 0 1 0-6-6l-2 2m2 6a4 4 0 0 0-6-.3l-4 4a4 4 0 1 0 6 6l2-2"
-            /></svg
-          ><span>OYUN LİNKİ</span>
-        </button>
-        <button aria-label="Ayarlar" onclick="panel('settings')">
-          <svg viewBox="0 0 24 24">
-            <path d="M3 7h6m5 0h7M3 17h11m5 0h2" />
-            <circle cx="11" cy="7" r="2.5" />
-            <circle cx="16.5" cy="17" r="2.5" />
-          </svg>
-        </button>
-        <button
-          aria-label="Tam ekran"
-          onclick="
-            if (document.fullscreenElement) document.exitFullscreen();
-            else full();
-          "
-        >
-          <svg viewBox="0 0 24 24">
-            <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" />
-          </svg>
-        </button>
-      </header>
-      <section>
-        <div class="eyebrow">Baskın basanındır.</div>
-        <h1>BASKIN</h1>
-        <div class="tabs">
-          <button id="solo" class="on">BOT MAÇI</button
-          ><button onclick="browse()" id="list">AKTİF ODALAR</button
-          ><button id="friends">ODA KUR</button>
-        </div>
-        <div class="mode">
-          <button id="normal" onclick="modeMenu()"></button
-          ><button id="missionSetup" hidden>HEDEF</button><i></i
-          ><button id="profileBtn" aria-label="Profili düzenle"></button>
-        </div>
-        <div class="row">
-          <button id="choose">
-            <div class="pan" id="district"></div>
-            <small id="place"></small><b id="mapname"></b></button
-          ><button id="difficulty" onclick="panel('settings')">
-            <small id="diffLabel">BOTLAR</small
-            ><b id="difficultyName"></b></button
-          ><button onclick="panel('settings')">
-            <small>SÜRE</small><b id="duration"></b>
-          </button>
-        </div>
-        <div id="online" hidden>
-          <select id="privacy">
-            <option value="open">Herkese açık</option>
-            <option value="private">Özel oda</option>
-          </select>
-          <input id="code" maxlength="9" placeholder="Kod (isteğe bağlı)" />
-        </div>
-        <button class="gold" id="start">MAÇA BAŞLA <span>❯❯</span></button>
-        <div id="notice"></div>
-      </section>
-    </main>
-    <dialog id="ruleMenu">
-      <h2>Oyun modu</h2>
-      <div id="modeCards"></div>
-      <button onclick="$('ruleMenu').close()">GERİ</button>
-    </dialog>
-    <dialog id="agentSelect">
-      <div class="cast">
-        <div class="agentIntro">
-          <div class="agentPortrait" id="heroFace"></div>
-          <div class="agentInfo">
-            <small id="agentRole"></small>
-            <h2 id="agentName"></h2>
-            <p id="quip"></p>
-          </div>
-        </div>
-        <div class="selection">
-          <div class="castTop"><b>AJANINI SEÇ</b><small>1 / 2</small></div>
-          <div id="agentGrid"></div>
-          <div class="castActions">
-            <button onclick="exit()">ÇIK</button
-            ><button id="agentConfirm" class="gold"></button>
-          </div>
-        </div>
-      </div>
-    </dialog>
-    <dialog id="identity">
-      <form method="dialog">
-        <div class="profileHead">
-          <div id="facePreview" class="portrait"></div>
-          <div>
-            <small>OYUNCU PROFİLİ</small>
-            <input
-              id="nick"
-              maxlength="14"
-              required
-              autocomplete="off"
-              aria-label="Oyuncu adı"
-              placeholder="Oyuncu adı"
-            />
-          </div>
-        </div>
-        <div class="pickTitle">
-          CAPS KADROSU <strong id="faceName"></strong>
-        </div>
-        <div id="portraits"></div>
-        <div class="pickTitle">
-          ÇERÇEVE
-          <div id="frames"></div>
-        </div>
-        <div class="photoActions">
-          <button type="button" id="uploadBtn">＋ Fotoğraf seç</button
-          ><input
-            hidden
-            type="file"
-            id="photoFile"
-            accept="image/jpeg,image/png,image/webp"
-          /><input
-            hidden
-            type="range"
-            min="1"
-            max="3"
-            step="0.05"
-            value="1"
-            id="photoZoom"
-            aria-label="Fotoğrafı yakınlaştır"
-          />
-        </div>
-        <p id="profileHelp">
-          Adın ve profil resmin bu cihazda kaydedilir. Odaya girince diğer
-          oyunculara görünür.
-        </p>
-        <div class="profileActions">
-          <button type="button" id="profileCancel">VAZGEÇ</button
-          ><button class="gold">KAYDET</button>
-        </div>
-      </form>
-    </dialog>
-    <dialog id="mission">
-      <small>BASKIN &nbsp; / &nbsp; BOMBA MODU</small>
-      <h2>Tek hedef</h2>
-      <p>
-        AKIN hedefte 3 saniyede bombayı kurar. KALE, 35 saniyelik geri sayım
-        bitmeden 5 saniyede imha eder. Kurulum süresi dolarsa KALE kazanır.
-      </p>
-      <p>
-        İşaretin yanında eylem tuşuna veya E’ye basılı tut. Uzaklaşırsan ya da
-        ölürsen ilerleme sıfırlanır.
-      </p>
-      <p id="dualText" hidden>
-        A ve B açık. İlk kurulan düzenek diğer hedefi kapatır.
-      </p>
-      <label id="singleTarget"
-        >Hedef<select id="siteChoice">
-          <option value="">Rastgele</option>
-          <option>A</option>
-          <option>B</option>
-        </select></label
-      >
-      <label id="roleLabel"
-        >Takım<select id="role">
-          <option>AKIN · Kur</option>
-          <option>KALE · İmha et</option>
-        </select></label
-      ><button class="gold" id="acceptMission">TAMAM</button>
-    </dialog>
-    <dialog id="linkBox">
-      <small>BASKIN &nbsp; / &nbsp; 5v5</small>
-      <h2>Oyunu paylaş</h2>
-      <p>
-        Bu bağlantı ana menüyü açar. Arkadaşlarını belirli bir odaya çağırmak
-        için lobideki davet bağlantısını kullan.
-      </p>
-      <input
-        id="gameURL"
-        readonly
-        onclick="this.select()"
-        aria-label="Oyun bağlantısı"
-      /><button class="gold" id="copyGame">LİNKİ KOPYALA</button
-      ><button id="sendGame">PAYLAŞ</button
-      ><button onclick="$('linkBox').close()">KAPAT</button>
-    </dialog>
-    <dialog id="settings">
-      <h2>Maç ayarları</h2>
-      <button class="openControls">
-        Kontrolleri özelleştir <span>❯</span>
-      </button>
-      <label
-        >Süre<select id="mins">
-          <option>3</option>
-          <option>5</option>
-          <option>10</option>
-        </select></label
-      ><label>Çevrimiçi <b>En fazla 5 × 5 • Botsuz</b></label
-      ><label
-        >Zorluk<select id="level">
-          <option>Kolay</option>
-          <option>Normal</option>
-          <option selected>Usta</option>
-        </select></label
-      ><label
-        >Hassasiyet<input
-          type="range"
-          id="sens"
-          min="3"
-          max="20"
-          value="10" /></label
-      ><label
-        >Patlama sarsıntısı ve titreşim<input
-          id="vibrate"
-          type="checkbox"
-          checked /></label
-      ><label
-        >Menü müziği<input
-          id="musicLevel"
-          type="range"
-          min="0"
-          max="100"
-          value="42"
-      /></label>
-      <label
-        >Ortam sesi<input
-          id="airLevel"
-          type="range"
-          min="0"
-          max="100"
-          value="55"
-      /></label>
-      <label>Ses efektleri<input id="sound" type="checkbox" checked /></label>
-      <p>
-        Hareket çubuğunu sürükle. Diğer tarafta parmağını kaydırarak bak. Ateş
-        tuşunu sürükleyerek nişan al. Bilgisayarda WASD, fare, sağ tık, R, Shift
-        ve Esc. G ile bomba at, V ile bıçak kullan. Sarı radar işaretleri ikmal
-        sandıklarını gösterir. Sandığa yaklaşınca bir şarjör ve bir bomba
-        alırsın.
-      </p>
-      <button
-        class="gold"
-        onclick="
-          sync();
-          this.parentNode.close();
-        "
-      >
-        TAMAM
-      </button>
-    </dialog>
-    <dialog id="picker">
-      <h2 id="title"></h2>
-      <div id="packTabs" hidden></div>
-      <div id="cards"></div>
-      <button id="backMap" onclick="$('picker').close()">GERİ</button>
-      <div id="gunOptions" hidden>
-        <label><input type="checkbox" id="keepGun" />Sürekli kullan</label
-        ><span>Seçtiğin silahla doğarsın.</span
-        ><button onclick="exit()">ÇIK</button>
-      </div>
-    </dialog>
-    <dialog id="browser">
-      <button style="float: right" onclick="$('browser').close()">✕</button
-      ><small>ÇEVRİMİÇİ</small>
-      <h2>Aktif odalar</h2>
-      <input
-        id="callsign"
-        placeholder="Oyuncu adı (isteğe bağlı)"
-        maxlength="14"
-        style="margin-bottom: 14px; width: 100%"
-      /><small id="counts"></small>
-      <div id="rooms"></div>
-      <button
-        class="gold"
-        onclick="
-          $('browser').close();
-          $('friends').click();
-        "
-      >
-        ODA KUR <span>+</span>
-      </button>
-    </dialog>
-    <dialog id="loadingMap" aria-label="Harita yükleniyor">
-      <div id="briefArt"></div>
-      <div class="briefCopy">
-        <small id="briefSide"></small>
-        <h1 id="briefName"></h1>
-        <strong id="briefTask"></strong>
-        <p id="briefWay"></p>
-        <div class="loadRail"></div>
-        <span id="loadText" aria-live="polite"></span>
-      </div>
-      <canvas
-        id="blueprint"
-        width="930"
-        height="810"
-        aria-label="Kuş bakışı operasyon haritası"
-      ></canvas>
-    </dialog>
-    <dialog id="lobby">
-      <div class="pan" id="lobbypic"></div>
-      <small id="roomtype"></small>
-      <h2 id="roomid"></h2>
-      <button id="share">DAVET LİNKİNİ KOPYALA</button>
-      <input
-        hidden
-        id="invite"
-        readonly
-        aria-label="Davet bağlantısı"
-        onclick="this.select()"
-        style="width: 100%; user-select: text; font-size: 12px"
-      />
-      <p id="players"></p>
-      <small>TAKIMINI SEÇ</small>
-      <div class="teams">
-        <button class="t0" id="pick0"></button
-        ><button class="t1" id="pick1"></button>
-      </div>
-      <button id="launch" class="gold">MAÇI BAŞLAT</button
-      ><button id="leave" onclick="exit()">AYRIL</button>
-    </dialog>
-    <div id="hands" hidden>
-      <div id="rifle"></div>
-      <div id="burst"></div>
-    </div>
-    <div id="hud" hidden>
-      <canvas id="labels"></canvas>
-      <svg id="slash" viewBox="0 0 260 260" aria-hidden="true">
-        <path
-          d="M29 5Q25 72 120 175L160 140Z"
-          fill="#92a5b1"
-          stroke="#243d46"
-          stroke-width="4"
-        />
-        <path d="M29 5Q25 72 120 175L132 158Z" fill="#faffff" />
-        <path d="M115 190L175 125" stroke="#161f26" stroke-width="16" />
-        <path d="M141 156L250 255" stroke="#332f28" stroke-width="44" />
-        <path
-          d="M141 156L250 255"
-          stroke="#605949"
-          stroke-dasharray="7 5"
-          stroke-width="39"
-        />
-      </svg>
-      <button id="grenade" aria-label="Bomba at" title="Bomba (G)">
-        <svg viewBox="0 0 32 32">
-          <path
-            d="M11 12V7h9l5 2 4 9M13 6a3 3 0 1 0-6 0 3 3 0 1 0 6 0ZM10 12h11l4 5v8l-4 4H10l-4-4v-8Zm-3 6h17M7 23h17m-11-10v15m5-15v15"
-          /></svg
-        ><b id="bombCount">3</b><kbd>G</kbd>
-      </button>
-      <button id="knife" aria-label="Bıçak kullan" title="Bıçak (V)">
-        <svg viewBox="0 0 32 32">
-          <path
-            d="M11 18 26 3l3-1-1 7-12 14M8 16l11 11M13 21l-8 8-3-3 8-8M17 18l8-9"
-          /></svg
-        ><kbd>V</kbd>
-      </button>
-      <div id="revive" hidden>
-        YENİDEN DOĞUŞ <b id="seconds"></b>
-        <div id="progress"></div>
-      </div>
-      <div id="optic" hidden></div>
-      <canvas id="radar" width="160" height="160"></canvas>
-      <div id="clock">
-        <div id="roster0" class="roster t0"></div>
-        <div id="roster1" class="roster t1"></div>
-        <b id="blue" class="t0"></b><b id="timer"></b
-        ><b class="t1" id="red"></b>
-      </div>
-      <div id="mySide"></div>
-      <div id="task" hidden></div>
-      <button id="interact" hidden></button>
-      <button id="pause" aria-label="Duraklat" onclick="stopGame()">
-        <svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" /></svg>
-      </button>
-      <div id="feed"></div>
-      <div id="chain" aria-live="polite"></div>
-      <div id="aim">+</div>
-      <div id="msg"></div>
-      <div id="status"></div>
-      <div id="guard" hidden></div>
-      <div id="ammo"></div>
-      <div id="fragInfo"></div>
-      <div id="pad"><em></em></div>
-      <button id="fire">◎</button><button id="scope">⌖</button
-      ><button id="reload">⟳</button><button id="run">❯❯</button>
-    </div>
-    <dialog id="result">
-      <h2 tabindex="-1" autofocus id="heading"></h2>
-      <div id="regular">
-        <small>ELEME / ÖLÜM ★ SEN</small>
-        <div class="teams">
-          <pre class="t0" id="side0"></pre>
-          <pre class="t1" id="side1"></pre>
-        </div>
-      </div>
-      <div id="report" hidden></div>
-      <label id="repeatLabel"
-        ><input type="checkbox" id="repeatGun" /> Bu silahı sürekli
-        kullan</label
-      >
-      <button id="resume" class="gold">DEVAM ET</button
-      ><button id="pauseControls" class="openControls">KONTROLLER</button>
-      <button id="quit" onclick="exit()">ANA MENÜ</button>
-    </dialog>
-    <dialog id="layoutEditor" aria-label="Kontrolleri özelleştir">
-      <div id="tools">
-        <div class="toolRow">
-          <select aria-label="Dokunmatik kontroller" id="touchMode">
-            <option value="auto">Otomatik</option>
-            <option value="show">Göster</option>
-            <option value="hide">Gizle</option>
-          </select>
-          <button id="layoutReset">Sıfırla</button
-          ><button id="layoutCancel">İptal</button
-          ><button id="layoutSave">Kaydet</button>
-        </div>
-        <div class="toolRow">
-          <select id="keyChoice" aria-label="Tuş seç"></select>
-          <input
-            type="range"
-            id="keySize"
-            min="75"
-            max="150"
-            step="5"
-            aria-label="Tuş boyutu"
-          /><output id="keyPercent"></output>
-          <button id="moveTools" aria-label="Paneli taşı">⇅</button>
-        </div>
-        <div id="layoutHint"></div>
-      </div>
-    </dialog>
-    <script src="vendor/three.js"></script>
-    <script src="vendor/app.js"></script>
-    <script src="vendor/auth.js"></script>
-    <script src="vendor/database.js"></script>
-    <script src="mahalle.js?v=18"></script>
-    <script src="arena.js?v=18"></script>
-    <script src="net.js?v=18"></script>
-    <script src="saha.js?v=18"></script>
-    <script src="terrain.js?v=18"></script>
-    <script src="combat.js?v=18"></script>
-    <script src="profiles.js?v=18"></script>
-    <script src="mac.js?v=18"></script>
-    <script src="mission.js?v=18"></script>
-    <script src="agents.js?v=18"></script>
-    <script src="rotalar.js?v=18"></script>
-    <script src="game.js?v=18"></script>
-    <script src="menu-audio.js?v=18"></script>
-    <script src="controls.js?v=18"></script>
+    <iframe
+      title="BASKIN"
+      allow="fullscreen; autoplay; clipboard-write"
+      allowfullscreen
+    ></iframe>
+    <script>
+      const stage = document.querySelector("iframe");
+      stage.src = "oyun.html?v=19" + location.hash;
+      stage.onload = () => stage.focus();
+    </script>
   </body>
 </html>

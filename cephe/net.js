@@ -60,7 +60,7 @@ function lobbyList() {
     config.min +
     " dk • " +
     modes[mode][0] +
-    (mode === "B" ? " / " + config.site : "");
+    (mode === "B" ? " / Serbest" : "");
   for (let side of [0, 1]) {
     let members = ids.filter((id) => roster[id] === side),
       button = $("pick" + side);
@@ -123,7 +123,7 @@ async function browse() {
           let rows = Object.entries(snap.val() || {})
             .filter(
               ([id, v]) =>
-                ["3", "4"].includes(id[1]) &&
+                ["5", "6"].includes(id[1]) &&
                 Number.isInteger(v.m) &&
                 v.m >= 0 &&
                 v.m < 4 &&
@@ -144,7 +144,7 @@ async function browse() {
             el.className = "room";
             el.innerHTML =
               '<div class="pan"></div><div><small></small><strong></strong></div><div></div><b></b>';
-            const mapIndex = v.m + (id[1] === "4" ? 4 : 0);
+            const mapIndex = v.m + (id[1] === "6" ? 4 : 0);
             city(el.firstChild, mapIndex);
             el.querySelector("small").textContent =
               (v.s ? "MAÇTA" : "BEKLİYOR") + " • " + modes[roomMode(id)][0];
@@ -206,7 +206,10 @@ async function delist() {
 function reconcile() {
   if (!host || !playing) return;
   for (let p of Object.values(team))
-    if (!p.bot && !live[p.id]) delete team[p.id];
+    if (!p.bot && !live[p.id]) {
+      dropDevice(p);
+      delete team[p.id];
+    }
   const counts = [0, 0];
   for (let p of Object.values(team)) counts[p.side]++;
   for (let [id, v] of Object.entries(live)) {
@@ -222,7 +225,7 @@ async function connect() {
   host = !$("code").value.trim();
   let id = host
     ? (config.site ? "B" : "T") +
-      (mi < 4 ? "3" : "4") +
+      (mi < 4 ? "5" : "6") +
       mode +
       Array.from(
         crypto.getRandomValues(new Uint8Array(6)),
@@ -230,7 +233,7 @@ async function connect() {
       ).join("")
     : $("code").value.trim().toUpperCase();
   if (!/^[A-Z0-9]{9}$/.test(id)) throw Error("9 karakterli oda kodunu gir.");
-  if (!["3", "4"].includes(id[1]))
+  if (!["5", "6"].includes(id[1]))
     throw Error("Oda sürümü farklı. Yeni bir oda kurun.");
   uid = await login();
   room = db.ref("rooms/" + id);
@@ -265,7 +268,7 @@ async function connect() {
     ownerId = data.u;
     config = data.config;
     mode = roomMode(id);
-    mi = config.mi + (id[1] === "4" ? 4 : 0);
+    mi = config.mi + (id[1] === "6" ? 4 : 0);
     config.mi = mi;
     menuAudio.update();
   }
@@ -283,7 +286,7 @@ async function connect() {
   $("launch").hidden = !host;
   $("lobby").showModal();
   $("share").onclick = async () => {
-    let url = location.href.split("#")[0] + "#" + id;
+    let url = gameLink + "#" + id;
     $("invite").hidden = false;
     $("invite").value = url;
     $("invite").select();
@@ -312,9 +315,14 @@ async function connect() {
     }
     if (!started) lobbyList();
     else if (host)
-      for (let key in team) if (!team[key].bot && !live[key]) delete team[key];
+      for (let key in team)
+        if (!team[key].bot && !live[key]) {
+          dropDevice(team[key]);
+          delete team[key];
+        }
   });
   $("launch").onclick = async () => {
+    full();
     if (!live[uid]) return;
     $("launch").disabled = true;
     await room.child("start").set(lineup());
@@ -345,7 +353,8 @@ async function connect() {
           return;
         }
         objective = data.objective || null;
-        if (data.event) announce(data.event);
+        bombKills = data.kills || [0, 0];
+        for (const ev of data.events || []) announce(ev);
         if (data.zones)
           data.zones.forEach(([owner, charge], j) =>
             Object.assign(sites[j], { owner, charge }),
@@ -440,6 +449,8 @@ function network(t) {
         agent,
         stock,
         frags,
+        assist: team[id].row.assist,
+        heads: team[id].row.heads,
         respawn: hp ? undefined : respawn,
         k,
         d,
@@ -456,7 +467,8 @@ function network(t) {
       .set(
         JSON.stringify({
           time: left,
-          event: killEvent || undefined,
+          events: recentKills,
+          kills: bombKills,
           scores,
           team: data,
           kit: kitState(),

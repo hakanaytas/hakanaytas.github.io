@@ -57,14 +57,22 @@ function zoneHUD() {
 }
 function tacticalBot(p, dt, enemy) {
   const slot = Number(p.id.slice(3)) % 5;
-  const goal = dualOpen()
-    ? sites[(slot + p.side) % 2]
-    : objective || sites[(slot + p.side) % 2];
-  const working = objective && p.side === Number(objective.armed);
-  if (working && atSite(p) && (!objective.actor || objective.actor === p.id))
+  const goal = freeBomb()
+    ? mobileGoal(p, slot)
+    : dualOpen()
+      ? sites[(slot + p.side) % 2]
+      : objective || sites[(slot + p.side) % 2];
+  const working =
+    objective &&
+    p.side === Number(objective.armed) &&
+    (!freeBomb() || objective.armed || objective.carrier === p.id);
+  const recover =
+    freeBomb() && !objective.armed && objective.dropped && !p.side;
+  const planting = freeBomb() && working && !objective.armed;
+  if (working && eligible(p) && (!objective.actor || objective.actor === p.id))
     return true;
   if (enemy) return false;
-  if (!p.entered && slot === 2) {
+  if (!p.entered && slot === 2 && !freeBomb()) {
     p.entered = true;
     const wing = point(layouts[mi][4]),
       walk = fieldFor(goal);
@@ -85,7 +93,8 @@ function tacticalBot(p, dt, enemy) {
   if (
     !p.flank &&
     clear(p, goal, 0.4) &&
-    dist(p, goal) < (working ? 1.6 : objective ? 4.3 : 2.3)
+    dist(p, goal) <
+      (recover || planting ? 1.1 : working ? 1.6 : objective ? 4.3 : 2.3)
   ) {
     p.a = p.side ? Math.PI : 0;
     return true;
@@ -155,9 +164,8 @@ function tacticalPreview(side) {
     g.textBaseline = "middle";
     g.fillText(label, x, y + 2, w - 12);
   }
-  if (!deathmatch())
+  if (!deathmatch() && !freeBomb())
     for (const [j, s] of sites.entries()) {
-      if (mode === "B" && s.name !== config.site) continue;
       const path = routeLine(side, s);
       g.beginPath();
       for (const p of path) g.lineTo(X(p), Y(p));
@@ -192,7 +200,7 @@ function briefing(side) {
     (soloMode() ? "" : " • " + (colors[side] || "5v5"));
   $("briefName").textContent = maps[mi][0];
   $("briefTask").textContent =
-    deathmatch() || mode === "X"
+    deathmatch() || mode === "X" || freeBomb()
       ? modes[mode][1]
       : config.site && side === null
         ? config.site + " • AKIN kurar, KALE imha eder."
@@ -206,9 +214,12 @@ function briefing(side) {
     ? maps[mi][3] + "   •   " + maps[mi][4]
     : "A  •  " + maps[mi][3] + "     /     B  •  " + maps[mi][4];
   $("loadText").textContent = "Harita yükleniyor";
+  if (freeBomb())
+    $("briefWay").textContent =
+      "3 sn kurulum   /   35 sn geri sayım   /   5 sn imha";
   aerial.onload = () => tacticalPreview(side);
   aerial.src = "kus" + mi + ".webp";
-  if (!deathmatch()) {
+  if (!deathmatch() && !freeBomb()) {
     $("briefWay").textContent = sites
       .filter((s) => mode !== "B" || s.name === config.site)
       .map((s) => {
@@ -453,7 +464,7 @@ function laneArt(box, i, tileRoof) {
       box(u, 1.35, -25.87, 0.09, 0.8, 0.09, steel);
     box(0, 1.73, -25.87, 57, 0.09, 0.1, steel);
   }
-  if (!deathmatch())
+  if (!deathmatch() && !freeBomb())
     for (const site of sites) {
       const geo = new T.RingGeometry(2.88, 3.14, 64);
       geo.rotateX(-pi / 2);

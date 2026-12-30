@@ -375,7 +375,7 @@ async function setupCanvas(index) {
         g.strokeStyle = "#152530";
         g.strokeRect(x, z, b.w, b.d);
       }
-      if (!deathmatch()) for (const s of sites) zoneIcon(g, s);
+      if (!deathmatch() && !freeBomb()) for (const s of sites) zoneIcon(g, s);
       for (let p of Object.values(team)) {
         if (p.wait || !p.hp) continue;
         g.save();
