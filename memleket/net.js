@@ -15,14 +15,28 @@ let room = null,
   connected = false,
   lastSend = 0,
   watch = null;
-async function connect(id) {
-  if (!/^[A-Z0-9]{5,12}$/.test(id)) throw Error("5–12 harf veya rakam gir.");
+let owned = null;
+async function connect(id, create = false) {
+  if (!/^[A-Z0-9]{6}$/.test(id)) throw Error("6 harf veya rakam gir.");
   await leave();
   const auth = firebase.auth();
   await auth.setPersistence("none");
   uid = (auth.currentUser || (await auth.signInAnonymously()).user).uid;
   let db = firebase.database();
-  room = db.ref("rooms/MEMLEKET_" + id + "/p");
+  const ref = db.ref("rooms/MEM" + id);
+  if (create) {
+    await ref.set({
+      u: uid,
+      t: firebase.database.ServerValue.TIMESTAMP,
+      config: { game: "memleket", open: false },
+    });
+    owned = ref;
+    await ref.onDisconnect().remove();
+  } else {
+    const meta = (await ref.get()).val();
+    if (meta?.config?.game !== "memleket") throw Error("Oda bulunamadı.");
+  }
+  room = ref.child("p");
   selfRef = room.child(uid);
   await selfRef.onDisconnect().remove();
   await selfRef.set(packet());
@@ -40,8 +54,14 @@ async function connect(id) {
   room.on(
     "value",
     (s) => {
-      remote = s.val() || {};
-      delete remote[uid];
+      remote = {};
+      for (let [key, data] of Object.entries(s.val() || {})) {
+        if (key === uid || typeof data !== "string") continue;
+        try {
+          const player = JSON.parse(data);
+          if (player && typeof player.n === "string") remote[key] = player;
+        } catch {}
+      }
     },
     () => {
       leave();
@@ -52,7 +72,8 @@ async function connect(id) {
 async function leave() {
   if (watch) watch.off();
   room?.off();
-  let prev = selfRef;
+  let prev = owned || selfRef;
+  owned = null;
   room = selfRef = watch = null;
   connected = false;
   remote = {};
@@ -60,14 +81,14 @@ async function leave() {
   if (prev) await prev.remove().catch(() => {});
 }
 function packet() {
-  return {
-    x: P.x,
-    z: P.z,
-    a: P.a,
+  return JSON.stringify({
+    x: +P.x.toFixed(2),
+    z: +P.z.toFixed(2),
+    a: +P.a.toFixed(3),
     v: car ? car.type : -1,
     n: nick,
-    time: firebase.database.ServerValue.TIMESTAMP,
-  };
+    time: Date.now(),
+  });
 }
 function send(t) {
   if (connected && selfRef && t - lastSend > 0.14) {

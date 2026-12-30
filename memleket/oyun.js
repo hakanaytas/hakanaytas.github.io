@@ -140,7 +140,7 @@ function friends() {
       (code
         ? btn("Bağlantıyı kopyala", "invite()") +
           btn("Odadan ayrıl", "leave();closeUI()")
-        : '<input id="nick" maxlength="14" placeholder="Takma ad"><input id="room" maxlength="12" placeholder="Oda kodu"><p id="status"></p>' +
+        : '<input id="nick" maxlength="14" placeholder="Takma ad"><input id="room" maxlength="6" placeholder="6 haneli kod"><p id="status"></p>' +
           btn("Oda oluştur", "join(true)", "gold") +
           btn("Koda katıl", "join(false)")),
   );
@@ -167,7 +167,10 @@ async function join(create) {
   joining = true;
   let el = $("status"),
     id = create
-      ? Math.random().toString(36).slice(2, 9).toUpperCase()
+      ? Array.from(
+          crypto.getRandomValues(new Uint8Array(6)),
+          (v) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[v % 32],
+        ).join("")
       : $("room").value.trim().toUpperCase();
   nick = $("nick").value.trim() || "Yolcu";
   el.textContent = "Bağlanıyor…";
@@ -178,7 +181,8 @@ async function join(create) {
     9000,
   );
   try {
-    await connect(id);
+    await connect(id, create);
+    if (!create && !car && P.x === 2.5 && P.z === 12.5) P.x = 0;
     if (mode === "ÇEVRİM İÇİ") {
       closeUI();
       if (!playing) start();
@@ -415,7 +419,9 @@ function callCar(i) {
   c.o.position.set(city() * 900 + 4, 0.04, 43);
   c.o.rotation.y = 0;
   closeUI();
-  P.x = c.o.position.x; P.z = 43; interact();
+  P.x = c.o.position.x;
+  P.z = 43;
+  interact();
 }
 let tiles, picks, sets;
 function okey() {
