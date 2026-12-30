@@ -1,0 +1,68 @@
+<!doctype html><html lang=tr><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Blok 9 • Kaydır</title>
+<style>
+*{box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
+body{margin:0;background:radial-gradient(ellipse at 50% 0,#28345f,transparent 65%),#090e21;color:#fff;font:700 15px system-ui;display:grid;place-items:center;height:100dvh;overflow:hidden}
+main{width:min(94vw,50dvh,475px);font-size:min(3.75vw,2dvh,19px);display:grid;gap:.78em}
+header,section,footer{display:flex;align-items:center;justify-content:space-between;gap:.5em}
+strong{font:1000 1.75em system-ui;letter-spacing:-.06em;transform:skew(-8deg);text-shadow:0 3px #65749e}
+b{color:#ffc547}strong b{font-size:1.25em;text-shadow:0 3px #d65a19}
+small{font-size:.66em;letter-spacing:.16em;color:#99b0da;display:block}
+button{background:#253457;color:white;font:inherit;border:1px solid #ffffff1c;border-radius:.85em;min-width:2.85em;height:2.85em;box-shadow:0 3px #060b1e;cursor:pointer}
+button:active{transform:translateY(2px)}button:disabled{opacity:.45}header button:first-of-type{margin-left:auto}
+section{padding:0 .55em}section div:last-child{text-align:right}output{font-size:1.65em;font-weight:900;font-variant-numeric:tabular-nums}
+canvas{width:100%;display:block;touch-action:none;cursor:grab;border-radius:4%;box-shadow:0 10px 24px #04071877}
+#hint{text-align:center;color:#b9ccf3;font-size:.88em}
+footer button{flex:1;font-size:.9em}#hammer{color:#ffd264}
+dialog{font-size:min(4vw,2.25dvh,18px);text-align:center;color:white;background:#192647;border:1px solid #465784;border-radius:1.6em;width:min(88vw,360px);padding:1.6em;box-shadow:0 20px 80px #0008}
+dialog::backdrop{background:#050922cc;backdrop-filter:blur(5px)}
+dialog button{width:100%;margin-top:.6em}#go{background:linear-gradient(#69f6d7,#22c3ad);color:#082b36;font-weight:900}p{line-height:1.6;color:#ceddf9}h2{margin:.4em 0}
+</style>
+<main><header><strong>BLOK <b>9</b><small>KAYDIR</small></strong><button id=sound aria-label=Ses>♪</button><button id=full aria-label="Tam ekran">⛶</button><button id=pause aria-label=Duraklat>Ⅱ</button></header>
+<section><div><small>PUAN</small><output id=points>0</output></div><div><small>SEVİYE</small><output id=level>1</output></div><div><small>REKOR</small><output><b id=record>0</b></output></div></section>
+<canvas width=900 height=1200></canvas>
+<div id=hint></div><footer><button id=undo>↶ Geri al</button><button id=hammer>⚒ Kır · 1</button><button id=help>Nasıl oynanır?</button></footer></main>
+<dialog><small>CODEBUG STUDIO</small><h2></h2><p></p><button id=go>Devam et</button><button id=restart>Yeni oyun</button></dialog>
+<script>
+const $=s=>document.querySelector(s),c=$('canvas'),g=c.getContext('2d'),d=$('dialog'),key='kaydir9.v1',colors=['#44e2cf','#ffbd42','#9380ff','#ff6686','#44baff'],W=96,X=18,Y=18,H=11;
+let id=0,s,best=0,prev,busy=false,drag,breaking=false,fx=[],label,muted=false,ac;
+function block(x,y,w){return {x,y,w,i:++id,k:w===1&&Math.random()<.45?4:w-1}}
+function row(y){let a=[],gap=Math.floor(Math.random()*9),gap2=Math.random()<.55?Math.floor(Math.random()*9):gap;
+for(let x=0;x<9;){if(x===gap||x===gap2){x++;continue}
+let w=Math.min(9-x,1+Math.floor(Math.random()*(s.lines>=12?4:3)));while([gap,gap2].some(t=>t>=x&&t<x+w))w--;a.push(block(x,y,w));x+=w}return a}
+function fresh(){prev=null;breaking=false;s={a:[],score:0,lines:0,tools:1,over:false};for(let [y,items] of [[10,[[0,3],[3,2],[6,3]]],[9,[[0,2],[4,1],[6,2]]],[8,[[0,1],[6,3]]],[7,[[6,2]]]])for(let [x,w] of items)s.a.push(block(x,y,w));s.next=row(H);s.tutorial=true;save()}
+function save(){best=Math.max(best,s.score);try{localStorage.setItem(key,JSON.stringify({s,best,muted,id}))}catch{}ui();draw()}
+function ui(){$('#points').value=s.score;$('#record').textContent=Math.max(best,s.score);$('#level').value=1+Math.floor(s.lines/5);$('#undo').disabled=!prev||busy;$('#hammer').disabled=!s.tools||busy;$('#hammer').textContent=breaking?'Vazgeç':'⚒ Kır · '+s.tools;$('#sound').textContent=muted?'×':'♪';$('#hint').textContent=breaking?'Kırmak istediğin bloğa dokun':s.tutorial?'Ortadaki tekli bloğu bir kare sağa kaydır →':'Her boş hamlede alttan yeni satır gelir'}
+function box(x,y,w,h,r,f){g.fillStyle=f;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
+function txt(t,x,y,size,color='#fff'){g.font='900 '+size+'px system-ui';g.textAlign='center';g.fillStyle=color;g.fillText(t,x,y)}
+function paint(b,x=b.x,y=b.y,mini=false){let l=X+x*W+4,t=mini?1124:Y+y*W+4,w=W*b.w-8,h=mini?46:88,col=colors[b.k];box(l,t+3,w,h,16,'#030619');box(l,t,w,h,16,col);box(l,t,w,h,16,'#10144455');let grad=g.createLinearGradient(0,t,0,t+h);grad.addColorStop(0,'#ffffffa0');grad.addColorStop(.17,col);grad.addColorStop(1,col);box(l,t,w,h-10,15,grad);box(l+12,t+6,w-24,5,3,'#ffffff66');if(!mini)for(let j=0;j<b.w;j++)box(l+w/2+(j-(b.w-1)/2)*18-5,t+35,10,10,5,'#121c4640')}
+function draw(){box(0,0,900,1200,34,'#34456a');box(3,4,894,1193,32,'#111933');for(let y=0;y<H;y++)for(let x=0;x<9;x++)box(X+x*W+3,Y+y*W+3,90,90,13,y===0?'#392439':'#1c2845');
+if(!s.a.some(b=>b.y===0))txt('T A V A N',450,78,24,'#a56b82');
+for(let b of s.a)if(b!==drag?.b)paint(b,b.x,b.v??b.y);
+if(drag){let {b,x}=drag;box(X+Math.round(x)*W,Y+b.y*W,W*b.w,96,12,'#fff5');paint(b,x,b.y-.08)}
+if(s.tutorial&&!drag&&!breaking&&!busy)txt('➜',546,Y+9*W+66,54,'#fff');
+txt('S I R A D A K İ',450,1109,22,'#a4b8de');for(let b of s.next)paint(b,b.x,H,true);
+for(let p of fx)box(p.x,p.y,p.r,p.r,4,p.col);if(label){box(206,444,488,110,36,'#090f29ec');txt(label,450,518,52,'#ffdb6e')}}
+function audioOn(){try{ac??=new AudioContext();ac.resume()}catch{}}
+function beep(f){if(muted||!ac)return;let o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;o.connect(v);v.connect(ac.destination);v.gain.value=.075;v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.18);o.start();o.stop(ac.currentTime+.2)}
+function animate(ms,fn){return new Promise(done=>{let start=performance.now();function tick(t){let u=Math.min(1,Math.max(0,(t-start)/ms));fn(u);draw();if(u<1)requestAnimationFrame(tick);else done()}requestAnimationFrame(tick)})}
+function overlap(a,b){return a.x<b.x+b.w&&b.x<a.x+a.w}
+async function fall(){let moved=[];for(let b of s.a.sort((a,b)=>b.y-a.y)){let y=b.y;while(b.y<H-1&&!s.a.some(z=>z.y===b.y+1&&overlap(z,b)))b.y++;if(y!==b.y)moved.push([b,y])}
+if(moved.length)await animate(165,u=>{for(let [b,y] of moved)b.v=y+(b.y-y)*u*u});for(let [b] of moved)delete b.v}
+async function pop(a,msg){let parts=[];for(let b of a)for(let i=0;i<12*b.w;i++)parts.push({l:X+(b.x+Math.random()*b.w)*W,t:Y+(b.y+Math.random())*W,v:Math.random()*240-120,h:Math.random()*230,col:colors[b.k]});s.a=s.a.filter(b=>!a.includes(b));label=msg;await animate(330,u=>fx=parts.map(p=>({...p,x:p.l+p.v*u,y:p.t-p.h*u+190*u*u,r:19*(1-u)})));fx=[];label=null}
+async function turn(b,x,smash){busy=true;prev=structuredClone(s);s.tutorial=breaking=false;ui();beep(225);
+if(smash){s.tools--;await pop([b],'KIRILDI!')}else b.x=x;
+let chain=0,raised=smash;
+while(true){await fall();let count=Array(H).fill(0);for(let z of s.a)count[z.y]+=z.w;let n=count.filter(v=>v===9).length;
+if(n){let gain=100*n*n*++chain;s.score+=gain;s.tools=Math.min(3,s.tools+Math.floor((s.lines%5+n)/5));s.lines+=n;ui();beep(440+chain*110);await pop(s.a.filter(z=>count[z.y]===9),(chain>1?chain+'× SERİ  ':'')+'+'+gain);continue}
+if(!s.a.length){s.a=row(H-1);break}if(raised)break;if(s.a.some(z=>z.y===0)){s.over=true;break}raised=true;s.a.push(...s.next);s.next=row(H);await animate(175,u=>s.a.forEach(z=>z.v=z.y-u));for(let z of s.a){z.y--;delete z.v}}
+busy=false;save();if(s.over)menu('end')}
+function pos(e){let r=c.getBoundingClientRect();return [((e.clientX-r.left)*900/r.width-X)/W,((e.clientY-r.top)*1200/r.height-Y)/W]}
+c.onpointerdown=e=>{if(busy||drag||s.over)return;audioOn();let [x,y]=pos(e),b=s.a.find(z=>z.y===Math.floor(y)&&x>=z.x&&x<z.x+z.w);if(!b)return;if(breaking)return turn(b,0,true);let min=0,max=9-b.w;for(let z of s.a)if(z.y===b.y&&z!==b){if(z.x<b.x)min=Math.max(min,z.x+z.w);else max=Math.min(max,z.x-b.w)}c.setPointerCapture(e.pointerId);drag={b,min,max,start:x,x:b.x,id:e.pointerId};draw()}
+c.onpointermove=e=>{if(drag?.id===e.pointerId){let a=drag;a.x=Math.max(a.min,Math.min(a.max,a.b.x+pos(e)[0]-a.start));draw()}}
+c.onpointerup=e=>{if(drag?.id!==e.pointerId)return;c.onpointermove(e);let {b,x}=drag;drag=null;x=Math.round(x);if(x!==b.x)turn(b,x,false);else draw()}
+c.onpointercancel=e=>{if(drag?.id===e.pointerId){drag=null;draw()}}
+function undo(){if(prev&&!busy&&!drag){s=prev;prev=null;breaking=false;save()}}
+function menu(mode){if(busy||drag)return;let end=mode==='end',help=mode==='help';$('h2').textContent=end?'Kule doldu':help?'Nasıl oynanır?':'Mola';$('p').innerHTML=end?s.score+' puan · '+s.lines+' satır':help?'Blokları yatay kaydır. Boşluğa düşen bloklar satırı tamamlarsa patlar. Peş peşe patlamalar puanı katlar.<br><br>Satır temizleyemezsen kule yükselir. Tavanda blok varken tekrar yükselirse oyun biter. Her 5 satırda bir kırma hakkı kazanırsın.':'Puanın otomatik kaydedildi.';$('#go').textContent=end?(prev?'Son hamleyi geri al':'Tekrar oyna'):'Devam et';$('#go').onclick=()=>{d.close();if(end)prev?undo():fresh()};$('#restart').hidden=help||(end&&!prev);$('#restart').onclick=()=>{d.close();fresh()};d.showModal()}
+d.oncancel=e=>{if(s.over)e.preventDefault()};$('#pause').onclick=()=>menu();$('#help').onclick=()=>menu('help');$('#undo').onclick=undo;$('#hammer').onclick=()=>{if(!drag){breaking=!breaking;ui();draw()}};$('#sound').onclick=()=>{audioOn();muted=!muted;beep(480);ui();if(!busy)save()};$('#full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('#hint').textContent='Tarayıcı tam ekranı desteklemiyor'}};
+try{({s,best,muted,id}=JSON.parse(localStorage.getItem(key)))}catch{}if(!s)fresh();else{ui();draw();if(s.over)menu('end')}
+</script></html>
