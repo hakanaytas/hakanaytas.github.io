@@ -1,5 +1,14 @@
 // Articulated poses in metres, shared by WebGL and the software renderer.
-const places = ["İSTANBUL", "DİYARBAKIR", "DİYARBAKIR", "DİYARBAKIR"];
+const places = [
+  "İSTANBUL",
+  "DİYARBAKIR",
+  "DİYARBAKIR",
+  "MARDİN",
+  "İZMİR",
+  "NEVŞEHİR",
+  "TRABZON",
+  "ANTALYA",
+];
 const poses = new Map();
 function pose(p, t) {
   const k = agentIndex(p.agent),
@@ -566,66 +575,24 @@ function scenery(i, box) {
       box(x, elevation(x, z) + h / 2, z, w, h, d, 0xffffff, 3);
       return;
     }
-    if (i === 0 && [5, 6].includes(k)) {
-      box(x, h / 2, z, w, h, d, 0xffffff, 6);
-      return;
-    }
+    if (blocks[j].kind) return;
+    const y = elevation(x, z);
     if (k >= 7) {
-      box(x, h / 2, z, w, h, d, 0xffffff, k - 3);
+      const tint = [0xffffff, 0xffdfd2, 0xbfdced, 0xffdcad][j % 4];
       box(
         x,
-        h + 0.055,
-        z,
-        w + 0.38,
-        0.16,
-        d + 0.38,
-        i === 2 ? 0xfffbff : basalt ? 0x454443 : 0x854e39,
-      );
-      box(x, 0.12, z, w + 0.14, 0.24, d + 0.14, 0x706457);
-      for (let a of [-1, 1]) {
-        box(x + a * w * 0.49, h * 0.5, z - d * 0.504, 0.06, h, 0.06, 0x494442);
-        if (i === 1 && Math.abs(z) !== 16) {
-          for (let n = 0; n < 12; n++) {
-            box(
-              x - w / 2 + ((n + 0.5) * w) / 12,
-              h * 0.405,
-              z + a * (d / 2 + 0.28),
-              w / 12,
-              0.08,
-              0.58,
-              n % 2 ? 0xe8deb9 : 0xaf3421,
-            );
-            box(
-              x - w / 2 + ((n + 0.5) * w) / 12,
-              h * 0.385,
-              z + a * (d / 2 + 0.57),
-              w / 12,
-              0.19,
-              0.04,
-              n % 2 ? 0xe8deb9 : 0xaf3421,
-            );
-          }
-        }
-      }
-    } else if (k === 4) box(x, h / 2, z, w, h, d, 0xffffff, 3);
-    else {
-      let wall = k === 0 || k === 2;
-      box(
-        x,
-        h / 2,
+        y + h / 2,
         z,
         w,
         h,
         d,
-        wall ? stone : j % 2 ? 0x486976 : 0xa2462e,
-        wall ? 1 : 2,
-        k === 0 ? 12 : 2,
+        tint,
+        4 + (j % 4),
+        Math.max(1, Math.round(w / 5)),
         1,
       );
-      box(x, h, z, w + 0.08, 0.12, d + 0.08, wall ? stone : 0x31393a);
-      if (k === 2 && basalt)
-        for (let n = 0; n < 4; n++)
-          box(x - 1.6 + n, h + 0.3, z, 0.55, 0.6, d, stone, 1);
+      box(x, y - 1.5, z, w, 3, d, stone, 1);
+      box(x, y + h, z, w + 0.36, 0.2, d + 0.36, basalt ? 0x433f3b : 0x80462f);
     }
   });
 }

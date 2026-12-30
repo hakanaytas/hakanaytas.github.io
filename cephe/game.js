@@ -40,10 +40,16 @@ let mi = 0,
 function panel(id) {
   $(id).showModal();
 }
+function skyRect(img, i) {
+  const w = img.width / 2,
+    h = img.height / 4;
+  return [(i % 2) * w + 3, Math.floor(i / 2) * h + 3, w - 6, h - 6];
+}
 function city(el, i) {
-  el.style.backgroundImage = 'url("rotalar.webp")';
-  el.style.backgroundSize = "200% 200%";
-  el.style.backgroundPosition = gunPos(i);
+  el.style.backgroundImage = 'url("ufuk17.webp")';
+  el.style.backgroundSize = "200% 400%";
+  el.style.backgroundPosition =
+    (i % 2) * 100 + "% " + (Math.floor(i / 2) * 100) / 3 + "%";
 }
 function sync() {
   syncMode();
@@ -351,10 +357,7 @@ function fillBots() {
   }
 }
 function spawn(p) {
-  let base = grid.filter(
-    (v) => Math.abs(v.x) <= 6 && (p.side === 0 ? v.z >= 20 : v.z <= -20),
-  );
-
+  let base = grid.filter((v) => dist(v, baseAt(p.side)) <= 3.4);
   if (soloMode())
     base = grid.filter((v) => Math.abs(v.x) > 20 || Math.abs(v.z) >= 13);
   let best = -Infinity;
@@ -379,16 +382,10 @@ function spawn(p) {
       p.z = spot.z;
     }
   }
-  const exitSide =
-    mode === "B" && config.site
-      ? config.site === "A"
-        ? -1
-        : 1
-      : p.x < 0
-        ? -1
-        : 1;
-  p.a = Math.atan2(p.x - exitSide * 9, p.z - Math.sign(p.z) * 17);
-  if (soloMode()) p.a = Math.atan2(p.x, p.z);
+  const goal =
+    sites[mode === "B" ? Number(config.site === "B") : Number(p.x > 0)];
+  const facing = soloMode() ? { x: 0, z: 0 } : route(p, goal);
+  p.a = Math.atan2(p.x - facing.x, p.z - facing.z);
   p.goal = null;
   p.flank = null;
   p.entered = false;
@@ -915,7 +912,7 @@ onpointerup = onpointercancel = (e) => {
 };
 
 function openLink() {
-  $("gameURL").value = location.origin + location.pathname + "?v=16";
+  $("gameURL").value = location.origin + location.pathname + "?v=17";
   $("sendGame").hidden = !navigator.share;
   $("copyGame").textContent = "LİNKİ KOPYALA";
   panel("linkBox");

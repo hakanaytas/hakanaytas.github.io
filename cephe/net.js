@@ -123,8 +123,10 @@ async function browse() {
           let rows = Object.entries(snap.val() || {})
             .filter(
               ([id, v]) =>
+                ["1", "2"].includes(id[1]) &&
                 Number.isInteger(v.m) &&
-                maps[v.m] &&
+                v.m >= 0 &&
+                v.m < 4 &&
                 Date.now() + serverOffset - v.t < 85000,
             )
             .sort((a, b) => Number(a[1].s) - Number(b[1].s) || b[1].n - a[1].n);
@@ -142,10 +144,11 @@ async function browse() {
             el.className = "room";
             el.innerHTML =
               '<div class="pan"></div><div><small></small><strong></strong></div><div></div><b></b>';
-            city(el.firstChild, v.m);
+            const mapIndex = v.m + (id[1] === "2" ? 4 : 0);
+            city(el.firstChild, mapIndex);
             el.querySelector("small").textContent =
               (v.s ? "MAÇTA" : "BEKLİYOR") + " • " + modes[roomMode(id)][0];
-            el.querySelector("strong").textContent = maps[v.m][0];
+            el.querySelector("strong").textContent = maps[mapIndex][0];
             el.children[2].textContent = v.n + "/10 oyuncu";
             el.lastChild.textContent = v.n === 10 ? "DOLU" : "KATIL ›";
             el.disabled = v.n >= 10;
@@ -179,7 +182,7 @@ function advertise() {
   if (!publicListing || ending) return;
   publicListing
     .set({
-      m: mi,
+      m: mi % 4,
       n: Math.min(10, Math.max(1, Object.keys(live).length)),
       // Legacy directory field for vacant slots. Online rosters only contain people.
       b: Math.max(0, 10 - Object.keys(live).length),
@@ -219,7 +222,7 @@ async function connect() {
   host = !$("code").value.trim();
   let id = host
     ? (config.site ? "B" : "T") +
-      "0" +
+      (mi < 4 ? "1" : "2") +
       mode +
       Array.from(
         crypto.getRandomValues(new Uint8Array(6)),
@@ -227,6 +230,8 @@ async function connect() {
       ).join("")
     : $("code").value.trim().toUpperCase();
   if (!/^[A-Z0-9]{9}$/.test(id)) throw Error("9 karakterli oda kodunu gir.");
+  if (!["1", "2"].includes(id[1]))
+    throw Error("Oda sürümü farklı. Yeni bir oda kurun.");
   uid = await login();
   room = db.ref("rooms/" + id);
   if (host) {
@@ -234,7 +239,7 @@ async function connect() {
     await room.set({
       u: uid,
       t: firebase.database.ServerValue.TIMESTAMP,
-      config,
+      config: { ...config, mi: mi % 4 },
     });
     await room.onDisconnect().remove();
     if (config.open) {
@@ -248,7 +253,8 @@ async function connect() {
       !data ||
       !data.config ||
       !Number.isInteger(data.config.mi) ||
-      !maps[data.config.mi] ||
+      data.config.mi < 0 ||
+      data.config.mi >= 4 ||
       data.config.mode !== "5v5" ||
       (data.config.site && !["A", "B"].includes(data.config.site)) ||
       ![3, 5, 10].includes(data.config.min) ||
@@ -259,7 +265,8 @@ async function connect() {
     ownerId = data.u;
     config = data.config;
     mode = roomMode(id);
-    mi = config.mi;
+    mi = config.mi + (id[1] === "2" ? 4 : 0);
+    config.mi = mi;
     menuAudio.update();
   }
   let self = room.child("p/" + uid);

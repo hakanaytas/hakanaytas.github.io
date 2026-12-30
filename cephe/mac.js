@@ -24,7 +24,11 @@ const soloMode = () => mode === "F",
   deathmatch = () => mode === "F" || mode === "D";
 const enemies = (a, b) => a.id !== b.id && (soloMode() || a.side !== b.side);
 const roomMode = (id) =>
-  id?.[1] === "0" && modes[id[2]] ? id[2] : id?.startsWith("B") ? "B" : "T";
+  ["0", "1", "2"].includes(id?.[1]) && modes[id[2]]
+    ? id[2]
+    : id?.startsWith("B")
+      ? "B"
+      : "T";
 const dualOpen = () => mode === "X" && objective && !objective.armed;
 const targetFor = (p) =>
   dualOpen()

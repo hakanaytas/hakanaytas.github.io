@@ -33,7 +33,17 @@ const menuAudio = (() => {
           ? playing
             ? 0
             : music.value / 100
-          : name === ["bogaz", "avlu", "sokak", "ray"][mi]
+          : name ===
+              [
+                "bogaz",
+                "avlu",
+                "sokak",
+                "avlu",
+                "bogaz",
+                "avlu",
+                "avlu",
+                "bogaz",
+              ][mi]
             ? (air.value / 100) * (playing ? (tunnel ? 0.28 : 0.8) : 1)
             : 0;
       let track = tracks.get(name);

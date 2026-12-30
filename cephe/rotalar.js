@@ -64,16 +64,12 @@ function tacticalBot(p, dt, enemy) {
   if (working && atSite(p) && (!objective.actor || objective.actor === p.id))
     return true;
   if (enemy) return false;
-  if (!p.flank && slot === 2 && Math.abs(p.z) > 19)
-    p.flank = { x: Math.sign(goal.x) * 22.5, z: -Math.sign(p.z) * 10.5 };
-  if (p.flank && Math.abs(p.x) < 19 && Math.abs(p.z) > 14 && !p.entered) {
-    p.flank.z = Math.sign(p.z) * 15;
+  if (!p.entered && slot === 2) {
     p.entered = true;
+    p.flank = point(layouts[mi][4]);
   }
-  if (p.flank && dist(p, p.flank) < 1.6) {
-    if (p.entered && Math.abs(p.flank.z) === 15)
-      p.flank.z = -Math.sign(p.flank.z) * 10.5;
-    else p.flank = null;
+  if (p.flank && (dist(p, p.flank) < 1.6 || objective?.armed)) {
+    p.flank = null;
     p.path = 0;
   }
   const dest = p.flank || goal;
@@ -96,7 +92,7 @@ function tacticalBot(p, dt, enemy) {
   return true;
 }
 function routeLine(side, target) {
-  const start = grid.find((p) => p.x === 0 && p.z === (side ? -21 : 21));
+  const start = grid.find((p) => dist(p, baseAt(side)) < 0.01);
   const queue = [start],
     via = new Map([[start, null]]);
   for (let v of queue) {
@@ -135,7 +131,7 @@ function briefing(side) {
               : " bölgesine ulaş. Bombayı kurmak için 3 sn basılı tut.")
           : "Bölgede 3 sn kal ve ele geçir. Her bölge 3 saniyede 1 puan kazandırır.";
   $("briefWay").textContent = deathmatch()
-    ? "Yüksek köprü  /  Alt geçit  /  Orta yol"
+    ? maps[mi][3] + "   •   " + maps[mi][4]
     : "A  •  " + maps[mi][3] + "     /     B  •  " + maps[mi][4];
   $("loadText").textContent = "Harita yükleniyor";
   const g = $("blueprint").getContext("2d");
@@ -146,6 +142,13 @@ function briefing(side) {
   for (let [x, z, w, d] of floorZones) {
     g.fillStyle = "#102633ed";
     g.fillRect(x - w / 2, z - d / 2, w, d);
+  }
+  for (const b of bridges) {
+    g.fillStyle = "#21707f";
+    g.fillRect(b.x - b.w / 2, b.z - b.d / 2, b.w, b.d);
+    g.fillStyle = "#9aced2";
+    for (let j = -3; j <= 3; j += 2)
+      g.fillRect(b.x + j, b.z - b.d / 2, 0.24, b.d);
   }
   for (let b of blocks) {
     g.fillStyle = b.k === 4 ? "#a77b53" : "#506775";
@@ -169,7 +172,11 @@ function briefing(side) {
   for (let n = 0; n < 2; n++) {
     g.fillStyle = n ? "#ff877b" : "#71d7ff";
     if (!soloMode())
-      g.fillText(colors[n] + (n === side ? " • SEN" : ""), 0, n ? -23.5 : 24.5);
+      g.fillText(
+        colors[n] + (n === side ? " • SEN" : ""),
+        Math.max(-18, Math.min(18, baseAt(n).x)),
+        baseAt(n).z + 1,
+      );
   }
   g.restore();
   dialog.showModal();
@@ -200,171 +207,231 @@ function laneArt(box, i) {
     m.rotation.y = rotation;
     scene.add(m);
   }
-  for (let s of [-1, 1]) {
-    const high = highSide(i) === s,
-      x = 24 * s;
-    sign(
-      0,
-      2.35,
-      17.56 * s,
-      5.9,
-      1.45,
-      s > 0 ? "←  A     |     B  →" : "←  B     |     A  →",
-      "#153c47",
-      s > 0 ? 0 : pi,
-    );
-    for (let t of [-1, 1]) {
-      const y = groundAt({ x, z: t * 9 });
-      sign(
-        s * 20,
-        2.5,
-        t *
-          (Math.max(
-            ...blocks
-              .filter((o) => o.x === s * 20 && o.pier)
-              .map((o) => Math.abs(o.z) + o.d / 2),
-          ) +
-            0.06),
-        2,
-        0.8,
-        s > 0 ? "B" : "A",
-        "#9c411e",
-        t > 0 ? 0 : pi,
-      );
-      if (!high) {
+  function solid(geo, x, y, z, color) {
+    const m = new T.Mesh(geo, new T.MeshLambertMaterial({ color }));
+    m.position.set(x, y, z);
+    m.castShadow = m.receiveShadow = true;
+    scene.add(m);
+    return m;
+  }
+  const cyl = (x, y, z, r, b, h, col, n = 12) =>
+    solid(new T.CylinderGeometry(r, b, h, n), x, y, z, col);
+  const stone = 0xe2c597,
+    basalt = 0x454449;
+  for (const b of blocks) {
+    let { x, z, h, w, d, kind, k } = b,
+      y = elevation(x, z);
+    if (i === 1 && k === 0) {
+      const count = Math.ceil(Math.max(w, d) / 1.8);
+      for (let n = 0; n < count; n++) {
+        const gap = (n + 0.5) / count - 0.5,
+          xx = x + (w > d ? w * gap : 0),
+          zz = z + (w > d ? 0 : d * gap);
+        box(xx, elevation(xx, zz) + h + 0.35, zz, 0.85, 0.76, 0.85, basalt, 1);
+      }
+    }
+    if (k === 7 && b.tile == null) {
+      if ([0, 6, 7].includes(i)) {
+        const roof = cyl(
+          x,
+          y + h + 0.88,
+          z,
+          0,
+          1,
+          1.85,
+          i === 6 ? 0x52372a : 0xa84929,
+          4,
+        );
+        roof.rotation.y = Math.PI / 4;
+        roof.scale.set((w + 0.55) * 0.71, 1, (d + 0.55) * 0.71);
+      }
+      if (i === 1 && x * z > 0)
+        solid(
+          new T.SphereGeometry(2.6, 18, 10, 0, 2 * pi, 0, pi / 2),
+          x,
+          y + h,
+          z,
+          0xb7b2a6,
+        );
+      if (i === 1 || i === 4 || i === 7 || i === 3) {
+        for (let s of [-1, 1])
+          for (let j = 0; j < 14; j++)
+            box(
+              x + w * ((j + 0.5) / 14 - 0.5),
+              y + 3,
+              z + s * (d / 2 + 0.53),
+              w / 14,
+              0.19,
+              1.16,
+              j % 2 ? 0xffebc2 : i === 4 ? 0x147793 : 0xb12e1f,
+            );
+      }
+    }
+    if (kind === "tower") {
+      cyl(x, y + h / 2, z, w / 2, w * 0.54, h, basalt, 18);
+      for (let j = 0; j < 12; j++)
+        box(
+          x + w * 0.46 * sin((j * pi) / 6),
+          y + h + 0.33,
+          z + w * 0.46 * cos((j * pi) / 6),
+          0.67,
+          0.7,
+          0.67,
+          basalt,
+        );
+    }
+    if (kind === "fountain") {
+      cyl(x, y + 0.55, z, 2.05, 2, 1.1, stone, 8);
+      cyl(x, y + 1.12, z, 1.8, 1.8, 0.06, 0x319ead);
+      cyl(x, y + 1.4, z, 0.38, 0.6, 2.8, stone);
+      cyl(x, y + 2, z, 1.2, 0.38, 0.6, stone);
+      if (!i) cyl(x, y + 3.38, z, 0.25, 2, 1.3, 0x485661, 8);
+    }
+    if (kind === "clock") {
+      box(x, y + 4, z, 3.7, 8, 3.7, stone, 1, 1, 3);
+      box(x, y + 9, z, 4.1, 2.6, 4.1, stone);
+      for (let s of [-1, 1])
         sign(
           x,
-          2.53,
-          t * (bridges[0].d / 2 + 0.13),
-          4.9,
-          0.64,
-          (s > 0 ? "B" : "A") + "    ALT GEÇİT",
-          "#123448",
-          t > 0 ? 0 : pi,
+          y + 9,
+          z + s * 2.07,
+          2.5,
+          1.6,
+          "10:35",
+          "#392c23",
+          s > 0 ? 0 : pi,
         );
-        for (let side of [-1, 1])
-          box(
-            x + side * 3.42,
-            -0.23,
-            t * (bridges[0].d / 2),
-            0.25,
-            4.8,
-            0.23,
-            brass,
-          );
-      }
-      box(x + 3 * s, y + 2.7, t * 9, 0.1, 5.4, 0.1, steel);
-      box(x + 2.6 * s, y + 5.4, t * 9, 1, 0.15, 0.3, 0xffda95);
+      cyl(x, y + 11, z, 0.1, 2.9, 2, 0x805339, 8);
     }
-    // Walkable elevated deck follows the same continuous surface as the physics.
-    if (high) {
-      for (
-        let j = -Math.floor([10, 11.5, 9, 12.5][i]);
-        j <= Math.floor([10, 11.5, 9, 12.5][i]);
-        j++
-      ) {
-        const y = elevation(x, j);
-        for (let k of [-1, 1]) {
-          box(x + k * 3.15, y + 0.58, j, 0.09, 1.22, 0.09, steel);
-          box(x + k * 3.15, y + 1.18, j, 0.14, 0.14, 1.07, brass);
-        }
-        if (Math.abs(j) < [6, 5, 7, 4][i])
-          box(x, y + 0.025, j, 6.5, 0.07, 0.97, 0xa7825c, 2, 3, 1);
+    if (kind === "tram") {
+      box(x, y + 1.45, z, 2.7, 2.6, 7, 0xa61f18);
+      box(x, y + 2.04, z, 2.74, 1.18, 7.04, 0x233948);
+      box(x, y + 2.99, z, 2.9, 0.45, 7.3, 0xffe1ab);
+      for (let n = -3; n <= 3; n++) box(x, y + 2, z + n, 2.8, 1.3, 0.12, stone);
+      for (let s of [-1, 1]) {
+        sign(
+          x,
+          y + 2.94,
+          z + s * 3.67,
+          2,
+          0.45,
+          "BOĞAZ",
+          "#221e16",
+          s > 0 ? 0 : pi,
+        );
+        box(x + s * 0.82, y + 0.04, z, 0.09, 0.09, 14, steel);
       }
     }
-    for (let k = -2; k <= 2; k++) {
-      if (i !== 2)
-        box(
-          k * 9,
-          4,
-          s * 34,
-          9,
-          10 + 2 * Math.cos(k * 3),
-          8,
-          0xffffff,
-          4 + [0, 1, 2, 3][i],
-        );
+    if (kind === "cone") {
+      cyl(x, y + 4, z, w * 0.27, w * 0.65, 9, 0xe0aa79, 9);
+      cyl(x, y + 9, z, 0.4, w * 0.52, 2.2, 0x774438, 8);
     }
   }
-  for (const s of sites) {
-    if (deathmatch()) continue;
-    const disc = new T.Mesh(
-      new T.RingGeometry(2.95, 3.18, 48),
-      new T.MeshBasicMaterial({ color: 0xffc450, side: T.DoubleSide }),
-    );
-    disc.rotation.x = -pi / 2;
-    disc.position.set(s.x, 0.045, s.z);
-    scene.add(disc);
-    const dir = Math.sign(s.x);
-    sign(
-      19.27 * dir,
-      1.9,
-      highSide(i) === dir ? s.z : 5 * dir,
-      2.2,
-      1.9,
-      s.name,
-      "#964021",
-      (-dir * pi) / 2,
-    );
-  }
-  if (i === 0) {
+  if (i === 1) {
+    sign(0, 3.6, -8.65, 4, 0.9, "SUR KAPISI", "#643321", pi);
     for (const s of [-1, 1]) {
-      box(31 * s, 8, 4, 1, 16, 1, brass);
-      box(30 * s, 15, 4, 1, 1, 25, brass);
-      for (let j = 0; j < 9; j++)
-        box(s * 31, 9 + j * 0.6, 4, 0.13, 0.12, 3, steel);
-      sign(4 * s, 4.1, 7.31 * s, 5, 1.18, "KARAKÖY", "#146675", s < 0 ? pi : 0);
-    }
-  } else if (i === 1) {
-    for (let b of blocks.filter((b) => b.k === 8)) {
-      for (let x = -b.w / 2 + 0.5; x < b.w / 2; x += 1.5)
-        for (let side of [-1, 1])
-          box(
-            b.x + x,
-            b.h + 0.35,
-            b.z + side * (b.d / 2 - 0.27),
-            0.8,
-            0.77,
-            0.64,
-            0x736861,
-            1,
-          );
-      for (let side of [-1, 1])
-        for (let n = 0; n < 12; n++)
-          box(
-            b.x + b.w * ((n + 0.5) / 12 - 0.5),
-            3.2,
-            b.z + side * (b.d / 2 + 0.52),
-            b.w / 12,
-            0.12,
-            1.14,
-            n % 2 ? 0xa02d22 : 0xefc18e,
-          );
-    }
-  } else if (i === 3) {
-    for (let side of [-1, 1]) {
-      for (let n = -10; n <= 10; n++) {
-        if (Math.abs(n) < 4) continue;
-        box(side * 7.01, 2, n, 0.07, 0.91, 0.74, 0xffd293);
-        box(side * 7.03, 0.66, n, 0.08, 0.21, 1, brass);
-      }
-      for (let n = -3; n <= 3; n++)
-        box(side * 9, 0.05, n * 3, 1.88, 0.06, 0.28, steel);
-      for (let x of [-0.69, 0.69])
-        box(side * 9 + x, 0.09, 0, 0.09, 0.13, 21, 0x888e8f);
       sign(
-        0,
+        10 * s,
+        2.55,
+        s > 0 ? 15.58 : -15.58,
         4,
-        2.1 * side,
-        5.6,
-        1.3,
-        "DİYARBAKIR",
-        "#14456d",
-        side > 0 ? 0 : pi,
+        0.8,
+        s > 0 ? "BAKIRCILAR" : "BURÇ",
+        "#5d2717",
+        s > 0 ? 0 : pi,
       );
-      const light = new T.PointLight(0xffba69, 32, 11);
-      light.position.set(0, 4.5, side * 12);
-      scene.add(light);
     }
   }
+  if (i === 2) {
+    sign(0, 3.25, 12.08, 5.4, 1.02, "MAHALLE BAKKALI", "#114839");
+    for (let n = 0; n < 16; n++)
+      box(
+        (n - 7.5) * 0.46,
+        2.6,
+        12.58,
+        0.46,
+        0.2,
+        1.4,
+        n % 2 ? 0xc43820 : 0xffeac4,
+      );
+  }
+  const bridge = bridges[0];
+  if (i === 0) {
+    sign(8, 3.5, -16.04, 6, 1.1, "BOĞAZ İSKELESİ", "#123449", pi);
+    sign(-11, 3, -4.45, 4.5, 1, "← İSKELE", "#123449");
+  }
+  if (i === 2) {
+    sign(-9, 3.2, 11.05, 4, 1, "MAVİ SOKAK", "#173056");
+    sign(15, 3.2, 13.05, 4, 1, "RAMPA →", "#173056");
+  }
+  for (const s of [-1, 1]) {
+    for (const end of [-1, 1]) {
+      const x = bridge.x + s * 4.26,
+        z = bridge.z + end * (bridge.d / 2 - 0.28);
+      box(
+        x,
+        (bridge.y - 3) / 2,
+        z,
+        0.42,
+        bridge.y + 3,
+        0.42,
+        i === 6 ? 0x654735 : 0x948472,
+        1,
+      );
+    }
+    sign(
+      bridge.x,
+      bridge.y + 0.33,
+      bridge.z + s * (bridge.d / 2 + 0.12),
+      5,
+      0.66,
+      [
+        "SAHİL",
+        "BURÇ",
+        "ALT GEÇİT",
+        "ABBARA",
+        "KORDON",
+        "VADİ",
+        "DERE",
+        "KALEİÇİ",
+      ][i],
+      "#153945",
+      s > 0 ? 0 : pi,
+    );
+  }
+  if (i === 0 || i === 4 || i === 7) {
+    box(0, -0.57, -40, 85, 0.95, 28, 0x157993);
+    for (let u = -28; u <= 28; u += 2)
+      box(u, 1.35, -25.87, 0.09, 0.8, 0.09, steel);
+    box(0, 1.73, -25.87, 57, 0.09, 0.1, steel);
+  }
+  if (!deathmatch())
+    for (const site of sites) {
+      const geo = new T.RingGeometry(2.88, 3.14, 64);
+      geo.rotateX(-pi / 2);
+      const v = geo.attributes.position;
+      for (let j = 0; j < v.count; j++)
+        v.setY(j, elevation(site.x + v.getX(j), site.z + v.getZ(j)) + 0.064);
+      const ring = new T.Mesh(
+        geo,
+        new T.MeshBasicMaterial({ color: 0xff7623, side: T.DoubleSide }),
+      );
+      ring.position.set(site.x, 0, site.z);
+      scene.add(ring);
+    }
+  for (const s of [-1, 1])
+    for (let n = 0; n < 7; n++) {
+      const x = s * 31.5,
+        z = n * 7 - 22;
+      cyl(x, 2, z, 0.23, 0.34, 6, 0x634229);
+      if (i === 6) cyl(x, 6, z, 0.1, 2.4, 9, 0x264e38);
+      else
+        solid(
+          new T.IcosahedronGeometry(2.6, 1),
+          x,
+          4 + (n % 3),
+          z,
+          n % 2 ? 0x738637 : 0x465f2a,
+        );
+    }
 }

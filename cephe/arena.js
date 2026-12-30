@@ -5,10 +5,14 @@ const T = THREE,
   cos = Math.cos,
   dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const maps = [
-  ["Vapur Deposu", "#ffc680", "#d08d54", "Yük rampası", "Gümrük tüneli"],
-  ["Burç Pazarı", "#eac687", "#ddb279", "Kemer altı", "Surlar"],
-  ["Avlu Çıkmazı", "#8fc8f4", "#d39d6b", "Çatı yolu", "Bodrum geçidi"],
-  ["Gece Ekspresi", "#65799c", "#ad774d", "Peron altı", "Üst geçit"],
+  ["Boğaz", "#a6dafa", "#ffac69", "İskele", "Tramvay"],
+  ["Sur", "#b1d2e4", "#d99652", "Burç", "Çarşı"],
+  ["İstasyon", "#99d6ff", "#dcaa7e", "Mavi Sokak", "Rampa"],
+  ["Taş Teras", "#f9bea1", "#f58c47", "Abbara", "Seyir terası"],
+  ["Kordon", "#8fcff8", "#e3bf82", "Rıhtım", "Saat Kulesi"],
+  ["Kapadokya", "#ffd6ba", "#ffa65b", "Kaya avlusu", "Balon vadisi"],
+  ["Uzungöl", "#b8d7dd", "#a1b283", "Yayla", "Dere köprüsü"],
+  ["Kaleiçi", "#96d5ed", "#df9860", "Yat limanı", "Sarnıç"],
 ];
 let blocks,
   scene,
@@ -82,7 +86,7 @@ async function setup(i, w) {
   render.shadowMap.autoUpdate = false;
   render.shadowMap.needsUpdate = true;
   let [atlas, homes, panorama] = await Promise.all(
-    ["doku.webp", "cephe15.webp", "sehir.webp"].map((url) =>
+    ["doku.webp", "cephe17.webp", "ufuk17.webp"].map((url) =>
       new T.TextureLoader().loadAsync(url),
     ),
   );
@@ -91,17 +95,7 @@ async function setup(i, w) {
   strip.height = 216;
   strip
     .getContext("2d")
-    .drawImage(
-      i >= 2 ? await districtPhoto() : panorama.image,
-      i === 2 ? 0 : i === 3 ? 80 : (i % 2) * 887 + 2,
-      i >= 2 ? 516 : 3,
-      i === 2 ? 670 : i === 3 ? 730 : 883,
-      i === 2 ? 202 : i === 3 ? 287 : 216,
-      0,
-      0,
-      884,
-      216,
-    );
+    .drawImage(panorama.image, ...skyRect(panorama.image, i), 0, 0, 884, 216);
   let ctx = strip.getContext("2d"),
     fade = ctx.createLinearGradient(0, 0, 0, 33);
   fade.addColorStop(0, color);
@@ -113,12 +107,12 @@ async function setup(i, w) {
   skyMap.wrapS = T.MirroredRepeatWrapping;
   skyMap.repeat.x = 4;
   let dome = new T.Mesh(
-    new T.CylinderGeometry(62, 62, 39, 100, 1, true),
+    new T.CylinderGeometry(62, 62, 47, 100, 1, true),
     new T.MeshBasicMaterial({ map: skyMap, side: T.BackSide, fog: false }),
   );
   dome.geometry.scale(-1, 1, 1);
   dome.material.side = T.DoubleSide;
-  if (i === 3) dome.material.color.setHex(0x59669c);
+
   dome.position.y = 14;
   scene.add(dome);
   sky = dome;
@@ -150,10 +144,10 @@ async function setup(i, w) {
       .getContext("2d")
       .drawImage(
         homes.image,
-        (j % 2) * 627 + 3,
-        Math.floor(j / 2) * 627 + 3,
-        621,
-        621,
+        ((i % 4) * homes.image.width) / 4 + 3,
+        (Math.floor(i / 4) * homes.image.height) / 2 + 3,
+        homes.image.width / 4 - 6,
+        homes.image.height / 2 - 6,
         0,
         0,
         512,
@@ -161,6 +155,7 @@ async function setup(i, w) {
       );
     let face = new T.CanvasTexture(tile);
     face.colorSpace = T.SRGBColorSpace;
+    face.wrapS = T.RepeatWrapping;
     tex[4 + j] = face;
   }
   let cube = new T.BoxGeometry(),
@@ -309,15 +304,15 @@ async function setupCanvas(index) {
   };
   onresize();
   let [tex, homes, pano] = await Promise.all(
-    ["doku.webp", "cephe15.webp", "sehir.webp"].map(async (src) => {
+    ["doku.webp", "cephe17.webp", "ufuk17.webp"].map(async (src) => {
       let img = new Image();
       img.src = src;
       await img.decode();
       return img;
     }),
   );
-  const tiles = index >= 2 ? await neighborhoodTiles() : null;
-  const localSky = index >= 2 ? await districtPhoto() : null;
+  const tiles = index === 2 ? await neighborhoodTiles() : null;
+
   let [, sky, tint] = maps[index],
     depth = new Float32Array(1100);
   render = {
@@ -422,17 +417,7 @@ async function setupCanvas(index) {
           g.translate(sw, 0);
           g.scale(-1, 1);
         }
-        g.drawImage(
-          localSky || pano,
-          localSky ? 0 : (index % 2) * 887 + 3,
-          localSky ? 517 : 3,
-          881,
-          216,
-          0,
-          0,
-          sw + 1,
-          sh,
-        );
+        g.drawImage(pano, ...skyRect(pano, index), 0, 0, sw + 1, sh);
         g.restore();
       }
       let top = mid - sh * 0.8,
@@ -515,10 +500,10 @@ async function setupCanvas(index) {
             ratio = side ? 1 - a - 0.5 : a + 0.5;
           g.drawImage(
             homes,
-            (face % 2) * 627 + 3 + ratio * 619,
-            Math.floor(face / 2) * 627 + 3,
+            (((index % 4) + ratio * 0.988) * homes.width) / 4 + 1,
+            (Math.floor(index / 4) * homes.height) / 2 + 3,
             2,
-            621,
+            homes.height / 2 - 6,
             u,
             y,
             stride,

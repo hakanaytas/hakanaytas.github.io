@@ -2,9 +2,9 @@
 
 **Baskın basanındır.**
 
-Hakan Aytaş • [Oyna](https://hakanaytas.github.io/cephe/?v=16)
+Hakan Aytaş • [Oyna](https://hakanaytas.github.io/cephe/?v=17)
 
-Tarayıcı tabanlı, 5’e 5 takım FPS oyunu. Klasörü bir HTTP sunucusuyla açın. WebGL bulunmadığında oyun otomatik olarak Canvas moduna geçer. Dört arena, üç pakette on iki silah ve üç bot zorluğu bulunur. Bölge maçında süre bittiğinde en çok takım puanı kazanan taraf galip gelir. Puanlar eşitse maç berabere biter. Dost ateşi kapalıdır.
+Tarayıcı tabanlı, 5’e 5 takım FPS oyunu. Klasörü bir HTTP sunucusuyla açın. WebGL bulunmadığında oyun otomatik olarak Canvas moduna geçer. Sekiz arena, üç pakette on iki silah ve üç bot zorluğu bulunur. Bölge maçında süre bittiğinde en çok takım puanı kazanan taraf galip gelir. Puanlar eşitse maç berabere biter. Dost ateşi kapalıdır.
 
 **Telefon** — Solda hareket edin, sağda sürükleyerek bakın. Büyük daire ateş eder, hedef simgesi yakınlaştırır, dairesel ok şarjör değiştirir. Tam ekran ve yatay kilit tarayıcı desteğine bağlıdır.
 
@@ -64,8 +64,8 @@ Menü müziği ve ortama özgü sesler ilk dokunuşla başlar. Ayarlar ekranınd
 
 ## Bölge 5v5 ve yeni haritalar
 
-Vapur Deposu, Burç Pazarı, Avlu Çıkmazı ve Gece Ekspresi farklı bina ve siper düzenleri kullanır. Yükleme ekranındaki çizgiler, başlangıçtan A ve B’ye ulaşan yürünebilir yolları gösterir. Dış rotalardan biri yükselirken diğeri kapalı geçide iner. Dar geçitlerde çevre sesi kısılır.
+İstasyon’da Mavi Sokak ve viyadük, Sur’da burçlar ve çarşı, Boğaz’da iskele ve tramvay hattı iki hedefe açılır. Mardin Taş Teras, İzmir Kordon, Nevşehir Kapadokya, Trabzon Uzungöl ve Antalya Kaleiçi ile toplam sekiz harita vardır. Gerçek yerlerden esinlenen özgün oyun planlarıdır. Yükleme ekranında mavi taralı alanlar kapalı geçitlerdir. Kesikli çizgiler başlangıçtan hedeflere yürünebilen rotaları gösterir.
 
 A ya da B çemberinde 3 saniye kalarak boş bölgeyi alın. Rakibin sahip olduğu bir bölgeyi önce tarafsız hale getirin. İki takım aynı anda çemberdeyken o bölgenin puanı ve ele geçirme süresi durur. Kontrol ettiğiniz her bölge 3 saniyede 1 takım puanı verir. Her eleme de 1 takım puanı kazandırır. Bomba modunda maçın sonucunu kurma ve imha görevi belirler.
 
-Güncellenen harita düzenlerini aynı şekilde görebilmek için tüm oyuncular v16 bağlantısını açmalıdır.
+Güncellenen harita düzenlerini aynı şekilde görebilmek için tüm oyuncular v17 bağlantısını açmalıdır.

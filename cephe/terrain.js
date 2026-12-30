@@ -6,125 +6,410 @@ function smooth(x) {
   const u = clamp01(x);
   return u * u * (3 - 2 * u);
 }
-const highSide = (i) => (i % 2 ? 1 : -1);
+// Positions are shared by collision, briefing, objective logic and pathfinding.
+const layouts = [
+  // AKIN, KALE, A, B, flanking waypoint, covered passage
+  [
+    [21, 21],
+    [-21, -21],
+    [-21, -12],
+    [21, 12],
+    [22.5, -6],
+    [-21, 3, 6],
+  ],
+  [
+    [21, 21],
+    [-21, -21],
+    [-21, -12],
+    [21, 12],
+    [0, -15],
+    [0, -6, 5],
+  ],
+  [
+    [0, 21],
+    [0, -21],
+    [-18, -9],
+    [19.5, -9],
+    [25.5, 3],
+    [24, -6, 21],
+  ],
+  [
+    [-21, 21],
+    [21, -21],
+    [-15, -12],
+    [15, 12],
+    [-6, 0],
+    [-6, 0, 9],
+  ],
+  [
+    [0, 21],
+    [0, -21],
+    [-21, 3],
+    [21, -3],
+    [-24, -12],
+    [12, -3, 10],
+  ],
+  [
+    [21, 21],
+    [-21, -21],
+    [-15, 9],
+    [15, -9],
+    [-1.5, -12],
+    [0, 6, 7],
+  ],
+  [
+    [-21, 21],
+    [21, -21],
+    [-18, -9],
+    [18, 9],
+    [0, 0],
+    [0, 0, 12],
+  ],
+  [
+    [15, 21],
+    [-15, -21],
+    [-21, -6],
+    [21, 6],
+    [-24, 12],
+    [6, -6, 7],
+  ],
+];
+const point = ([x, z]) => ({ x, z });
+const baseAt = (side) => point(layouts[mi][side || 0]);
 function elevation(x, z) {
-  const outer = smooth((Math.abs(x) - 18) / 3),
-    high = x * highSide(mi) > 0;
-  const ramp = smooth((17 - Math.abs(z)) / [11, 12, 10, 13][mi]);
-  return (
-    outer *
-      ramp *
-      (high ? [2.75, 3.2, 2.45, 3.45][mi] : -[2.3, 2.65, 2.1, 2.6][mi]) +
-    smooth((Math.abs(z) - 17) / 7) * 0.85
-  );
+  const ridge = (u, c, w) => smooth(1 - Math.abs(u - c) / w);
+  switch (mi) {
+    case 0:
+      return 2.5 * ridge(x, -23, 12) * ridge(z, 6, 17);
+    case 1:
+      return 2.9 * ridge(x, -28, 8) * ridge(z, 0, 14);
+    case 2:
+      return (
+        -2.3 * smooth((x - 18) / 6) * ridge(z, -6, 21) +
+        1.5 * ridge(x, -15, 10) * ridge(z, 10, 14)
+      );
+    case 3:
+      return (
+        4.8 * smooth((16 - z) / 34) - 1.7 * ridge(x, -6, 7) * ridge(z, 0, 9)
+      );
+    case 4:
+      return 2.4 * ridge(x, 12, 9) * ridge(z, 13, 12);
+    case 5:
+      return (
+        3 * ridge(x, -18, 12) * ridge(z, -4, 15) +
+        2.1 * ridge(x, 20, 10) * ridge(z, 12, 14)
+      );
+    case 6:
+      return (
+        -2.45 * ridge(x, 0, 8) * ridge(z, 0, 22) + 2 * smooth((x - 15) / 12)
+      );
+    case 7:
+      return (
+        3 * smooth((z + 12) / 30) + 1.5 * ridge(x, 12, 9) * ridge(z, -10, 13)
+      );
+  }
 }
 const groundAt = (p) => elevation(p.x, p.z);
 function inside(x, z, r = 0) {
-  return (
-    Math.abs(x) + r < 30 &&
-    Math.abs(z) + r < 26 &&
-    (Math.abs(z) + r < 19 || Math.abs(x) + r < 18)
-  );
+  return Math.abs(x) + r < 30 && Math.abs(z) + r < 26;
 }
 function plan(i) {
-  const a = [];
-  const block = (x, z, w, d, h, k = 2, extra = {}) =>
-    a.push({ x, z, w, d, h, k, ...extra });
-  const home = (x, z, w, d, h, t = 0) =>
-    block(x, z, w, d, h, [7, 8, 7, 10][i], i === 2 ? { tile: t } : {});
-  const crate = (x, z, w = 2.2, d = 2.2) => block(x, z, w, d, 2.05, 4);
-  floorZones = [
-    [0, 0, 60, 38],
-    [0, 22.5, 36, 7],
-    [0, -22.5, 36, 7],
+  const a = [],
+    def = layouts[i];
+  const block = (x, z, w, d, h, k = 2, more = {}) =>
+    a.push({ x, z, w, d, h, k, ...more });
+  const homes = (rows) =>
+    rows.forEach(([x, z, w, d, h = 7, t]) =>
+      block(x, z, w, d, h, 7, t == null ? {} : { tile: t }),
+    );
+  const walls = (rows) =>
+    rows.forEach(([x, z, w, d, h = 3]) => block(x, z, w, d, h, 0));
+  const crates = (rows) =>
+    rows.forEach(([x, z, w = 2, d = 2]) => block(x, z, w, d, 2, 4));
+  const feature = (x, z, w, d, h, kind) => block(x, z, w, d, h, 2, { kind });
+  floorZones = [[0, 0, 60, 52]];
+  const [x, z, d] = def[5];
+  bridges = [
+    {
+      x,
+      z,
+      d,
+      w: 9,
+      y:
+        Math.max(
+          ...[-4, 0, 4].flatMap((u) =>
+            [-d / 2, 0, d / 2].map((v) => elevation(x + u, z + v)),
+          ),
+        ) + 3.3,
+    },
   ];
-  const H = highSide(i);
-  bridges = [{ x: -24 * H, z: 0, w: 9, d: [10, 13, 8, 14][i], y: 2.15 }];
-  const coords = [
-    [-15, 0, 15, 0],
-    [-15, -3, 15, 3],
-    [-15, 3, 15, -3],
-    [-15, 0, 15, -3],
-  ][i];
   sites = ["A", "B"].map((name, n) => ({
-    name,
-    x: coords[n * 2],
-    z: coords[n * 2 + 1],
+    ...point(def[2 + n]),
     owner: -1,
     charge: 0,
+    name,
   }));
-
-  for (let s of [-1, 1]) {
-    block(0, 26 * s, 36, 1, 2.9, 0);
-    block(30 * s, 0, 1, 38, 2, 0);
-    for (let t of [-1, 1]) {
-      block(18 * t, 22.5 * s, 1, 7, 3, 0);
-      block(24 * t, 19 * s, 12, 1, 2.15, 0);
-    }
-    // Bases open sideways behind a solid screen, never towards the enemy spawn.
-    home(0, s * 16, [14, 11, 13, 15][i], 3, [5.1, 6.6, 8, 5][i], s > 0 ? 4 : 3);
-    crate(s * 12, 21 * s);
-    // A raised viaduct and a cut through the sunken road to the objective.
-    const span = [10, 11.5, 9, 12.5][i];
-    if (s === H) block(s * 20, 0, 1.35, span * 2, 5.6, 1, { pier: true });
-    block(s * 28.7, 0, 2.6, span * 2, 4.5, 1, { pier: true });
-    for (let t of [-1, 1]) {
-      if (s !== H)
-        block(s * 20, (t * (span + 3)) / 2, 1.35, span - 3, 5, 1, {
-          pier: true,
-        });
-      crate(s * (24.1 + t * 1.45), t * (span + 0.85), 2.15, 2.6);
-    }
-    crate(s * 24, -s * [2, 3, 1, 2.8][i], 2.25, 2.2);
+  for (const s of [-1, 1]) {
+    block(30 * s, 0, 1, 52, i === 1 ? 5 : 2.2, 0);
+    block(
+      0,
+      26 * s,
+      60,
+      1,
+      i === 1 ? 5 : [0, 4, 7].includes(i) && s < 0 ? 1 : 2.4,
+      0,
+    );
   }
-  if (i === 0) {
-    // Two offset wharves, cargo doglegs and a diagonal transfer aisle.
-    for (let s of [-1, 1]) {
-      home(4 * s, 4 * s, 7, 6.5, 6.2);
-      block(9 * s, -4 * s, 2.7, 8, 3.4, 6);
-      block(14 * s, 11 * s, 7.5, 2.6, 3, 5);
-      block(13 * s, -12 * s, 5, 2.6, 3, 6);
-      crate(-3 * s, 10 * s);
-      crate(16.8 * s, 5 * s);
-    }
-  } else if (i === 1) {
-    // Citadel court with four bent entrances.
-    for (let s of [-1, 1]) {
-      home(s * 8, 0, 4, 10, 7.6);
-      home(s * 3, s * 9, 11, 3.2, 5.2);
-      block(s * 15, s * 10, 6, 2, 3.2);
-      block(s * 14, -s * 12, 2.6, 6, 3.8);
-      crate(s * 16.5, -s * 3);
-      crate(s * 3, -s * 4);
-    }
-    block(0, 0, 3, 3, 2.4, 8);
-  } else if (i === 2) {
-    // Linked back streets, corner house and narrow courtyard shortcuts.
-    home(-6, 3, 6, 9, 8, 1);
-    home(-7, -8, 7, 6, 7, 6);
-    home(2, -3, 5, 13, 9, 3);
-    home(8.7, -7, 4, 8, 6, 5);
-    home(9, 4, 4.5, 7, 8, 4);
-    home(2, 10, 9, 3, 6, 0);
-    home(-15, 11, 6, 4, 7, 7);
-    home(15, -12, 5, 4, 8, 2);
-    home(-15, -9, 4, 6, 7, 3);
-    home(15, 10, 5, 5, 6, 6);
-    crate(-8, 11);
-    crate(15, 2);
-    crate(-16, -2);
-  } else {
-    // Split carriages with crossovers through both platforms.
-    for (let s of [-1, 1]) {
-      for (let t of [-1, 1]) block(s * 5.3, t * 7, 3.4, 8, 3.7, 6);
-      home(s * 14, s * 11, 7, 3.4, 6.5);
-      block(s * 13, -s * 10, 3, 6, 3.4, 5);
-      crate(s * 10, s * 4);
-      crate(s * 17, -s * 6.8);
-      crate(s * 1.4, s * 8);
-    }
-    home(0, 0, 6, 4, 5.8);
+  switch (i) {
+    case 0: // İskele, tramway loop and fountain square
+      homes([
+        [-11, -10, 9, 11],
+        [8, -11, 12, 10, 8],
+        [-13, 12, 11, 9, 8],
+        [9, 11, 10, 10],
+        [26, -14, 6, 9],
+        [-26, 13, 6, 8],
+      ]);
+      walls([
+        [-14, -21, 2, 8],
+        [14, 21, 2, 8],
+        [-17, 2, 2, 9],
+        [18, -1, 2, 7],
+        [22, 17, 7, 1.4],
+        [-22, -17, 7, 1.4],
+      ]);
+      feature(0, 0, 4, 4, 3.7, "fountain");
+      feature(23, -2, 2.7, 7, 3.3, "tram");
+      crates([
+        [-8, 2],
+        [8, -2],
+        [2, 18],
+        [-3, -19],
+        [-26, -8],
+        [26, 8],
+      ]);
+      break;
+    case 1: // Walled bazaar
+      homes([
+        [-10, -8, 10, 10, 6],
+        [10, -9, 10, 13, 7],
+        [-11, 10, 12, 12, 7],
+        [10, 10, 10, 11, 6],
+        [-24, 15, 5, 8],
+        [24, -13, 6, 8],
+      ]);
+      walls([
+        [-4, -6, 2, 2, 4],
+        [4, -6, 2, 2, 4],
+        [-14, -21, 2, 8],
+        [14, 21, 2, 8],
+        [-21, -6, 7, 1.5],
+        [21, 6, 7, 1.5],
+        [8, 0, 2, 3],
+        [-8, 0, 2, 3],
+      ]);
+      feature(0, 1, 4, 4, 2.5, "fountain");
+      for (let s of [-1, 1]) feature(26 * s, 21 * s, 5, 6, 9, "tower");
+      crates([
+        [18, -12],
+        [-18, 13],
+        [2, 18],
+        [-2, -18],
+        [26, 2],
+        [-26, -2],
+      ]);
+      break;
+    case 2: // Two street entrances around the grocer
+      homes([
+        [0, 7, 10, 10, 8, 1],
+        [-9, 4, 5, 14, 9, 3],
+        [4, -4, 10, 7, 7, 5],
+        [-25, 7, 8, 16, 8, 4],
+        [15, 6, 6, 14, 7, 6],
+        [-13, -20, 10, 9, 8, 3],
+        [12, -20, 10, 9, 8, 5],
+        [-24, 21, 9, 6, 8, 7],
+        [23, 21, 11, 7, 8, 4],
+      ]);
+      walls([
+        [-21, -14, 10, 1.5],
+        [-11, -8, 1.5, 8],
+        [11, -9, 1.5, 9],
+        [0, -15, 9, 2],
+        [20, 6, 1, 10],
+        [-3, 15, 3, 1.5, 1.9],
+      ]);
+      for (let [u, v, car, cross] of [
+        [-21, -11, 2, true],
+        [24, -13, 4, true],
+        [26, -5, 2, false],
+        [7, 15, 1, false],
+      ])
+        block(
+          u,
+          v,
+          cross ? 4.4 : 2,
+          cross ? 2 : 4.4,
+          car === 2 ? 2.35 : 1.6,
+          2,
+          { car, cross },
+        );
+      crates([
+        [-24, -6],
+        [-13, -12],
+        [-15, 8],
+        [16, -4],
+      ]);
+      break;
+    case 3: // Mardin stepped terraces
+      homes([
+        [-21, 10, 13, 6],
+        [-16, -2, 9, 11],
+        [-4, -12, 9, 10],
+        [5, 2, 10, 12],
+        [17, -10, 14, 6],
+        [23, 3, 7, 8],
+        [-4, 16, 12, 7, 5],
+      ]);
+      walls([
+        [-14, 21, 2, 8],
+        [14, -21, 2, 8],
+        [0, 8, 20, 1.6],
+        [-24, -15, 2, 12],
+        [14, 18, 13, 2],
+        [3, -19, 8, 2],
+      ]);
+      crates([
+        [-16, -17],
+        [20, 14],
+        [15, -1],
+        [-24, 1],
+        [-5, 3],
+      ]);
+      break;
+    case 4: // İzmir, clock plaza enclosed by two arcades
+      homes([
+        [0, 15, 15, 5],
+        [0, -15, 15, 5],
+        [-11, -6, 8, 10],
+        [-12, 8, 6, 6],
+        [12, 8, 8, 7],
+        [22, -14, 8, 9],
+        [-23, 16, 7, 8],
+      ]);
+      walls([
+        [-16, 0, 2, 7],
+        [16, -4, 2, 12],
+        [7, -5, 2, 10],
+        [-2, 6, 8, 2],
+        [21, 4, 8, 2],
+        [-22, -6, 7, 2],
+      ]);
+      feature(0, 0, 4, 4, 12, "clock");
+      crates([
+        [-12, -18],
+        [13, 18],
+        [23, 10],
+        [-24, -15],
+        [0, -9],
+      ]);
+      break;
+    case 5: // Cappadocia, basalt caps and cut rock corridors
+      homes([
+        [-11, -13, 10, 11],
+        [12, 13, 10, 11],
+        [-15, -1, 12, 6],
+        [16, 1, 10, 6],
+        [-24, 9, 6, 12],
+        [25, -9, 6, 12],
+      ]);
+      for (let [u, v, r] of [
+        [0, 0, 5],
+        [-5, 11, 4],
+        [6, -10, 4],
+        [-21, -13, 5],
+        [22, 13, 5],
+        [-9, 18, 5],
+        [9, -18, 5],
+      ])
+        feature(u, v, r, r, 10, "cone");
+      walls([
+        [12, 21, 2, 9],
+        [-12, -21, 2, 9],
+        [-5, -3, 2, 9],
+        [5, 3, 2, 9],
+      ]);
+      crates([
+        [-15, 14],
+        [17, -15],
+        [-24, -4],
+        [25, 5],
+      ]);
+      break;
+    case 6: // Valley cut under timber bridge
+      homes([
+        [-21, 12, 10, 6],
+        [21, -12, 10, 6],
+        [-10, -11, 8, 14],
+        [10, 11, 8, 14],
+        [-10, 5, 8, 8],
+        [10, -5, 8, 8],
+      ]);
+      walls([
+        [-5, 0, 2, 15],
+        [5, 0, 2, 15],
+        [-14, 21, 2, 8],
+        [14, -21, 2, 8],
+        [-21, -2, 9, 2],
+        [21, 2, 9, 2],
+        [0, 15, 6, 2],
+        [0, -15, 6, 2],
+      ]);
+      crates([
+        [-24, -12],
+        [24, 12],
+        [-19, 5],
+        [19, -5],
+        [2, 6],
+        [-2, -6],
+      ]);
+      break;
+    case 7: // Kaleiçi lanes wind round the marina
+      homes([
+        [-14, -12, 6, 12],
+        [16, 13, 8, 9],
+        [-11, 6, 12, 8],
+        [15, -7, 8, 13],
+        [0, -6, 4, 11],
+        [-24, 2, 6, 6],
+        [26, -7, 6, 8],
+        [-10, 19, 10, 7],
+      ]);
+      walls([
+        [8, 21, 1.5, 8],
+        [-7, -21, 2, 8],
+        [3, 6, 11, 2],
+        [-21, -14, 7, 2],
+        [22, 13, 4, 2],
+        [6, -16, 7, 2],
+        [-5, -2, 8, 2],
+      ]);
+      feature(2, 14, 4, 4, 6, "tower");
+      crates([
+        [-24, 16],
+        [22, -19],
+        [-17, -2],
+        [16, 2],
+        [6, -5],
+      ]);
+      break;
   }
+  for (const s of [-1, 1])
+    for (const end of [-1, 1]) {
+      const u = x + s * 4.26,
+        v = z + end * (d / 2 - 0.28);
+      feature(u, v, 0.42, 0.42, bridges[0].y - elevation(u, v), "pillar");
+    }
   return a;
 }
 function under(x, z) {

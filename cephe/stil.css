@@ -2221,3 +2221,21 @@ h1 {
   height: 18px;
   accent-color: #ffbc4f;
 }
+@media (min-width: 620px) {
+  #picker:has(#cards:not(.weapons)) {
+    width: min(95vw, 960px);
+    max-width: 96vw;
+  }
+  #cards:not(.weapons) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7px;
+  }
+  #cards:not(.weapons) button {
+    font-size: clamp(10px, 1.42vw, 14px);
+    padding: 5px;
+    letter-spacing: 0;
+  }
+  #cards:not(.weapons) .pan {
+    height: clamp(44px, 19dvh, 106px);
+  }
+}
