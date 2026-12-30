@@ -2,9 +2,9 @@
 
 **Baskın basanındır.**
 
-Hakan Aytaş • [Oyna](https://hakanaytas.github.io/cephe/?v=14)
+Hakan Aytaş • [Oyna](https://hakanaytas.github.io/cephe/?v=15)
 
-Tarayıcı tabanlı, 5’e 5 takım FPS oyunu. Klasörü bir HTTP sunucusuyla açın. WebGL bulunmadığında oyun otomatik olarak Canvas moduna geçer. Dört arena, üç pakette on iki silah ve üç bot zorluğu bulunur. Takım maçında süre bittiğinde en çok eleme yapan takım kazanır. Puanlar eşitse maç berabere biter. Dost ateşi kapalıdır.
+Tarayıcı tabanlı, 5’e 5 takım FPS oyunu. Klasörü bir HTTP sunucusuyla açın. WebGL bulunmadığında oyun otomatik olarak Canvas moduna geçer. Dört arena, üç pakette on iki silah ve üç bot zorluğu bulunur. Bölge maçında süre bittiğinde en çok takım puanı kazanan taraf galip gelir. Puanlar eşitse maç berabere biter. Dost ateşi kapalıdır.
 
 **Telefon** — Solda hareket edin, sağda sürükleyerek bakın. Büyük daire ateş eder, hedef simgesi yakınlaştırır, dairesel ok şarjör değiştirir. Tam ekran ve yatay kilit tarayıcı desteğine bağlıdır.
 
@@ -20,7 +20,7 @@ Three.js r160 (MIT), Firebase JS SDK 10.14.1 (Apache 2.0). Lisanslar vendor klas
 
 Aktif Odalar ekranında açık odaların harita, oyuncu sayısı ile maç durumu görünür. Oda dolu değilse devam eden maça da katılabilirsiniz. Oda Kur sekmesindeki menüden özel oda seçilirse oda listelenmez. Ayrılmak için maçta duraklatma simgesine dokunun. Ev sahibi ayrıldığında oda kapanır. Liste son 85 saniyedir güncellenmemiş odaları gizler.
 
-İstanbul Boğaz İskelesi ve Diyarbakır Sur İçi gerçek yerlerden esinlenmiş özgün oyun alanlarıdır. Kent görselleri ve silah çizimleri oyun için üretilmiştir. Karakterler iki çizim modunda da ortak eklem animasyonlarını kullanır.
+İstanbul ve Diyarbakır haritaları gerçek yerlerden esinlenen özgün oyun alanlarıdır. Kent görselleri ve silah çizimleri oyun için üretilmiştir. Karakterler iki çizim modunda da ortak eklem animasyonlarını kullanır.
 
 ## İkmal ve maç raporu
 
@@ -28,7 +28,7 @@ Oyuncu adları takım renginde görünür. Haritalarda eğimli yan yollar ve alt
 
 Bomba simgesi veya G ile bomba atın. Maça üç bombayla başlarsınız. Yeniden doğmak bombaları yenilemez. Bıçak simgesi veya V ile yakındaki rakibe 65 hasar verirsiniz. Altın işaretli sandıkların yanına giderek bir şarjör ve bir bomba alabilirsiniz. En fazla üç yedek şarjör ve üç bomba taşıyabilirsiniz. Sandık 22 saniye sonra yeniden kullanılabilir.
 
-Maç sonunda takım karşılaştırması, oyuncu tablosu ve açılır eleme kaydı bulunur. Eleme 100 puan, son sekiz saniyede hasar vererek yapılan asist 40 puan getirir. Puanlar eşitse önce yüksek hasar, ardından düşük ölüm sayısı öne geçer. Takım maçında zaferi toplam eleme sayısı belirler.
+Maç sonunda takım karşılaştırması, oyuncu tablosu ve açılır eleme kaydı bulunur. Eleme 100 puan, son sekiz saniyede hasar vererek yapılan asist 40 puan getirir. Puanlar eşitse önce yüksek hasar, ardından düşük ölüm sayısı öne geçer. Bölge modunda kişisel puan ile takım puanı ayrı hesaplanır.
 
 
 ## Bomba modu
@@ -56,10 +56,14 @@ Silah Değiştir düğmesinden Klasik, Neon veya Fırtına paketini açıp silah
 
 Menü müziği ve ortama özgü sesler ilk dokunuşla başlar. Ayarlar ekranında iki ses seviyesini ayrı ayrı ayarlayabilirsiniz. Müzik maçta durur.
 
-## Diyarbakır • Mahalle ve köprü
+## Bölge 5v5 ve yeni haritalar
 
-Yeşil Duvar, dar sokaklar ve avlu geçişleriyle yakın mesafe maçlarına uygundur. İstasyon Köprüsü’nde geniş kavşak, yükselen yol, araçlar ve iki yan geçit bulunur. İki harita da sokak görüntülerinden esinlenen özgün oyun düzenleridir. Binaların ölçüleri ve yolların bağlantıları oynanışa göre tasarlandı. Ayrıntılı çevre modelleri WebGL ile görünür. Canvas modunda daha sade çizim kullanılır.
+Vapur Deposu, Burç Pazarı, Avlu Çıkmazı ve Gece Ekspresi farklı bina ve siper düzenleri kullanır. Yükleme ekranındaki çizgiler, başlangıçtan A ve B’ye ulaşan yürünebilir yolları gösterir. Dış rotalardan biri yükselirken diğeri kapalı geçide iner. Dar geçitlerde çevre sesi kısılır.
 
-![Yeşil Duvar](yesil-oyun.webp)
+A ya da B çemberinde 3 saniye kalarak boş bölgeyi alın. Rakibin sahip olduğu bir bölgeyi önce tarafsız hale getirin. İki takım aynı anda çemberdeyken o bölgenin puanı ve ele geçirme süresi durur. Kontrol ettiğiniz her bölge 3 saniyede 1 takım puanı verir. Her eleme de 1 takım puanı kazandırır. Bomba modunda maçın sonucunu kurma ve imha görevi belirler.
 
-![İstasyon Köprüsü](istasyon-oyun.webp)
+Güncellenen harita düzenlerini aynı şekilde görebilmek için tüm oyuncular v15 bağlantısını açmalıdır.
+
+![Görev ve rotalar](brifing.webp)
+
+![Yeniden doğuş kamerası](kamera.webp)

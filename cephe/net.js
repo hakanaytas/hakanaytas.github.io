@@ -59,7 +59,7 @@ function lobbyList() {
     "/10 oyuncu • " +
     config.min +
     " dk • " +
-    (config.site ? "Bomba / " + config.site : "Takım maçı");
+    (config.site ? "Bomba / " + config.site : "Bölge kontrolü");
   for (let side of [0, 1]) {
     let members = ids.filter((id) => roster[id] === side),
       button = $("pick" + side);
@@ -145,7 +145,7 @@ async function browse() {
             city(el.firstChild, v.m);
             el.querySelector("small").textContent =
               (v.s ? "MAÇTA" : "BEKLİYOR") +
-              (id.startsWith("B") ? " • BOMBA" : " • TAKIM");
+              (id.startsWith("B") ? " • BOMBA" : " • BÖLGE");
             el.querySelector("strong").textContent = maps[v.m][0];
             el.children[2].textContent = v.n + "/10 oyuncu";
             el.lastChild.textContent = v.n === 10 ? "DOLU" : "KATIL ›";
@@ -336,6 +336,10 @@ async function connect() {
           return;
         }
         objective = data.objective || null;
+        if (data.zones)
+          data.zones.forEach(([owner, charge], j) =>
+            Object.assign(sites[j], { owner, charge }),
+          );
         applyKit(data.kit);
         finalData = data.summary;
         scores = data.scores;
@@ -370,7 +374,7 @@ function network(t) {
         ![v.x, v.z, v.a, v.y].every(Number.isFinite)
       )
         continue;
-      if (free(v.x, v.z)) {
+      if (free(v.x, v.z) && clear(p, v, 0.32)) {
         p.x = v.x;
         p.z = v.z;
         p.a = v.a;
@@ -435,6 +439,9 @@ function network(t) {
           team: data,
           kit: kitState(),
           objective: objective || undefined,
+          zones: objective
+            ? undefined
+            : sites.map((s) => [s.owner, +s.charge.toFixed(2)]),
           summary: left <= 0 ? report() : undefined,
         }),
       )

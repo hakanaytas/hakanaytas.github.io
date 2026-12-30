@@ -159,73 +159,87 @@ function pose(p, t) {
     shape(col, x + lean, chin + h, z + 0.065 + f, w, H, d, 0, roll, box);
   }
   face(skin, 0, -0.12, -0.02, 0.152, 0.165, 0.154);
-  face(skin, 0, 0.008, 0, 0.306, 0.379, 0.308);
-  face(skin, 0, -0.059, 0.013, 0.281, 0.235, 0.289);
-  face(skin, 0, -0.012, 0.149, 0.061, 0.086, 0.064);
-  face(0x633323, 0, -0.079, 0.151, 0.098, 0.017, 0.018);
-  for (let side of [-1, 1]) {
-    face(skin, side * 0.145, -0.012, 0.003, 0.052, 0.089, 0.059);
-    face(black, side * 0.06, 0.023, 0.145, 0.035, 0.035, 0.016);
-    face(black, side * 0.062, 0.057, 0.14, 0.076, 0.016, 0.016, -side * 0.14);
-    if ([0, 2, 10].includes(k)) {
-      face(
-        k === 2 ? 0xf5bc49 : black,
-        side * 0.069,
-        0.02,
-        0.153,
-        0.137,
-        0.103,
-        0.044,
-      );
-      face(
-        k === 0 ? 0x955018 : 0x253441,
-        side * 0.069,
-        0.023,
-        0.169,
-        0.117,
-        0.08,
-        0.022,
-      );
-      face(0xf5cd99, side * 0.069 - 0.018, 0.041, 0.181, 0.039, 0.007, 0.005);
-    }
-    if ([0, 1, 2, 5, 8, 14].includes(k))
-      face(
-        hair,
-        side * 0.058,
-        -0.047,
-        0.152,
-        k === 1 ? 0.115 : 0.159,
-        k === 1 ? 0.024 : 0.063,
-        0.047,
-        side * 0.17,
-      );
-    if ([3, 6, 10, 13].includes(k))
-      face(hair, side * 0.137, 0.007, -0.056, 0.083, 0.295, 0.19);
-    if (k === 13) face(0x252036, side * 0.18, 0, 0.005, 0.099, 0.151, 0.139);
-  }
-  if ([4, 11, 12].includes(k))
-    face(hair, 0, -0.098, 0.051, 0.302, k === 11 ? 0.32 : 0.219, 0.254);
-  if (![2, 4].includes(k)) {
-    face(hair, 0, 0.103, -0.035, 0.331, 0.197, 0.323);
-    face(hat, 0, 0.138, 0, 0.346, 0.169, 0.343);
-    if ([0, 1, 5, 8, 9, 12, 14].includes(k))
-      face(hat, 0, 0.111, 0, 0.353, 0.066, 0.367, 0, true);
-    if (k === 1) face(hat, 0, 0.18, 0.005, 0.274, 0.169, 0.282, 0, true);
-    if ([3, 8, 9, 11, 12].includes(k))
-      face(k === 8 ? black : hat, 0, 0.106, 0.142, 0.336, 0.036, 0.232);
-    if (k === 5 || k === 7)
-      for (let i = -1; i <= 1; i++)
+  const toward = (m.x - me.x) * S + (m.z - me.z) * C;
+  if (toward > -0.08 * dist(me, m)) {
+    parts.push({
+      pos: point(lean, chin + 0.075, z + 0.07),
+      w: 0.49 * girth,
+      h: 0.49 * height,
+      d: 0.48,
+      tilt: 0,
+      a,
+      roll: lean * 4,
+      face: k,
+    });
+  } else {
+    face(skin, 0, 0.008, 0, 0.306, 0.379, 0.308);
+    face(skin, 0, -0.059, 0.013, 0.281, 0.235, 0.289);
+    face(skin, 0, -0.012, 0.149, 0.061, 0.086, 0.064);
+    face(0x633323, 0, -0.079, 0.151, 0.098, 0.017, 0.018);
+    for (let side of [-1, 1]) {
+      face(skin, side * 0.145, -0.012, 0.003, 0.052, 0.089, 0.059);
+      face(black, side * 0.06, 0.023, 0.145, 0.035, 0.035, 0.016);
+      face(black, side * 0.062, 0.057, 0.14, 0.076, 0.016, 0.016, -side * 0.14);
+      if ([0, 2, 10].includes(k)) {
         face(
-          hat,
-          i * 0.105,
-          k === 5 ? 0.224 : 0.152,
+          k === 2 ? 0xf5bc49 : black,
+          side * 0.069,
           0.02,
-          0.203,
-          0.193,
-          0.317,
+          0.153,
+          0.137,
+          0.103,
+          0.044,
         );
-    if (k === 6 || k === 10) face(hair, 0, 0.055, -0.207, 0.193, 0.359, 0.22);
-    if (k === 13) face(hair, -0.038, 0.182, 0.046, 0.342, 0.138, 0.241, 0.28);
+        face(
+          k === 0 ? 0x955018 : 0x253441,
+          side * 0.069,
+          0.023,
+          0.169,
+          0.117,
+          0.08,
+          0.022,
+        );
+        face(0xf5cd99, side * 0.069 - 0.018, 0.041, 0.181, 0.039, 0.007, 0.005);
+      }
+      if ([0, 1, 2, 5, 8, 14].includes(k))
+        face(
+          hair,
+          side * 0.058,
+          -0.047,
+          0.152,
+          k === 1 ? 0.115 : 0.159,
+          k === 1 ? 0.024 : 0.063,
+          0.047,
+          side * 0.17,
+        );
+      if ([3, 6, 10, 13].includes(k))
+        face(hair, side * 0.137, 0.007, -0.056, 0.083, 0.295, 0.19);
+      if (k === 13) face(0x252036, side * 0.18, 0, 0.005, 0.099, 0.151, 0.139);
+    }
+    if ([4, 11, 12].includes(k))
+      face(hair, 0, -0.098, 0.051, 0.302, k === 11 ? 0.32 : 0.219, 0.254);
+    if (![2, 4].includes(k)) {
+      face(hair, 0, 0.103, -0.035, 0.331, 0.197, 0.323);
+      face(hat, 0, 0.138, 0, 0.346, 0.169, 0.343);
+      if ([0, 1, 5, 8, 9, 12, 14].includes(k))
+        face(hat, 0, 0.111, 0, 0.353, 0.066, 0.367, 0, true);
+      if (k === 1) face(hat, 0, 0.18, 0.005, 0.274, 0.169, 0.282, 0, true);
+      if ([3, 8, 9, 11, 12].includes(k))
+        face(k === 8 ? black : hat, 0, 0.106, 0.142, 0.336, 0.036, 0.232);
+      if (k === 5 || k === 7)
+        for (let i = -1; i <= 1; i++)
+          face(
+            hat,
+            i * 0.105,
+            k === 5 ? 0.224 : 0.152,
+            0.02,
+            0.203,
+            0.193,
+            0.317,
+          );
+      if (k === 6 || k === 10) face(hair, 0, 0.055, -0.207, 0.193, 0.359, 0.22);
+      if (k === 13) face(hair, -0.038, 0.182, 0.046, 0.342, 0.138, 0.241, 0.28);
+    }
   }
   for (let side of [-1, 1]) {
     shape(
@@ -337,7 +351,50 @@ function pose(p, t) {
   shape(orange, 0, y + 0.11, z + 0.208, 0.22, 0.064, 0.018, 0, 0, true);
   return parts;
 }
-let rigs;
+let rigs,
+  faceTiles = [];
+async function loadHeads() {
+  const im = new Image();
+  im.src = "yuz.webp";
+  await im.decode();
+  faceTiles = agents.map((_, i) => {
+    const c = document.createElement("canvas");
+    c.width = c.height = 220;
+    c.getContext("2d").drawImage(
+      im,
+      (i % 5) * 220 + 2,
+      Math.floor(i / 5) * 220 + 2,
+      216,
+      216,
+      0,
+      0,
+      220,
+      220,
+    );
+    return c;
+  });
+}
+const heads = new Map();
+function drawHead(p, anchor) {
+  let key = agentIndex(p.agent);
+  let sprite = heads.get(p.id);
+  if (!sprite || sprite.userData.key !== key) {
+    if (sprite) scene.remove(sprite);
+    const t = new T.CanvasTexture(faceTiles[key]);
+    t.colorSpace = T.SRGBColorSpace;
+    sprite = new T.Sprite(
+      new T.SpriteMaterial({ map: t, transparent: true, alphaTest: 0.45 }),
+    );
+    sprite.userData.key = key;
+    heads.set(p.id, sprite);
+    scene.add(sprite);
+  }
+  sprite.visible = true;
+  sprite.position.set(...anchor.pos);
+  sprite.scale.setScalar(anchor.w);
+  sprite.material.rotation = anchor.roll;
+}
+
 function drawActors(t) {
   if (!rigs) {
     let cloth = document.createElement("canvas");
@@ -372,6 +429,7 @@ function drawActors(t) {
       return mesh;
     });
   }
+  for (const h of heads.values()) h.visible = false;
   for (let r of rigs) r.count = 0;
   let obj = new T.Object3D(),
     color = new T.Color();
@@ -383,6 +441,10 @@ function drawActors(t) {
   for (let p of Object.values(team)) {
     if (p === me || p.hp <= 0) continue;
     for (let v of pose(p, t)) {
+      if (v.face != null) {
+        drawHead(p, v);
+        continue;
+      }
       obj.position.set(...v.pos);
       obj.scale.set(v.w, v.h, v.d);
       obj.rotation.set(v.tilt, v.a, v.roll, "YXZ");
@@ -418,6 +480,11 @@ function paintActor(g, p, f, mid, W, S, C) {
     g.rotate(v.roll * c + v.tilt * s);
     let w = scale * Math.hypot(c * v.w, s * v.d),
       h = scale * v.h;
+    if (v.face != null) {
+      g.drawImage(faceTiles[v.face], -w / 2, -h / 2, w, h);
+      g.restore();
+      continue;
+    }
     let grad = g.createLinearGradient(-w * 0.5, 0, w * 0.5, 0);
     grad.addColorStop(0, "#19181b");
     grad.addColorStop(0.7, "#" + v.color.toString(16).padStart(6, "0"));
@@ -444,9 +511,9 @@ function weaponView(t) {
     $("rifle").style.backgroundImage = sheet(wp);
     $("rifle").style.backgroundPosition = gunPos(wp);
     $("burst").style.left =
-      [13, 7, 6, 13, 21, 24, 16, 21, 20, 27, 15, 20][wp] + "%";
+      [13, 7, 6, 13, 10, 9, 6, 9, 20, 27, 15, 20][wp] + "%";
     $("burst").style.top =
-      [18, 21, 18, 25, 23, 24, 20, 22, 22, 28, 20, 22][wp] + "%";
+      [18, 21, 18, 25, 15, 14, 18, 18, 22, 28, 20, 22][wp] + "%";
   }
   $("burst").hidden = kick < 0.63;
   $("hands").style.transform =
@@ -469,7 +536,7 @@ function scenery(i, box) {
     stone = basalt ? 0x585963 : 0xd5c59e;
   blocks.forEach(({ x, z, w, d, h, k }, j) => {
     if (blocks[j].tile != null || blocks[j].stairs || blocks[j].car) return;
-    if (k === 0 || Math.abs(x) > 18 || Math.abs(z) > 18) {
+    if (k === 0 || blocks[j].pier) {
       const steps = Math.ceil(Math.max(w, d) / 1.5),
         dx = w > d ? w / steps : 0,
         dz = w > d ? 0 : d / steps;
@@ -495,6 +562,14 @@ function scenery(i, box) {
       }
       return;
     }
+    if (k === 4) {
+      box(x, elevation(x, z) + h / 2, z, w, h, d, 0xffffff, 3);
+      return;
+    }
+    if (i === 0 && [5, 6].includes(k)) {
+      box(x, h / 2, z, w, h, d, 0xffffff, 6);
+      return;
+    }
     if (k >= 7) {
       box(x, h / 2, z, w, h, d, 0xffffff, k - 3);
       box(
@@ -509,7 +584,7 @@ function scenery(i, box) {
       box(x, 0.12, z, w + 0.14, 0.24, d + 0.14, 0x706457);
       for (let a of [-1, 1]) {
         box(x + a * w * 0.49, h * 0.5, z - d * 0.504, 0.06, h, 0.06, 0x494442);
-        if (k === 9) {
+        if (i === 1 && Math.abs(z) !== 16) {
           for (let n = 0; n < 12; n++) {
             box(
               x - w / 2 + ((n + 0.5) * w) / 12,
@@ -553,106 +628,6 @@ function scenery(i, box) {
           box(x - 1.6 + n, h + 0.3, z, 0.55, 0.6, d, stone, 1);
     }
   });
-  // Street lights, public signs and flags along the outside edge
-  let f = document.createElement("canvas");
-  f.width = 300;
-  f.height = 200;
-  let c = f.getContext("2d");
-  c.fillStyle = "#e30a17";
-  c.fillRect(0, 0, 300, 200);
-  for (let [x, r, color] of [
-    [100, 50, "white"],
-    [112.5, 40, "#e30a17"],
-  ]) {
-    c.fillStyle = color;
-    c.beginPath();
-    c.arc(x, 100, r, 0, pi * 2);
-    c.fill();
-  }
-  c.fillStyle = "white";
-  c.beginPath();
-  for (let j = 0; j < 10; j++) {
-    let a = (j * pi) / 5 + pi,
-      r = j % 2 ? 10 : 25;
-    c.lineTo(166 + r * cos(a), 100 + r * sin(a));
-  }
-  c.fill();
-  let flag = new T.CanvasTexture(f);
-  flag.colorSpace = T.SRGBColorSpace;
-  for (let side of [-1, 1]) {
-    for (let x of [-7, 0, 7]) {
-      let z = side * 25.48;
-      box(x, 2, z, 0.085, 4, 0.085, 0x252c31);
-      box(x, 3.9, z, 0.33, 0.5, 0.33, 0xffe5a6);
-      box(x, 4.2, z, 0.5, 0.13, 0.5, 0x252c31);
-      if (x === 0) {
-        box(x, 2.92, z, 2.6, 0.88, 0.13, 0x18344a);
-        let sign = document.createElement("canvas");
-        sign.width = 512;
-        sign.height = 160;
-        let ctx = sign.getContext("2d");
-        ctx.fillStyle = "#18344a";
-        ctx.fillRect(0, 0, 512, 160);
-        ctx.strokeStyle = "white";
-        ctx.lineWidth = 6;
-        ctx.strokeRect(7, 7, 498, 146);
-        ctx.fillStyle = "white";
-        ctx.textAlign = "center";
-        ctx.font = "bold 36px Arial";
-        ctx.fillText(places[i], 256, 57);
-        ctx.font = "bold 56px Arial";
-        ctx.fillText(maps[i][0], 256, 126, 476);
-        let tx = new T.CanvasTexture(sign);
-        tx.colorSpace = T.SRGBColorSpace;
-        let board = new T.Mesh(
-          new T.PlaneGeometry(2.59, 0.87),
-          new T.MeshBasicMaterial({ map: tx }),
-        );
-        board.position.set(0, 2.92, z - side * 0.075);
-        board.rotation.y = side > 0 ? pi : 0;
-        scene.add(board);
-      }
-    }
-    for (let n of [-1, 1]) {
-      let x = (north - 1) * n,
-        z = 25.48 * side;
-      box(x, 3.6, z, 0.075, 7.2, 0.075, 0x999999);
-      let obj = new T.Mesh(
-        new T.PlaneGeometry(2.4, 1.6, 16, 3),
-        new T.MeshBasicMaterial({ map: flag, side: T.DoubleSide }),
-      );
-      obj.position.set(x + 1.2, 6.33, z);
-      scene.add(obj);
-      flags.push(obj);
-    }
-  }
-  if (basalt) {
-    for (let x of [-16, -8, 7, 16]) {
-      let tower = new T.Mesh(
-        new T.CylinderGeometry(3.4, 3.8, 7, 20),
-        new T.MeshLambertMaterial({ color: 0x535050 }),
-      );
-      tower.position.set(x, 3.5, 33);
-      scene.add(tower);
-      for (let j = 0; j < 12; j++)
-        box(
-          x + 3.1 * sin((j * pi) / 6),
-          7.4,
-          33 + 3.1 * cos((j * pi) / 6),
-          0.85,
-          0.88,
-          0.84,
-          0x555561,
-          1,
-        );
-    }
-  }
-  if (i === 0 || i === 4) {
-    for (let j = -9; j < 10; j++)
-      box(j * 2, 0.013, 0, 0.067, 0.018, 35, 0x706356);
-    for (let j = -4; j <= 4; j++)
-      box(0, 0.014, j * 4, 35, 0.018, 0.046, 0x71675b);
-  }
 }
 function waveFlags(t) {
   for (let obj of flags) {

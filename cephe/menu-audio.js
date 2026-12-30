@@ -24,15 +24,17 @@ const menuAudio = (() => {
   }
   function update() {
     if (!unlocked) return;
-    const audible = !playing && !document.hidden;
+    const audible = !document.hidden;
     for (const [name, buffer] of buffers) {
       if (name === "tik") continue;
       const level = !audible
         ? 0
         : name === "baskin"
-          ? music.value / 100
-          : name === (mi !== 0 ? "avlu" : "bogaz")
-            ? air.value / 100
+          ? playing
+            ? 0
+            : music.value / 100
+          : name === ["bogaz", "avlu", "sokak", "ray"][mi]
+            ? (air.value / 100) * (playing ? (tunnel ? 0.28 : 0.8) : 1)
             : 0;
       let track = tracks.get(name);
       if (!track && !level) continue;
@@ -70,7 +72,7 @@ const menuAudio = (() => {
     if (ac.state !== "running") ac.resume().catch(() => {});
     if (unlocked) return;
     unlocked = true;
-    for (const name of ["tik", "baskin", "bogaz", "avlu"]) {
+    for (const name of ["tik", "baskin", "bogaz", "avlu", "sokak", "ray"]) {
       fetch(name + ".mp3")
         .then((r) => r.arrayBuffer())
         .then((bytes) => ac.decodeAudioData(bytes))
@@ -100,5 +102,12 @@ const menuAudio = (() => {
     true,
   );
   document.addEventListener("visibilitychange", update);
-  return { update };
+  let tunnel = false;
+  function spatial() {
+    const next = !!under(me.x, me.z);
+    if (next === tunnel) return;
+    tunnel = next;
+    update();
+  }
+  return { update, spatial };
 })();

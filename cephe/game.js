@@ -41,14 +41,9 @@ function panel(id) {
   $(id).showModal();
 }
 function city(el, i) {
-  el.style.backgroundImage = i >= 2 ? 'url("semt.webp")' : "";
-  el.style.backgroundSize = i >= 2 ? "100% 200%" : "";
-  if (i >= 2) {
-    el.style.backgroundPosition = "50% " + (i - 2) * 100 + "%";
-    return;
-  }
-  el.style.backgroundPosition =
-    (i % 2) * 100 + "% " + (Math.floor(i / 2) * 100) / 3 + "%";
+  el.style.backgroundImage = 'url("rotalar.webp")';
+  el.style.backgroundSize = "200% 200%";
+  el.style.backgroundPosition = gunPos(i);
 }
 function sync() {
   syncMode();
@@ -147,7 +142,7 @@ async function full() {
 }
 $("start").onclick = () => showAgents(true);
 async function startMatch() {
-  full();
+  const opening = full();
   ac ??= new AudioContext();
   ac.resume();
   $("start").disabled = true;
@@ -164,6 +159,7 @@ async function startMatch() {
   };
   warn(online ? "Firebase bağlantısı kuruluyor…" : "Harita hazırlanıyor…");
   try {
+    await Promise.race([opening, new Promise((r) => setTimeout(r, 650))]);
     if (online) await connect();
     else {
       host = true;
@@ -221,6 +217,13 @@ function audio(vol, dur, freq) {
   }
   if (freq) s.connect(gain);
   gain.connect(ac.destination);
+  if (playing && me && under(me.x, me.z) && !freq) {
+    const delay = ac.createDelay(0.4),
+      reflection = ac.createGain();
+    delay.delayTime.value = 0.115;
+    reflection.gain.value = 0.29;
+    gain.connect(delay).connect(reflection).connect(ac.destination);
+  }
   gain.gain.setValueAtTime(vol, t);
   gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   s.start();
@@ -237,14 +240,7 @@ function free(x, z, r = 0.38) {
 function clear(a, b, r = 0) {
   let dx = b.x - a.x || 1e-8,
     dz = b.z - a.z || 1e-8;
-  if (
-    r < 0.1 &&
-    (mi === 3 ||
-      Math.abs(a.x) > 17 ||
-      Math.abs(a.z) > 17 ||
-      Math.abs(b.x) > 17 ||
-      Math.abs(b.z) > 17)
-  ) {
+  if (r < 0.1) {
     let start = groundAt(a) + 1.52,
       end = groundAt(b) + 1.52;
     for (let j = 1; j < 15; j++) {
@@ -269,7 +265,13 @@ function route(p, target) {
     prev = new Map([[from, null]]);
   for (let v of queue) {
     if (v === end) {
-      while (prev.get(v) && prev.get(v) !== from) v = prev.get(v);
+      while (prev.get(v) && !clear(p, v, 0.39)) v = prev.get(v);
+      if (!clear(p, v, 0.39))
+        return (
+          grid
+            .filter((q) => dist(q, p) < 2.6 && clear(p, q, 0.39))
+            .sort((a, b) => dist(a, target) - dist(b, target))[0] || from
+        );
       return v;
     }
     for (let k of v.edges)
@@ -340,7 +342,9 @@ function fillBots() {
   }
 }
 function spawn(p) {
-  let base = grid.filter((v) => (p.side === 0 ? v.z >= 12 : v.z <= -12));
+  let base = grid.filter(
+    (v) => Math.abs(v.x) <= 6 && (p.side === 0 ? v.z >= 20 : v.z <= -20),
+  );
 
   let best = -1;
   for (let j = 0; j < 34; j++) {
@@ -357,7 +361,11 @@ function spawn(p) {
       p.z = spot.z;
     }
   }
-  p.a = Math.atan2(p.x, p.z);
+  const exitSide = config.site ? (config.site === "A" ? -1 : 1) : (p.x < 0 ? -1 : 1);
+  p.a = Math.atan2(p.x - exitSide * 9, p.z - Math.sign(p.z) * 17);
+  p.goal = null;
+  p.flank = null;
+  p.entered = false;
   p.hp = 100;
   p.hits = new Map();
   p.action = 0;
@@ -374,7 +382,15 @@ function spawn(p) {
 }
 async function begin(ids) {
   started = true;
-  await setup(mi, wp);
+  const mySide = online
+    ? (ids[uid] ?? null)
+    : config.site
+      ? $("role").selectedIndex
+      : 0;
+  const since = performance.now();
+  blocks = plan(mi);
+  grid = [];
+
   for (let x = -28.5; x <= 28.5; x += 1.5)
     for (let z = -24; z <= 24; z += 1.5)
       if (free(x, z, 0.44)) grid.push({ x, z });
@@ -382,7 +398,21 @@ async function begin(ids) {
     v.edges = grid.filter(
       (q) => q !== v && dist(q, v) < 2.2 && clear(q, v, 0.4),
     );
-  makeCrates();
+  briefing(mySide);
+  try {
+    await new Promise((r) =>
+      requestAnimationFrame(() => requestAnimationFrame(r)),
+    );
+    await setup(mi, wp);
+    $("loadText").textContent = "Rotalar hazırlanıyor";
+    makeCrates();
+    $("loadText").textContent = "Takımlar hazır";
+    await new Promise((r) =>
+      setTimeout(r, Math.max(0, 3000 - (performance.now() - since))),
+    );
+  } finally {
+    $("loadingMap").close();
+  }
   if (config.site) setupSite();
   if (!online)
     recruit(uid, nickname, wp, objective ? $("role").selectedIndex : 0);
@@ -504,7 +534,7 @@ function botAI(p, dt) {
       .sort((a, b) => dist(a, p) - dist(b, p)),
     q = foes.find((q) => clear(p, q, 0.06)),
     v = q;
-  if (objective && missionBot(p, dt, q)) return;
+  if (tacticalBot(p, dt, q)) return;
   if (!foes.length) return;
   if (!q) {
     if ((p.path -= dt) <= 0) {
@@ -550,6 +580,7 @@ function frame(t) {
     matchElapsed += elapsed;
     left = Math.max(0, left - elapsed);
     if (objective) tickSite(elapsed);
+    else advanceZones(dt);
   }
   for (let p of Object.values(team)) {
     p.cd -= dt;
@@ -590,6 +621,7 @@ function frame(t) {
       }
     }
   }
+  menuAudio.spatial();
   if (left > 0) combatTick(dt);
   if (left > 0) network(t);
   if (left <= 0) {
@@ -644,6 +676,7 @@ function hudUpdate() {
   for (let c of crates)
     if (!c.cool) g.fillRect(c.x - 0.95, c.z - 0.95, 1.9, 1.9);
   if (objective) radarSite(g);
+  else for (const s of sites) zoneIcon(g, s);
   g.translate(me.x, me.z);
   g.rotate(-me.a);
   g.fillStyle = "#fff";
@@ -829,7 +862,7 @@ onpointerup = onpointercancel = (e) => {
 };
 
 function openLink() {
-  $("gameURL").value = location.origin + location.pathname + "?v=14";
+  $("gameURL").value = location.origin + location.pathname + "?v=15";
   $("sendGame").hidden = !navigator.share;
   $("copyGame").textContent = "LİNKİ KOPYALA";
   panel("linkBox");

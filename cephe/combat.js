@@ -117,7 +117,7 @@ function showReport(data) {
     "p",
     objective
       ? "Eleme +100 • Asist +40 • Takım sonucunu görev belirler."
-      : "Eleme +100   •   Asist +40   •   Takım sonucunu eleme sayısı belirler.",
+      : "Eleme +100   •   Asist +40   •   Takım skoru • Eleme +1, her bölge 3 saniyede +1.",
     out,
     "legend",
   );
@@ -411,6 +411,12 @@ function fieldOverlay() {
     g.fillText(text, x, y - 5);
   }
   if (objective) drawSite(g, project, tag, scale);
+  else
+    for (const s of sites) {
+      const v = project(s, groundAt(s) + 0.8);
+      if (v && v.d < 25 && clear(me, s))
+        tag(v, s.name + " · " + Math.round(v.d) + " m", zoneColor(s));
+    }
   for (let p of Object.values(team)) {
     if (p === me || !p.hp) continue;
     let pos = render.paint ? p : poses.get(p.id) || p;

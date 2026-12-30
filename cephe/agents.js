@@ -167,7 +167,7 @@ const agents = [
   ],
 ];
 const packs = ["Klasik", "Neon", "Fırtına"],
-  armory = ["silah.webp", "neon.webp", "firtina.webp"];
+  armory = ["silah.webp", "neon.webp?v=15", "firtina.webp"];
 const gunPaint = [
   0x55574e, 0x99502d, 0x72754c, 0xc4a880, 0xeeba15, 0x13c1c4, 0xdbbc93,
   0xc02932, 0xdadfe1, 0x247cd7, 0x995bea, 0xf88823,

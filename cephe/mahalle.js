@@ -1,75 +1,3 @@
-// Coordinates are in metres. Collision, radar, navigation and both renderers share these shapes.
-function districtPlan(i) {
-  const out = [];
-  function home(x, z, w, d, h, tile) {
-    out.push({ x, z, w, d, h, k: 7, tile });
-  }
-  function car(x, z, car = 1, cross = false) {
-    out.push({
-      x,
-      z,
-      w: cross ? 4.3 : 1.85,
-      d: cross ? 1.85 : 4.3,
-      h: car === 2 ? 2.36 : 1.55,
-      k: 5,
-      car,
-      cross,
-    });
-  }
-  if (i === 2) {
-    // Plaster wall, setback courtyard and adjacent apartment
-    home(3.65, 4.85, 0.35, 3.7, 3.05, 0);
-    out.push({
-      x: 6.36,
-      z: 4.54,
-      w: 1.46,
-      d: 3.35,
-      h: 2.1,
-      k: 1,
-      stairs: true,
-    });
-    home(6.7, 1.1, 6.4, 3.4, 6.7, 1);
-    home(8.7, 6.1, 3.2, 6.6, 6.7, 1);
-    home(6.9, 9.15, 6.8, 0.5, 3, 2);
-    home(6.5, 13, 7, 6.9, 11.6, 3);
-    home(-6.2, 6, 6, 7, 6.6, 4);
-    home(-6.2, 12.9, 6, 6.8, 9, 5);
-    home(-7.5, -4, 7, 6, 8.3, 7);
-    home(-7.5, -13.4, 7, 5.5, 13, 3);
-    home(6.1, -6.55, 6.4, 5.6, 8.2, 6);
-    home(8, -13.8, 10.2, 5, 12, 2);
-    home(-15.4, 9.6, 5, 10, 12, 3);
-    home(-15.8, -9.1, 4.4, 9, 7, 1);
-    home(15, 10, 5, 9, 9, 5);
-    home(15.9, -5.4, 4, 6, 10.4, 3);
-    home(-1.9, -15, 4.1, 2.3, 4, 5);
-    car(-1.98, -4.9, 2);
-    car(2.1, 13.2);
-    car(-11.2, 6, 3);
-    car(12.2, -0.1, 1, true);
-  } else {
-    home(-14.5, 4.8, 6, 6, 8, 7);
-    home(-14, -13.2, 7, 7, 11, 8);
-    home(14.1, 4.9, 7, 6, 9, 8);
-    home(15, -12, 6, 7, 5.3, 5);
-    for (const [x, z, c, d] of [
-      [-5, 12, 2],
-      [4, 9, 4],
-      [6, -3, 1, 1],
-      [-6, -6, 3],
-      [-2, -13, 1, 1],
-      [9, -14, 2],
-      [1, 1, 2],
-      [-14, -1, 1, 1],
-      [14, -4, 4, 1],
-      [9, 14, 1],
-      [-10, 14, 3],
-    ])
-      car(x, z, c, d);
-    for (let x of [-8, 8]) out.push({ x, z: 3, w: 1.4, d: 3.4, h: 2, k: 4 });
-  }
-  return out;
-}
 async function districtPhoto() {
   let im = new Image();
   im.src = "semt.webp";
@@ -235,41 +163,18 @@ async function districtArt(tex, box, i) {
     }
   }
   if (i === 2) {
-    for (let [x, z] of [
-      [3.25, 2.65],
-      [-3, 9.6],
-      [2.7, -9.3],
-      [-3.8, -1.5],
-    ]) {
-      box(x, 3.65, z, 0.21, 7.3, 0.21, 0xb6ac96);
-      box(x, 6.9, z, 1.82, 0.1, 0.13, dark);
-      for (let n of [-0.7, 0, 0.7])
+    for (let z of [-14, 0, 14]) {
+      for (let n of [0, 1, 2])
         wire([
-          [x + n, 7, z],
-          [x * 0.4 + n, 5.75, z - 5],
-          [-x + n, 6.5, z - 10],
+          [-12, 7 + n * 0.22, z],
+          [0, 5.4 + n * 0.22, z + 1],
+          [12, 7 + n * 0.22, z],
         ]);
     }
-    for (let n of [0, 1, 2])
-      wire([
-        [3.2 + n * 0.2, 7, 2.65],
-        [3 + n * 0.25, 6, -3],
-        [2.75 + n * 0.25, 7, -9.3],
-      ]);
-    for (let j = 0; j < 10; j++)
-      box(
-        6.36,
-        0.16 + (9 - j) * 0.31,
-        3.16 + j * 0.34,
-        1.46,
-        0.24,
-        0.39,
-        cream,
-      );
     for (let n of [-1, 1])
       for (let j = -2; j <= 2; j++)
         box(j * 7, 5.9, n * 31, 7, 13, 5, 0xffffff, 8 + [5, 3, 2, 7, 6][j + 2]);
-  } else boulevard(box, solid, wire);
+  }
   for (let s of [-1, 1])
     for (let j = -2; j <= 2; j++)
       box(
@@ -282,111 +187,4 @@ async function districtArt(tex, box, i) {
         0xffffff,
         8 + (i === 3 ? 8 : 3),
       );
-}
-function boulevard(box, solid, wire) {
-  const metal = 0x38434a,
-    white = 0xe2dfcf;
-  for (let j = -10; j <= 10; j++)
-    box(j * 0.92, 0.022, -8, 0.54, 0.035, 2.6, white);
-  for (let z = -22; z < 24; z += 0.24) {
-    const y = elevation(0, z);
-    if (z > -8 && z < 1) continue;
-    for (let s of [-1, 1]) {
-      if (Math.floor(z + 24) % 5 < 2)
-        box(s * 4.65, y + 0.021, z, 0.11, 0.035, 0.25, white);
-      box(s * 9.55, y + 0.025, z, 0.11, 0.04, 0.25, 0xeab955);
-    }
-    if (z > 5) {
-      box(0, y + 0.09, z, 0.72, 0.2, 0.25, 0xb9b3a5);
-      box(0, y + 0.67, z, 0.05, 0.95, 0.034, metal);
-      box(0, y + 1.14, z, 0.06, 0.07, 0.26, metal);
-    }
-  }
-  for (let s of [-1, 1]) {
-    for (let z of [-18, -6, 9, 19]) {
-      const x = 9.6 * s,
-        y = elevation(x, z);
-      wire(
-        [
-          [x, y, z],
-          [x, y + 4, z],
-          [x - 0.65 * s, y + 6.7, z],
-          [x - 2.4 * s, y + 8, z],
-        ],
-        0.065,
-        metal,
-      );
-      box(x - 2.4 * s, y + 8, z, 0.8, 0.14, 0.31, metal);
-      if (z === -6) {
-        box(x, 3, z, 0.59, 1.6, 0.49, metal);
-        for (let q = -1; q <= 1; q++)
-          box(
-            x,
-            3 + q * 0.45,
-            z + 0.26,
-            0.31,
-            0.31,
-            0.04,
-            [0x1c6936, 0x916621, 0xff3311][q + 1],
-          );
-      }
-    }
-    for (let j = 0; j < 8; j++) {
-      const x = s * (13 + (j % 3) * 6),
-        z = -22 - ((j * 7) % 11);
-      box(x, 1.6, z, 0.4, 5, 0.4, 0x73553b);
-      for (let k = -1; k <= 1; k++)
-        solid(
-          new T.DodecahedronGeometry(2.3, 0),
-          x + k * 1.45,
-          4.3 + Math.cos(k * 2),
-          z + k * 0.7,
-          [0x68823b, 0x435b2c, 0x879542][k + 1],
-        );
-    }
-  }
-  // Domed skyline across the junction
-  const cylinder = (x, y, z, r, h, c, top = r) =>
-    solid(new T.CylinderGeometry(top, r, h, 24), x, y, z, c);
-  cylinder(12, 4, -33, 7, 11, 0xa1907c);
-  solid(
-    new T.SphereGeometry(6.7, 24, 12, 0, 2 * pi, 0, pi / 2),
-    12,
-    9.5,
-    -33,
-    0x737a81,
-  ).scale.y = 0.79;
-  cylinder(12, 15, -33, 0.19, 2, 0xbb9541, 0.02);
-  for (let j = 0; j < 24; j++) {
-    let a = (j * pi) / 12;
-    box(12 + 7 * sin(a), 8, -33 + 7 * cos(a), 0.58, 1.35, 0.58, 0x374452);
-    if (j % 2 === 0)
-      box(12 + 7 * sin(a), 4, -33 + 7 * cos(a), 0.92, 2.4, 0.92, 0x333838);
-  }
-  for (let y of [6.5, 9.5]) cylinder(12, y, -33, 7.25, 0.25, 0xe1d5be);
-  for (let j = -6; j <= 6; j++) {
-    const t = (j * pi) / 13;
-    wire(
-      [
-        [12 + 6.72 * sin(t), 9.55, -33 + 6.72 * cos(t)],
-        [12 + 4.76 * sin(t), 13.28, -33 + 4.76 * cos(t)],
-        [12, 14.85, -33],
-      ],
-      0.055,
-      metal,
-    );
-  }
-  cylinder(4, 9, -31, 0.68, 20, white);
-  for (let j = 0; j < 6; j++)
-    box(
-      4 + 0.67 * sin((j * pi) / 3),
-      10,
-      -31 + 0.67 * cos((j * pi) / 3),
-      0.18,
-      17,
-      0.18,
-      0x466383,
-    );
-  for (let y of [11, 16]) cylinder(4, y, -31, 0.7, 1, white, 1.15);
-  cylinder(4, 21, -31, 0.76, 4, white, 0.02);
 }

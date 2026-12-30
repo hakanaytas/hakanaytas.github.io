@@ -5,63 +5,11 @@ const T = THREE,
   cos = Math.cos,
   dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const maps = [
-  ["Boğaz İskelesi", "#92becb", "#dc7041"],
-  ["Sur İçi", "#ecc78e", "#eec58d"],
-  ["Yeşil Duvar", "#87bcef", "#e5b27a"],
-  ["İstasyon Köprüsü", "#aacde3", "#b4bec6"],
+  ["Vapur Deposu", "#ffc680", "#d08d54", "Yük rampası", "Gümrük tüneli"],
+  ["Burç Pazarı", "#eac687", "#ddb279", "Kemer altı", "Surlar"],
+  ["Avlu Çıkmazı", "#8fc8f4", "#d39d6b", "Çatı yolu", "Bodrum geçidi"],
+  ["Gece Ekspresi", "#65799c", "#ad774d", "Peron altı", "Üst geçit"],
 ];
-function plan(i) {
-  let blocks = [],
-    add = (x, z, w, d, h, k) => blocks.push({ x, z, w, d, h, k });
-  for (let s of [-20, 20]) {
-    add(s, 0, 1, 40, 0.97, 0);
-    add(0, s, 40, 1, 0.97, 0);
-  }
-  if (i >= 2) return blocks.concat(districtPlan(i));
-  const house = (x, z, w, d, h, k) => add(x, z, w, d, h, k + 7);
-  if (i === 0) {
-    house(-14, -6, 6, 7, 6, 0);
-    house(-14, 1, 6, 7, 6, 2);
-    house(-14, 11, 6, 6, 5.7, 0);
-    house(4, -4, 6, 6, 5.8, 2);
-    house(12, 9, 7, 6, 6.3, 0);
-    house(4, 13, 5, 5, 5.2, 2);
-    add(-4, 4, 5, 2.5, 2.5, 6);
-    add(12, -8, 2.6, 6, 2.8, 5);
-    for (let [x, z] of [
-      [-8, -12],
-      [0, -13],
-      [5, 3],
-      [16, -3],
-      [-5, 14],
-      [-8, -2],
-      [9, -15],
-      [0, 9],
-      [14, 15],
-    ])
-      add(x, z, 1.9, 1.9, 1.94, 4);
-    return blocks;
-  }
-  if (i === 1) {
-    for (let sign of [-1, 1]) {
-      house(sign * 12.5, -12, 7, 6, 6, 1);
-      house(sign * 12.5, 12, 7, 6, 6, 1);
-      house(sign * 13, 0, 6, 6, 5.6, 1);
-      house(sign * 4, sign * 6, 6, 5, 5.7, 1);
-      add(sign * 4, -sign * 7, 4, 1.5, 2.55, 2);
-      for (let [x, z] of [
-        [15, 6],
-        [0, 13],
-        [7, 0],
-        [6, 16],
-        [13, -6],
-      ])
-        add(sign * x, sign * z, 1.9, 1.9, 1.94, 4);
-    }
-    return blocks;
-  }
-  throw Error("Harita bulunamadı.");
-}
 let blocks,
   scene,
   cam,
@@ -75,7 +23,8 @@ let blocks,
   eye,
   materials = [];
 async function setup(i, w) {
-  blocks = extendMap(i, plan(i));
+  blocks = plan(i);
+  await loadHeads();
   const canvas = document.createElement("canvas");
   if (
     !canvas.getContext("webgl2", { antialias: true }) &&
@@ -107,7 +56,7 @@ async function setup(i, w) {
   };
   onresize();
   let [, color, tint] = maps[i],
-    night = i === 5;
+    night = i === 3;
   scene.background = new T.Color(color);
   scene.fog = new T.FogExp2(color, 0.021);
   let sun = new T.DirectionalLight(
@@ -133,7 +82,7 @@ async function setup(i, w) {
   render.shadowMap.autoUpdate = false;
   render.shadowMap.needsUpdate = true;
   let [atlas, homes, panorama] = await Promise.all(
-    ["doku.webp", "evler.webp", "sehir.webp"].map((url) =>
+    ["doku.webp", "cephe15.webp", "sehir.webp"].map((url) =>
       new T.TextureLoader().loadAsync(url),
     ),
   );
@@ -169,6 +118,7 @@ async function setup(i, w) {
   );
   dome.geometry.scale(-1, 1, 1);
   dome.material.side = T.DoubleSide;
+  if (i === 3) dome.material.color.setHex(0x59669c);
   dome.position.y = 14;
   scene.add(dome);
   sky = dome;
@@ -232,7 +182,7 @@ async function setup(i, w) {
       new T.Matrix4().makeScale(w, h, d).setPosition(x, y, z),
     );
   }
-  if (i >= 2) await districtArt(tex, box, i);
+  if (i === 2) await districtArt(tex, box, i);
   addTerrain(tex, box, i);
   box(
     0,
@@ -247,6 +197,7 @@ async function setup(i, w) {
     20,
   );
   scenery(i, box);
+  laneArt(box, i);
   for (let { mat, items } of Object.values(batches)) {
     let mesh = new T.InstancedMesh(cube, mat, items.length);
     items.forEach((q, j) => mesh.setMatrixAt(j, q));
@@ -254,7 +205,7 @@ async function setup(i, w) {
     scene.add(mesh);
   }
 }
-const REVIVE_TIME = 2.2;
+const REVIVE_TIME = 3.4;
 let overhead = null;
 function deathView() {
   const dead = me.hp === 0 && me.life > 0;
@@ -289,15 +240,21 @@ function deathView() {
   u = overhead.progress = Math.max(u, overhead.progress);
   $("seconds").textContent = ((1 - u) * REVIVE_TIME).toFixed(1) + " sn";
   $("progress").style.transform = "scaleX(" + (1 - u) + ")";
-  let turn = Math.min(1, u * 1.68);
-  turn = turn * turn * (3 - 2 * turn);
-  let rise = 1 - Math.pow(1 - u, 2);
+  const turn = smooth(u * 1.65),
+    rise = 1 - (1 - u) ** 2;
+  const yaw = overhead.yaw + turn * (0.62 + 0.42 * u);
+  const focus = 1 - 0.83 * rise;
+  const x = me.x * focus,
+    z = me.z * focus;
+  const offset = rise * rise * (14 + 5 * u);
   return {
-    height: 1.52 + 21 * rise,
-    tilt: overhead.tilt * (1 - turn) - (pi / 2) * turn,
-    yaw: overhead.yaw,
-    focus: 1 - 0.62 * turn * rise,
+    height: 1.52 + rise * 30 + (under(me.x, me.z) ? 4 * (1 - rise) : 0),
+    tilt: overhead.tilt * (1 - turn) - turn * 1.01,
+    yaw,
+    focus,
     u,
+    cx: x + offset * sin(yaw),
+    cz: z + offset * cos(yaw),
   };
 }
 function draw() {
@@ -307,9 +264,9 @@ function draw() {
     cam.fov = 66;
     cam.updateProjectionMatrix();
     cam.position.set(
-      me.x * view.focus,
-      view.height + groundAt(me),
-      me.z * view.focus,
+      view.cx,
+      view.height + groundAt(me) * (1 - view.u),
+      view.cz,
     );
     cam.rotation.set(view.tilt, view.yaw, 0, "YXZ");
     drawActors(performance.now());
@@ -352,7 +309,7 @@ async function setupCanvas(index) {
   };
   onresize();
   let [tex, homes, pano] = await Promise.all(
-    ["doku.webp", "evler.webp", "sehir.webp"].map(async (src) => {
+    ["doku.webp", "cephe15.webp", "sehir.webp"].map(async (src) => {
       let img = new Image();
       img.src = src;
       await img.decode();
@@ -373,13 +330,23 @@ async function setupCanvas(index) {
       g.fillRect(0, 0, W, H);
       g.save();
       g.translate(W / 2, H / 2);
-      g.scale(zoom, zoom);
+      g.scale(zoom, zoom * (0.68 + 0.1 * view.u));
       g.rotate(-view.yaw);
       g.translate(-me.x * view.focus, -me.z * view.focus);
       for (let [x, z, w, d] of floorZones)
         g.drawImage(tex, 5, 6, 495, 495, x - w / 2, z - d / 2, w, d);
       for (let r of bridges)
-        g.drawImage(tex, 5, 530, 495, 460, r.x - 6, r.z - r.d / 2, 12, r.d);
+        g.drawImage(
+          tex,
+          5,
+          530,
+          495,
+          460,
+          r.x - r.w / 2,
+          r.z - r.d / 2,
+          r.w,
+          r.d,
+        );
       for (let b of blocks) {
         let x = b.x - b.w / 2,
           z = b.z - b.d / 2;
@@ -406,6 +373,7 @@ async function setupCanvas(index) {
         g.strokeStyle = "#152530";
         g.strokeRect(x, z, b.w, b.d);
       }
+      for (const s of sites) zoneIcon(g, s);
       for (let p of Object.values(team)) {
         if (!p.hp) continue;
         g.save();

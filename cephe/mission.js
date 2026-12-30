@@ -107,10 +107,8 @@ function updateRoster() {
   }
 }
 function setupSite() {
-  const target = { x: config.site === "A" ? -14 : 14, z: 0 };
-  const v = grid
-    .filter((q) => crates.every((c) => dist(q, c) > 3))
-    .reduce((a, b) => (dist(a, target) < dist(b, target) ? a : b));
+  const target = sites.find((s) => s.name === config.site);
+  const v = target;
   objective = {
     name: config.site,
     x: v.x,
@@ -174,26 +172,8 @@ function tickSite(elapsed) {
   o.planter = actor.n;
   left = 35;
 }
-function missionBot(p, dt, enemy) {
-  let d = dist(p, objective),
-    working = p.side === Number(objective.armed);
-  if (atSite(p) && working && (!objective.actor || objective.actor === p.id))
-    return true;
-  if (!working && d < 6) return false;
-  if (enemy && d > 5 && Number(p.id.slice(3)) % 5 > 1) return false;
-  if ((p.path -= dt) <= 0) {
-    p.goal = clear(p, objective, 0.4) ? objective : route(p, objective);
-    p.path = 0.22;
-  }
-  if (!p.goal) return false;
-  let x = p.goal.x - p.x,
-    z = p.goal.z - p.z;
-  p.a = Math.atan2(-x, -z);
-  move(p, x, z, dt * (3.15 + 0.32 * config.diff));
-  return true;
-}
 function updateTask() {
-  if (!objective) return;
+  if (!objective) return zoneHUD();
   const o = objective,
     working = me.side === Number(o.armed),
     actor = team[o.actor],

@@ -1984,6 +1984,105 @@ h1 {
     grid-template-columns: 1fr 1fr;
   }
 }
-#cards:not(.weapons) { grid-template-columns: repeat(2,minmax(0,1fr)); }
-#cards:not(.weapons) .pan { height:clamp(65px,18dvh,128px); }
-#settings input[type=range] {accent-color:#ffbb41;max-width:45%;}
+#cards:not(.weapons) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#cards:not(.weapons) .pan {
+  height: clamp(65px, 18dvh, 128px);
+}
+#settings input[type="range"] {
+  accent-color: #ffbb41;
+  max-width: 45%;
+}
+#loadingMap[open] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  background: #08131c;
+  padding: 6vw;
+  border: 0;
+  border-radius: 0;
+  color: #fff;
+  overflow: hidden;
+}
+#briefArt,
+#loadingMap::before {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+#loadingMap::before {
+  content: "";
+  background:
+    linear-gradient(90deg, #07101beb, #07152185 58%, #07111cd9),
+    linear-gradient(transparent 40%, #08121de8);
+  z-index: -1;
+}
+.briefCopy {
+  width: 49%;
+  text-shadow: 0 2px 6px #000;
+  font-size: clamp(13px, 1.65vw, 24px);
+  line-height: 1.45;
+}
+.briefCopy small,
+#briefWay {
+  color: #ffca72;
+  font-weight: 800;
+}
+.briefCopy small {
+  letter-spacing: 0.13em;
+}
+#briefName {
+  font-size: clamp(29px, 5vw, 84px);
+  line-height: 1.06;
+  letter-spacing: -0.04em;
+  margin: 2vh 0 3vh;
+  font-style: italic;
+}
+#blueprint {
+  width: min(35vw, 74vh);
+  filter: drop-shadow(0 8px 18px #0008);
+}
+.loadRail {
+  background: #ffffff33;
+  height: 4px;
+  margin: 5vh 0 1vh;
+}
+.loadRail:before {
+  content: "";
+  display: block;
+  background: #ffb640;
+  height: 100%;
+  transform-origin: left;
+  animation: loadIn 3s ease-out both;
+}
+@keyframes loadIn {
+  from {
+    transform: scaleX(0.03);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+#loadText {
+  font-size: 0.86em;
+}
+@media (orientation: portrait) {
+  #loadingMap[open] {
+    flex-direction: column-reverse;
+    justify-content: center;
+    gap: 4vh;
+  }
+  .briefCopy {
+    width: 94%;
+  }
+  #blueprint {
+    width: min(80vw, 42vh);
+  }
+}

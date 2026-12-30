@@ -4,13 +4,13 @@
     name="viewport"
     content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"
   /><title>BASKIN • Hakan Aytaş</title
-  ><link rel="stylesheet" href="stil.css?v=14" />
+  ><link rel="stylesheet" href="stil.css?v=15" />
   <link rel="icon" type="image/svg+xml" href="cephe.svg" />
   <link rel="apple-touch-icon" href="cephe-180.png" />
   <meta name="apple-mobile-web-app-title" content="Baskın" /><meta
     name="description"
     content="Baskın basanındır. AKIN ve KALE ile çevrimiçi takım maçı ve bomba modu."
-  /><link rel="manifest" href="manifest.webmanifest?v=14" /><meta
+  /><link rel="manifest" href="manifest.webmanifest?v=15" /><meta
     name="theme-color"
     content="#061620"
   />
@@ -74,7 +74,7 @@
           ><button id="friends">ODA KUR</button>
         </div>
         <div class="mode">
-          <button id="normal">TAKIM MAÇI</button
+          <button id="normal">BÖLGE 5v5</button
           ><button id="bombMode">BOMBA</button
           ><button id="missionSetup" hidden>HEDEF</button><i></i
           ><button id="profileBtn" aria-label="Profili düzenle"></button>
@@ -310,6 +310,18 @@
         ODA KUR <span>+</span>
       </button>
     </dialog>
+    <dialog id="loadingMap" aria-label="Harita yükleniyor">
+      <div id="briefArt"></div>
+      <div class="briefCopy">
+        <small id="briefSide"></small>
+        <h1 id="briefName"></h1>
+        <strong id="briefTask"></strong>
+        <p id="briefWay"></p>
+        <div class="loadRail"></div>
+        <span id="loadText" aria-live="polite"></span>
+      </div>
+      <canvas id="blueprint" width="600" height="520"></canvas>
+    </dialog>
     <dialog id="lobby">
       <div class="pan" id="lobbypic"></div>
       <small id="roomtype"></small>
@@ -442,17 +454,18 @@
     <script src="vendor/app.js"></script>
     <script src="vendor/auth.js"></script>
     <script src="vendor/database.js"></script>
-    <script src="mahalle.js?v=14"></script>
-    <script src="arena.js?v=14"></script>
-    <script src="net.js?v=14"></script>
-    <script src="saha.js?v=14"></script>
-    <script src="terrain.js?v=14"></script>
-    <script src="combat.js?v=14"></script>
-    <script src="profiles.js?v=14"></script>
-    <script src="mission.js?v=14"></script>
-    <script src="agents.js?v=14"></script>
-    <script src="game.js?v=14"></script>
-    <script src="menu-audio.js?v=14"></script>
-    <script src="controls.js?v=14"></script>
+    <script src="mahalle.js?v=15"></script>
+    <script src="arena.js?v=15"></script>
+    <script src="net.js?v=15"></script>
+    <script src="saha.js?v=15"></script>
+    <script src="terrain.js?v=15"></script>
+    <script src="combat.js?v=15"></script>
+    <script src="profiles.js?v=15"></script>
+    <script src="mission.js?v=15"></script>
+    <script src="agents.js?v=15"></script>
+    <script src="rotalar.js?v=15"></script>
+    <script src="game.js?v=15"></script>
+    <script src="menu-audio.js?v=15"></script>
+    <script src="controls.js?v=15"></script>
   </body>
 </html>

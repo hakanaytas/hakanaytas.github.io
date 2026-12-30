@@ -1,82 +1,114 @@
-// All coordinates, including projectile collisions, use the same height field.
 let bridges = [],
   floorZones = [],
-  west,
-  east,
-  north;
+  sites = [];
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
+function smooth(x) {
+  const u = clamp01(x);
+  return u * u * (3 - 2 * u);
+}
+const highSide = (i) => (i % 2 ? 1 : -1);
 function elevation(x, z) {
-  const slope = (v) => {
-    const t = clamp01((v - 17.5) / 8);
-    return t * t * (3 - 2 * t);
-  };
-  if (mi === 3) return 2.35 * slope(z + 10) - 1.15 * slope(x);
-  return 2.65 * slope(-x) - 1.85 * slope(x) + 1.65 * slope(Math.abs(z));
+  const outer = smooth((Math.abs(x) - 18) / 4),
+    high = x * highSide(mi) > 0;
+  const ramp = smooth((16 - Math.abs(z)) / 10);
+  return (
+    outer * ramp * (high ? 2.35 : -2.25) + smooth((Math.abs(z) - 17) / 7) * 0.85
+  );
 }
 const groundAt = (p) => elevation(p.x, p.z);
-function extendMap(i, original) {
-  let list = original.slice(4);
-  west = [14, 10, 11, 15][i];
-  east = [12, 14, 13, 14][i];
-  north = [11, 13, 10, 14][i];
-  floorZones = [
-    [0, 0, 40, 40],
-    [-25, 0, 10, west * 2],
-    [25, 0, 10, east * 2],
-    [0, 23, north * 2, 6],
-    [0, -23, north * 2, 6],
-  ];
-  function wall(x, z, w, d) {
-    list.push({ x, z, w, d, h: 1.3, k: 0 });
-  }
-  bridges = [];
-  for (let sign of [-1, 1]) {
-    let edge = sign === 1 ? east : west;
-    wall(sign * 30, 0, 1, 2 * edge + 1);
-    wall(0, sign * 26, north * 2 + 1, 1);
-    for (let j of [-1, 1]) {
-      wall(sign * 20, (j * (edge + 20)) / 2, 1, 20 - edge + 1);
-      wall(sign * 25, j * edge, 10, 1);
-      wall((j * (north + 20)) / 2, sign * 20, 20 - north + 1, 1);
-      wall(j * north, sign * 23, 1, 6);
-      list.push({
-        x: sign * (j === 1 ? 22 : 27),
-        z: j * (edge - 3),
-        w: 2,
-        d: 2,
-        h: 2,
-        k: 4,
-      });
-      list.push({ x: j * (north - 3), z: sign * 22.5, w: 2, d: 2, h: 2, k: 4 });
-    }
-    if (i === 2) continue;
-    let z = sign * ((i % 3) - 1) * 2;
-    let roof = {
-      x: sign * 24,
-      z,
-      w: 12,
-      d: i % 2 ? 7 : 5,
-      y: sign > 0 ? 3.2 : 6,
-    };
-    bridges.push(roof);
-    for (let x of [19.8, 28.5])
-      list.push({
-        x: sign * x,
-        z,
-        w: 1.45,
-        d: roof.d,
-        h: roof.y - elevation(sign * x, z),
-        k: 1,
-        pier: true,
-      });
-  }
-  return list;
+function inside(x, z, r = 0) {
+  return (
+    Math.abs(x) + r < 30 &&
+    Math.abs(z) + r < 26 &&
+    (Math.abs(z) + r < 19 || Math.abs(x) + r < 18)
+  );
 }
-function inside(x, z, r) {
-  const limit = x > 0 ? east : west;
-  x = Math.abs(x) + r;
-  z = Math.abs(z) + r;
-  return (x < 20 && z < 20) || (x < 30 && z < limit) || (x < north && z < 26);
+function plan(i) {
+  const a = [];
+  const block = (x, z, w, d, h, k = 2, extra = {}) =>
+    a.push({ x, z, w, d, h, k, ...extra });
+  const home = (x, z, w, d, h, t = 0) =>
+    block(x, z, w, d, h, [7, 8, 7, 10][i], i === 2 ? { tile: t } : {});
+  const crate = (x, z, w = 2.2, d = 2.2) => block(x, z, w, d, 2.05, 4);
+  floorZones = [
+    [0, 0, 60, 38],
+    [0, 22.5, 36, 7],
+    [0, -22.5, 36, 7],
+  ];
+  const H = highSide(i);
+  bridges = [{ x: -24 * H, z: 0, w: 9, d: [10, 13, 8, 14][i], y: 1.25 }];
+  const coords = [
+    [-15, 0, 15, 0],
+    [-15, -3, 15, 3],
+    [-15, 3, 15, -3],
+    [-15, 0, 15, -3],
+  ][i];
+  sites = ["A", "B"].map((name, n) => ({
+    name,
+    x: coords[n * 2],
+    z: coords[n * 2 + 1],
+    owner: -1,
+    charge: 0,
+  }));
+
+  for (let s of [-1, 1]) {
+    block(0, 26 * s, 36, 1, 2.9, 0);
+    block(30 * s, 0, 1, 38, 2, 0);
+    for (let t of [-1, 1]) {
+      block(18 * t, 22.5 * s, 1, 7, 3, 0);
+      block(24 * t, 19 * s, 12, 1, 2.15, 0);
+    }
+    // Bases open sideways behind a solid screen, never towards the enemy spawn.
+    home(0, s * 16, [14, 11, 13, 15][i], 3, [5.1, 6.6, 8, 5][i], s > 0 ? 4 : 3);
+    crate(s * 12, 21 * s);
+    // Only two gateways into the side lanes. The outer path climbs or descends.
+    block(s * 20, 0, 1.35, [15, 18, 14, 19][i], 4.5, 1, { pier: true });
+    block(s * 28.7, 0, 2.6, [15, 18, 14, 19][i], 4.5, 1, { pier: true });
+    for (let t of [-1, 1]) {
+      crate(s * 25, t * 12, 3, 2.5);
+      block(28.85 * s, 8 * t, 1.7, 2.2, 3, 0);
+    }
+    crate(s * 16.9, s * 6.4, 2.25, 2.25);
+    crate(s * 13.5, -s * 7.8);
+  }
+  // Different building footprints, sightline breaks and mid rotations.
+  if (i === 0) {
+    home(0, 0, 12, 10, 7);
+    for (let s of [-1, 1]) {
+      block(s * 7, s * 8, 7, 2.5, 3.1, 5);
+      block(s * 9, -s * 3, 2.6, 8, 3, 6);
+      block(s * 16, -s * 13, 6.5, 2.3, 3.3, 5);
+      crate(s * 2, -s * 9);
+    }
+  } else if (i === 1) {
+    home(0, 0, 7, 17, 8);
+    for (let s of [-1, 1]) {
+      home(s * 8, -s * 6, 4.5, 8, 6);
+      block(s * 8, s * 5, 5, 3, 3.4);
+      block(s * 16, s * 12, 7, 2.2, 4);
+      crate(s * 4, s * 11);
+    }
+  } else if (i === 2) {
+    home(0, -2, 7, 11, 8, 1);
+    home(-0.5, 6.8, 8, 3.5, 6, 6);
+    home(6.7, 0, 4.6, 10, 9.5, 3);
+    home(-8, -5, 4.5, 9, 7.8, 4);
+    home(-8, 7, 4, 5.5, 8, 5);
+    home(7, 9, 4, 3, 3.3, 0);
+    home(7, -10, 5, 4, 9, 7);
+    home(16, 12, 5, 4, 7, 6);
+    home(-15, -13, 5, 3, 6, 3);
+    crate(-2, -11);
+  } else {
+    for (let s of [-1, 1]) {
+      block(s * 5.3, 0, 3.4, 17, 3.7, 6);
+      home(s * 10, s * 6, 3.5, 7, 6.7);
+      block(s * 15, -s * 12, 8, 2, 3.4, 5);
+      crate(s * 2.4, s * 11);
+    }
+    block(0, 0, 7.5, 4, 6, 2);
+  }
+  return a;
 }
 function under(x, z) {
   return bridges.find(
@@ -91,7 +123,7 @@ function addTerrain(tex, box, i) {
     for (let k = 0; k < v.count; k++)
       v.setY(k, elevation(x + v.getX(k), z + v.getZ(k)));
     mesh.computeVertexNormals();
-    let map = tex[0].clone();
+    let map = tex[i === 1 ? 1 : 0].clone();
     map.repeat.set(w / 3.5, d / 3.5);
     map.needsUpdate = true;
     let surface = new T.Mesh(
@@ -112,9 +144,9 @@ function addTerrain(tex, box, i) {
       let side = z + (s * d) / 2;
       box(x, y + 0.6, side, w, 0.18, 0.13, 0x272e32);
       box(x, y + 1.63, side, w, 0.09, 0.09, 0x41464a);
-      for (let j = -6; j <= 6; j++)
+      for (let j = -4; j <= 4; j++)
         box(x + j, y + 1.1, side, 0.06, 1, 0.07, 0x464749);
-      for (let j = -5; j <= 5; j++)
+      for (let j = -3; j <= 3; j++)
         box(
           x + j,
           y + 0.22,
