@@ -43,7 +43,7 @@ const menuAudio = (() => {
                 "avlu",
                 "avlu",
                 "bogaz",
-              ][mi]
+              ][theme(mi)]
             ? (air.value / 100) * (playing ? (tunnel ? 0.28 : 0.8) : 1)
             : 0;
       let track = tracks.get(name);

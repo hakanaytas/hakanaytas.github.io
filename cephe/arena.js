@@ -145,8 +145,8 @@ async function setup(i, w) {
       .getContext("2d")
       .drawImage(
         homes.image,
-        ((i % 4) * homes.image.width) / 4 + 3,
-        (Math.floor(i / 4) * homes.image.height) / 2 + 3,
+        ((theme(i) % 4) * homes.image.width) / 4 + 3,
+        (Math.floor(theme(i) / 4) * homes.image.height) / 2 + 3,
         homes.image.width / 4 - 6,
         homes.image.height / 2 - 6,
         0,
@@ -193,7 +193,8 @@ async function setup(i, w) {
     20,
     20,
   );
-  if (i === 0) ferry(box);
+  if (i >= 8) landmarks(i, box);
+  else if (i === 0) ferry(box);
   else scenery(i, box);
   const tileRoof = await new T.TextureLoader().loadAsync("kiremit18.webp");
   tileRoof.colorSpace = T.SRGBColorSpace;
@@ -261,6 +262,7 @@ function deathView() {
   };
 }
 function draw() {
+  if (mode === "V" && !render.paint) convoyModel();
   if (scene?.userData.sea) {
     const geo = scene.userData.sea.geometry,
       v = geo.attributes.position,
@@ -520,8 +522,8 @@ async function setupCanvas(index) {
             ratio = side ? 1 - a - 0.5 : a + 0.5;
           g.drawImage(
             homes,
-            (((index % 4) + ratio * 0.988) * homes.width) / 4 + 1,
-            (Math.floor(index / 4) * homes.height) / 2 + 3,
+            (((theme(index) % 4) + ratio * 0.988) * homes.width) / 4 + 1,
+            (Math.floor(theme(index) / 4) * homes.height) / 2 + 3,
             2,
             homes.height / 2 - 6,
             u,

@@ -687,7 +687,14 @@ function scenery(i, box) {
   let basalt = i === 1,
     stone = basalt ? 0x585963 : 0xd5c59e;
   blocks.forEach(({ x, z, w, d, h, k }, j) => {
-    if (blocks[j].tile != null || blocks[j].stairs || blocks[j].car) return;
+    if (
+      blocks[j].water ||
+      blocks[j].type ||
+      blocks[j].tile != null ||
+      blocks[j].stairs ||
+      blocks[j].car
+    )
+      return;
     if (k === 0 || blocks[j].pier) {
       const steps = Math.ceil(Math.max(w, d) / 1.5),
         dx = w > d ? w / steps : 0,

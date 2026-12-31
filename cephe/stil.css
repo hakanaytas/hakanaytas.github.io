@@ -2419,3 +2419,116 @@ h1 {
 #hands {
   width: min(58vh, 65vw);
 }
+#home .row {
+  display: block !important;
+}
+#home .row #choose {
+  width: 100%;
+}
+#roomWindow {
+  position: absolute;
+  right: 4%;
+  bottom: 7%;
+  width: min(34vw, 390px);
+  color: #d6e0e5;
+  background: linear-gradient(125deg, #112330ed, #07111de6);
+  border: 1px solid #b6dae04f;
+  border-radius: 10px;
+  box-shadow: 0 5px 30px #0011225e;
+  overflow: hidden;
+  font-size: clamp(11px, 1.6vw, 15px);
+}
+#roomHead,
+#roomMini button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: inherit;
+  padding: clamp(7px, 2vh, 14px) 12px;
+}
+#roomHead {
+  border-bottom: 1px solid #ffffff25;
+  letter-spacing: 1px;
+}
+#roomHead span,
+#roomMini b {
+  color: #ffca61;
+}
+#roomMini {
+  padding: 9px 12px;
+}
+#roomMini button {
+  padding: 3px 0;
+  gap: 6px;
+}
+#roomMini button i {
+  width: 20%;
+  height: clamp(20px, 6vh, 44px);
+  background-size: cover;
+  background-position: center;
+  border-radius: 3px;
+}
+#roomMini strong {
+  flex: 1;
+  text-align: left;
+}
+#ruleMenu {
+  width: min(96vw, 950px);
+  max-height: 96dvh;
+}
+#modeCards {
+  grid-template-columns: repeat(3, 1fr);
+}
+#modeCards button {
+  font-size: clamp(12px, 3.5vh, 18px);
+  min-height: clamp(80px, 20vh, 146px);
+}
+#modeCards button:last-child {
+  grid-column: auto;
+}
+#modeCards button[data-mode="V"] {
+  background:
+    linear-gradient(100deg, #041320eb, #06131d95),
+    url(manzara/15.webp) center/cover;
+}
+#modeCards button.on {
+  box-shadow: inset 0 0 0 1px #ffba44;
+}
+#actions21,
+#botLabel {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  justify-content: space-between;
+  font-size: clamp(12px, 3.3vh, 16px);
+}
+#actions21 > * {
+  width: auto;
+  margin: 0;
+}
+#actions21 button,
+#escortSide {
+  height: clamp(35px, 10vh, 52px);
+  padding: 0 16px;
+  font-size: inherit;
+}
+#addBots {
+  width: 20px;
+  height: 20px;
+  accent-color: #ffbb44;
+}
+@media (max-height: 370px) {
+  #modeCards button {
+    padding: 6px;
+  }
+  #ruleMenu {
+    padding: 9px;
+  }
+  #modeCards small {
+    line-height: 1.18;
+  }
+}

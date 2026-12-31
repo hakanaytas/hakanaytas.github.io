@@ -80,6 +80,16 @@ function showReport(data) {
         p.damage === best.damage &&
         p.d === best.d,
     );
+  if (mode === "V")
+    node(
+      "p",
+      convoy.state +
+        " • " +
+        Math.round(convoy.travel) +
+        " / " +
+        Math.round(convoy.total) +
+        " m",
+    );
   if (objective)
     node(
       "p",
@@ -107,7 +117,7 @@ function showReport(data) {
         "strong",
         colors[s] +
           "   " +
-          (objective
+          (objective || mode === "V"
             ? scores[s]
               ? "KAZANDI"
               : ""
@@ -505,6 +515,7 @@ function fieldOverlay() {
   }
   if (dualOpen())
     for (const site of sites) drawSite(g, project, tag, scale, site);
+  else if (mode === "V") convoyOverlay(g, project, tag, scale);
   else if (objective) drawSite(g, project, tag, scale);
   else if (!deathmatch())
     for (const s of sites) {

@@ -96,6 +96,18 @@ const entryPoints = (side) => squads[side || 0],
 function elevation(x, z) {
   const ridge = (u, c, w) => smooth(1 - Math.abs(u - c) / w);
   switch (mi) {
+    case 8:
+      return 1.9 * ridge(z, -10, 18) + 1.1 * ridge(x, 19, 10);
+    case 9:
+      return 3.5 * smooth((26 - z) / 52);
+    case 10:
+    case 11:
+    case 12:
+      return 0;
+    case 13:
+      return 3 * ridge(x, 22, 16) + 2.1 * ridge(z, -19, 16);
+    case 14:
+      return 2.2 * smooth((22 - Math.abs(x)) / 14);
     case 0:
       return 0;
     case 1:
@@ -166,6 +178,10 @@ function plan(i) {
     charge: 0,
     name,
   }));
+  if (i >= 8) {
+    newPlan(i, block);
+    return a;
+  }
   if (i === 0) {
     floorZones = [[0, 0, 26, 52]];
     for (const s of [-1, 1]) {
@@ -347,22 +363,22 @@ function plan(i) {
       break;
     case 7:
       homes([
-        [0, 15, 10, 17],
-        [0, -15, 10, 17],
-        [-16, 0, 9, 16],
-        [16, 0, 9, 16],
+        [0, 15, 8, 15],
+        [0, -15, 8, 15],
+        [-16, 0, 8, 13],
+        [16, 0, 8, 13],
         [-23, -16, 9, 7],
         [23, 16, 9, 7],
-        [-9, 8, 6, 5],
-        [9, -8, 6, 5],
+        [-9, 8, 4, 4],
+        [9, -8, 4, 4],
       ]);
       walls([
         [-25, 0, 9, 2],
         [25, 0, 9, 2],
         [-10, -6, 4, 2],
         [10, 6, 4, 2],
-        [-17, 17, 2, 15],
-        [17, -17, 2, 15],
+        [-17, 17, 2, 13],
+        [17, -17, 2, 13],
         [0, 0, 2, 4],
       ]);
       crates([
@@ -397,7 +413,7 @@ function addTerrain(tex, box, i) {
       v.setY(k, elevation(x + v.getX(k), z + v.getZ(k)));
     mesh.computeVertexNormals();
     let map = tex[0].clone();
-    if (!i) {
+    if (!i || i === 12) {
       const panel = document.createElement("canvas");
       panel.width = panel.height = 512;
       const g = panel.getContext("2d");
@@ -427,7 +443,7 @@ function addTerrain(tex, box, i) {
         color: [
           0xffffff, 0xffdeac, 0xffe4ca, 0xffc28a, 0xffedcd, 0xffba89, 0xb6d2c0,
           0xffd6ac,
-        ][i],
+        ][theme(i)],
       }),
     );
     surface.position.set(x, 0, z);

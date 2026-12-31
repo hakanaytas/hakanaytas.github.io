@@ -29,6 +29,72 @@ let room,
   lastPacket = 0,
   config;
 let ownerId;
+const version21 = "ABCDEFGH";
+const mapFrom = (id, k) => k + 4 * (version21.indexOf(id[1]) % 4);
+const botRoom = (id) => version21.indexOf(id[1]) >= 4;
+function miniRooms() {
+  if (listRef21 || playing || joined) return;
+  db.ref(".info/serverTimeOffset")
+    .once("value")
+    .then((s) => (serverOffset = s.val() || 0))
+    .catch(() => {});
+  listRef21 = db.ref("directory5");
+  listRef21.on(
+    "value",
+    (snap) => {
+      clearInterval(miniTimer);
+      const paintRooms = () => {
+        if (!connected && listRef21 === null) return;
+        const rows = Object.entries(snap.val() || {})
+          .filter(
+            ([id, v]) =>
+              version21.includes(id[1]) &&
+              Number.isInteger(v.m) &&
+              v.m >= 0 &&
+              v.m < 4 &&
+              maps[mapFrom(id, v.m)] &&
+              Date.now() + serverOffset - v.t < 85000,
+          )
+          .sort((a, b) => b[1].n - a[1].n);
+        const out = $("roomMini");
+        out.replaceChildren();
+        if (!rows.length) out.textContent = "Açık oda yok. İlk odayı sen kur.";
+        for (const [id, v] of rows.slice(0, 3)) {
+          let btn = document.createElement("button"),
+            im = document.createElement("i"),
+            title = document.createElement("strong"),
+            count = document.createElement("b");
+          city(im, mapFrom(id, v.m));
+          title.textContent =
+            maps[mapFrom(id, v.m)][0] + (botRoom(id) ? " · Botlu" : "");
+          count.textContent = v.n + "/10";
+          btn.append(im, title, count);
+          btn.disabled = v.n >= 10;
+          btn.onclick = () => {
+            online = true;
+            $("code").value = id;
+            sync();
+            startMatch();
+          };
+          out.append(btn);
+        }
+      };
+      paintRooms();
+      miniTimer = setInterval(paintRooms, 12000);
+    },
+    () => {
+      $("roomMini").textContent = "Liste alınamadı. Tümü ile tekrar dene.";
+    },
+  );
+}
+let listRef21, miniTimer;
+function watch21() {
+  login()
+    .then(miniRooms)
+    .catch(
+      () => ($("roomMini").textContent = "Oda listesi için tekrar bağlan."),
+    );
+}
 function lineup() {
   let ids = Object.keys(live).sort(),
     counts = [0, 0],
@@ -60,13 +126,22 @@ function lobbyList() {
     config.min +
     " dk • " +
     modes[mode][0] +
-    (mode === "B" ? " / Serbest" : "");
+    (mode === "B" ? " / Serbest" : "") +
+    (config.bots ? " • " + (10 - ids.length) + " bot" : " • Botsuz");
   for (let side of [0, 1]) {
     let members = ids.filter((id) => roster[id] === side),
       button = $("pick" + side);
     button.textContent =
       colors[side] +
-      (config.site ? (side ? " · İmha" : " · Kur") : "") +
+      (mode === "V"
+        ? side
+          ? " · Durdur"
+          : " · Koru"
+        : config.site
+          ? side
+            ? " · İmha"
+            : " · Kur"
+          : "") +
       "  " +
       members.length +
       "/5" +
@@ -123,10 +198,11 @@ async function browse() {
           let rows = Object.entries(snap.val() || {})
             .filter(
               ([id, v]) =>
-                ["7", "8"].includes(id[1]) &&
+                version21.includes(id[1]) &&
                 Number.isInteger(v.m) &&
                 v.m >= 0 &&
                 v.m < 4 &&
+                maps[mapFrom(id, v.m)] &&
                 Date.now() + serverOffset - v.t < 85000,
             )
             .sort((a, b) => Number(a[1].s) - Number(b[1].s) || b[1].n - a[1].n);
@@ -144,10 +220,13 @@ async function browse() {
             el.className = "room";
             el.innerHTML =
               '<div class="pan"></div><div><small></small><strong></strong></div><div></div><b></b>';
-            const mapIndex = v.m + (id[1] === "8" ? 4 : 0);
+            const mapIndex = mapFrom(id, v.m);
             city(el.firstChild, mapIndex);
             el.querySelector("small").textContent =
-              (v.s ? "MAÇTA" : "BEKLİYOR") + " • " + modes[roomMode(id)][0];
+              (v.s ? "MAÇTA" : "BEKLİYOR") +
+              " • " +
+              modes[roomMode(id)][0] +
+              (botRoom(id) ? " • Botlu" : "");
             el.querySelector("strong").textContent = maps[mapIndex][0];
             el.children[2].textContent = v.n + "/10 oyuncu";
             el.lastChild.textContent = v.n === 10 ? "DOLU" : "KATIL ›";
@@ -175,7 +254,13 @@ async function browse() {
   }
 }
 $("browser").onclose = () => {
-  listRef?.off();
+  if (listRef) {
+    listRef.off();
+    listRef = null;
+    listRef21 = null;
+    clearInterval(miniTimer);
+    if (connected) miniRooms();
+  }
   clearInterval(refresh);
 };
 function advertise() {
@@ -184,7 +269,7 @@ function advertise() {
     .set({
       m: mi % 4,
       n: Math.min(10, Math.max(1, Object.keys(live).length)),
-      // Legacy directory field for vacant slots. Online rosters only contain people.
+      // Directory counts human players. Bot slots remain open to join.
       b: Math.max(0, 10 - Object.keys(live).length),
       s: started,
       t: firebase.database.ServerValue.TIMESTAMP,
@@ -211,21 +296,29 @@ function reconcile() {
       delete team[p.id];
     }
   const counts = [0, 0];
-  for (let p of Object.values(team)) counts[p.side]++;
+  for (let p of Object.values(team)) if (!p.bot) counts[p.side]++;
   for (let [id, v] of Object.entries(live)) {
     if (team[id]) continue;
     const side = Number(counts[0] > counts[1]);
     if (counts[side] >= 5) continue;
     counts[side]++;
+    const members = Object.values(team).filter((p) => p.side === side);
+    if (members.length >= 5) {
+      const bot = members.find((p) => p.bot);
+      if (!bot) continue;
+      dropDevice(bot);
+      delete team[bot.id];
+    }
     recruit(id, v.n, v.w, side);
     message(v.n + (soloMode() ? " katıldı" : " • " + colors[side]));
   }
+  if (config.bots) fillBots();
 }
 async function connect() {
   host = !$("code").value.trim();
   let id = host
     ? (config.site ? "B" : "T") +
-      (mi < 4 ? "7" : "8") +
+      version21[Math.floor(mi / 4) + ($("addBots").checked ? 4 : 0)] +
       mode +
       Array.from(
         crypto.getRandomValues(new Uint8Array(6)),
@@ -233,7 +326,7 @@ async function connect() {
       ).join("")
     : $("code").value.trim().toUpperCase();
   if (!/^[A-Z0-9]{9}$/.test(id)) throw Error("9 karakterli oda kodunu gir.");
-  if (!["7", "8"].includes(id[1]))
+  if (!version21.includes(id[1]))
     throw Error("Oda sürümü farklı. Yeni bir oda kurun.");
   uid = await login();
   room = db.ref("rooms/" + id);
@@ -268,14 +361,19 @@ async function connect() {
     ownerId = data.u;
     config = data.config;
     mode = roomMode(id);
-    mi = config.mi + (id[1] === "8" ? 4 : 0);
+    mi = mapFrom(id, config.mi);
+    if (!maps[mi]) throw Error("Geçersiz harita");
     config.mi = mi;
     menuAudio.update();
   }
   let self = room.child("p/" + uid);
   await self.onDisconnect().remove();
   await self.set(profiles.packet({ n: nickname, w: wp }));
+  config.bots = botRoom(id);
   joined = true;
+  listRef21?.off();
+  listRef21 = null;
+  clearInterval(miniTimer);
   $("roomid").innerText = maps[mi][0];
   $("roomtype").textContent =
     (config.open ? "AÇIK" : "ÖZEL") + " ODA   /   " + id;
@@ -362,6 +460,10 @@ async function connect() {
         applyKit(data.kit);
         finalData = data.summary;
         scores = data.scores;
+        if (data.vehicle && convoy) {
+          convoyAt(data.vehicle[0]);
+          convoy.state = data.vehicle[1];
+        }
         team = data.team;
         me = team[uid];
         me.cd = 0;
@@ -467,6 +569,7 @@ function network(t) {
       .set(
         JSON.stringify({
           time: left,
+          vehicle: convoy ? [convoy.travel, convoy.state] : undefined,
           events: recentKills,
           kills: bombKills,
           scores,

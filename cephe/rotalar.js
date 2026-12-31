@@ -154,6 +154,13 @@ function tacticalPreview(side) {
     X = (p) => 465 + 15 * p.x,
     Y = (p) => 405 + 15 * (0.9355 * p.z - 0.3534 * groundAt(p));
   g.drawImage(aerial, 0, 0, 930, 810);
+  if (mode === "V") {
+    g.strokeStyle = "#ffcf58";
+    g.lineWidth = 10;
+    g.beginPath();
+    for (let p of convoy.path) g.lineTo(X(p), Y(p));
+    g.stroke();
+  }
   g.fillStyle = "#03112638";
   g.fillRect(0, 0, 930, 810);
   function marker(p, label, ink, w) {
@@ -172,7 +179,7 @@ function tacticalPreview(side) {
     g.textBaseline = "middle";
     g.fillText(label, x, y + 2, w - 12);
   }
-  if (!deathmatch() && !freeBomb())
+  if (mode !== "V" && !deathmatch() && !freeBomb())
     for (const [j, s] of sites.entries()) {
       const path = routeLine(side, s);
       g.beginPath();
@@ -208,7 +215,7 @@ function briefing(side) {
     (soloMode() ? "" : " • " + (colors[side] || "5v5"));
   $("briefName").textContent = maps[mi][0];
   $("briefTask").textContent =
-    deathmatch() || mode === "X" || freeBomb()
+    deathmatch() || mode === "V" || mode === "X" || freeBomb()
       ? modes[mode][1]
       : config.site && side === null
         ? config.site + " • AKIN kurar, KALE imha eder."
@@ -226,8 +233,8 @@ function briefing(side) {
     $("briefWay").textContent =
       "3 sn kurulum   /   35 sn geri sayım   /   5 sn imha";
   aerial.onload = () => tacticalPreview(side);
-  aerial.src = "rota20-" + mi + ".webp";
-  if (!deathmatch() && !freeBomb()) {
+  aerial.src = "rota20-" + mi + ".webp?v=21";
+  if (mode !== "V" && !deathmatch() && !freeBomb()) {
     $("briefWay").textContent = sites
       .filter((s) => mode !== "B" || s.name === config.site)
       .map((s) => {
@@ -244,6 +251,9 @@ function briefing(side) {
       })
       .join("    /    ");
   }
+  if (mode === "V")
+    $("briefWay").textContent =
+      "Eşlik mesafesi 5 m   •   " + Math.round(convoy.total) + " m güzergâh";
   dialog.showModal();
 }
 function laneArt(box, i, tileRoof) {
@@ -395,7 +405,7 @@ function laneArt(box, i, tileRoof) {
     }
   }
   const bridge = bridges[0];
-  if (i !== 0)
+  if (i !== 0 && i < 8)
     for (const s of [-1, 1]) {
       for (const end of [-1, 1]) {
         const x = bridge.x + s * 4.26,
@@ -437,7 +447,7 @@ function laneArt(box, i, tileRoof) {
       box(u, 1.35, -25.87, 0.09, 0.8, 0.09, steel);
     box(0, 1.73, -25.87, 57, 0.09, 0.1, steel);
   }
-  if (!deathmatch() && !freeBomb())
+  if (mode !== "V" && !deathmatch() && !freeBomb())
     for (const site of sites) {
       const geo = new T.RingGeometry(2.88, 3.14, 64);
       geo.rotateX(-pi / 2);
@@ -451,7 +461,7 @@ function laneArt(box, i, tileRoof) {
       ring.position.set(site.x, 0, site.z);
       scene.add(ring);
     }
-  if (i !== 0)
+  if (i !== 0 && i < 8)
     for (const s of [-1, 1])
       for (let n = 0; n < 7; n++) {
         const x = s * 31.5,

@@ -50,34 +50,23 @@ function panel(id) {
   $(id).showModal();
 }
 function skyRect(img, i) {
+  i = theme(i);
   const w = img.width / 2,
     h = img.height / 4;
   return [(i % 2) * w + 3, Math.floor(i / 2) * h + 3, w - 6, h - 6];
 }
 function city(el, i) {
-  if (el.id !== "briefArt") {
-    el.style.backgroundImage =
-      "linear-gradient(0deg,#031426cc,transparent),url(rota20-" + i + ".webp)";
-    el.style.backgroundSize = "cover";
-    el.style.backgroundPosition = "center";
-    return;
-  }
-  el.style.backgroundImage = 'url("ufuk17.webp")';
-  el.style.backgroundSize = "200% 400%";
-  el.style.backgroundPosition =
-    (i % 2) * 100 + "% " + (Math.floor(i / 2) * 100) / 3 + "%";
+  el.style.backgroundImage = "url(manzara/" + i + ".webp)";
+  el.style.backgroundSize = "cover";
+  el.style.backgroundPosition = "center";
 }
 function sync() {
   syncMode();
   city($("district"), mi);
   $("place").textContent = places[mi];
   $("privacy").hidden = !!$("code").value.trim();
-  $("diffLabel").textContent = online ? "OYUNCU" : "BOTLAR";
-  $("mapname").innerText = maps[mi][0];
-  $("difficultyName").textContent = online
-    ? "10 kişi"
-    : $("level").selectedOptions[0].textContent;
-  $("duration").innerText = $("mins").value + " dk";
+  $("mapname").innerText = maps[mi][0] + "  ›";
+  $("choose").disabled = online && !!$("code").value.trim();
   $("online").hidden = !online;
   $("solo").classList.toggle("on", !online);
   $("friends").classList.toggle("on", online);
@@ -170,7 +159,7 @@ const shell =
   !document.referrer.startsWith(location.origin + "/")
     ? window
     : window.parent;
-const gameLink = new URL("./?v=20", location.href).href;
+const gameLink = new URL("./?v=21", location.href).href;
 let entering = null;
 async function full() {
   if (entering) return entering;
@@ -211,7 +200,12 @@ function firstTap(e) {
   if (!e.target.closest('[aria-label="Tam ekran"]')) full();
 }
 document.addEventListener("click", firstTap, true);
-$("start").onclick = startMatch;
+$("start").onclick = () =>
+  online && $("code").value.trim() ? startMatch() : modeMenu();
+$("go21").onclick = () => {
+  $("ruleMenu").close();
+  startMatch();
+};
 async function startMatch() {
   const opening = full();
   ac ??= new AudioContext();
@@ -397,7 +391,7 @@ function recruit(id, n, w, side, bot = false) {
     agent: bot
       ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14].filter(
           (v) => v !== agentId,
-        )[Object.values(team).filter((q) => q.bot).length]
+        )[Number(id.slice(3))]
       : id === uid
         ? agentId
         : agentIndex(live[id]?.j),
@@ -457,8 +451,13 @@ function spawn(p) {
       p.z = spot.z;
     }
   }
-  const goal = sites[Number(p.x > 0)];
-  const facing = soloMode() ? { x: 0, z: 0 } : route(p, goal);
+  const goal = mode === "V" ? convoy : sites[Number(p.x > 0)];
+  const facing =
+    mode === "V" && clear(p, convoy) && dist(p, convoy) > 0.25
+      ? convoy
+      : soloMode()
+        ? { x: 0, z: 0 }
+        : route(p, goal);
   p.a = Math.atan2(p.x - facing.x, p.z - facing.z);
   p.goal = null;
   p.flank = null;
@@ -488,9 +487,11 @@ async function begin(ids) {
   started = true;
   const mySide = online
     ? (ids[uid] ?? null)
-    : config.site
-      ? $("role").selectedIndex
-      : 0;
+    : mode === "V"
+      ? $("escortSide").selectedIndex
+      : config.site
+        ? $("role").selectedIndex
+        : 0;
   const since = performance.now();
   blocks = plan(mi);
   grid = [];
@@ -504,6 +505,7 @@ async function begin(ids) {
     );
   distanceFields.clear();
   organize();
+  if (mode === "V") planConvoy();
   briefing(mySide);
   try {
     await new Promise((r) =>
@@ -520,13 +522,12 @@ async function begin(ids) {
     $("loadingMap").close();
   }
   if (config.site) setupSite();
-  if (!online)
-    recruit(uid, nickname, wp, objective ? $("role").selectedIndex : 0);
+  if (!online) recruit(uid, nickname, wp, mySide);
   else if (host) {
     for (let [id, side] of Object.entries(ids))
       if (live[id]) recruit(id, live[id].n, live[id].w, side);
   } else recruit(uid, nickname, wp, ids[uid] ?? 0);
-  if (host && !online) fillBots();
+  if (host && (!online || config.bots)) fillBots();
   me = team[uid];
   resetGun();
   left = config.min * 60;
@@ -706,7 +707,8 @@ function frame(t) {
   if (host) {
     matchElapsed += elapsed;
     left = Math.max(0, left - elapsed);
-    if (objective) tickSite(elapsed);
+    if (mode === "V") tickConvoy(Math.min(0.25, elapsed));
+    else if (objective) tickSite(elapsed);
     else if (!deathmatch()) advanceZones(dt);
   }
   for (let p of Object.values(team)) {
@@ -831,7 +833,8 @@ function hudUpdate() {
       g.fillStyle = c.med ? "#55ffc2" : "#ffdf75";
       g.fillRect(c.x - 1, c.z - 1, 2, 2);
     }
-  if (objective) radarSite(g);
+  if (mode === "V") convoyRadar(g);
+  else if (objective) radarSite(g);
   else if (!deathmatch()) for (const s of sites) zoneIcon(g, s);
   g.translate(me.x, me.z);
   g.rotate(-me.a);
@@ -1139,9 +1142,17 @@ function showConnection() {
         : "YEREL MOD"
       : "ÇEVRİMDIŞI";
   label.className = connected ? "ready" : "";
+  if (!connected && !waitingForServer)
+    $("roomMini").textContent = "Yerel mod • Çevrimiçi bağlantı bekleniyor";
 }
 db.ref(".info/connected").on("value", (snap) => {
   connected = snap.val() === true;
+  if (connected) watch21();
+  else {
+    listRef21?.off();
+    listRef21 = null;
+    clearInterval(miniTimer);
+  }
   showConnection();
 });
 addEventListener("online", showConnection);

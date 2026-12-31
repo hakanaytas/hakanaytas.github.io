@@ -4,13 +4,13 @@
     name="viewport"
     content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"
   /><title>BASKIN • Hakan Aytaş</title
-  ><link rel="stylesheet" href="stil.css?v=20" />
+  ><link rel="stylesheet" href="stil.css?v=21" />
   <link rel="icon" type="image/svg+xml" href="cephe.svg" />
   <link rel="apple-touch-icon" href="cephe-180.png" />
   <meta name="apple-mobile-web-app-title" content="Baskın" /><meta
     name="description"
     content="Baskın basanındır. AKIN ve KALE ile çevrimiçi takım maçı ve bomba modu."
-  /><link rel="manifest" href="manifest.webmanifest?v=20" /><meta
+  /><link rel="manifest" href="manifest.webmanifest?v=21" /><meta
     name="theme-color"
     content="#061620"
   />
@@ -75,12 +75,7 @@
         <div class="row">
           <button id="choose">
             <div class="pan" id="district"></div>
-            <small id="place"></small><b id="mapname"></b></button
-          ><button id="difficulty" onclick="panel('settings')">
-            <small id="diffLabel">BOTLAR</small
-            ><b id="difficultyName"></b></button
-          ><button onclick="panel('settings')">
-            <small>SÜRE</small><b id="duration"></b>
+            <small id="place"></small><b id="mapname"></b>
           </button>
         </div>
         <div id="online" hidden>
@@ -93,11 +88,26 @@
         <button class="gold" id="start">MAÇA BAŞLA <span>❯❯</span></button>
         <div id="notice"></div>
       </section>
+      <aside id="roomWindow">
+        <button onclick="browse()" id="roomHead">
+          AKTİF ODALAR <span>TÜMÜ ›</span>
+        </button>
+        <div id="roomMini">Bağlantı bekleniyor…</div>
+      </aside>
     </main>
     <dialog id="ruleMenu">
       <h2>Oyun modu</h2>
       <div id="modeCards"></div>
-      <button onclick="$('ruleMenu').close()">GERİ</button>
+      <div id="actions21">
+        <button onclick="$('ruleMenu').close()">GERİ</button
+        ><select id="escortSide" aria-label="Taraf">
+          <option>AKIN · Koru</option>
+          <option>KALE · Durdur</option></select
+        ><label id="botLabel"
+          ><input type="checkbox" id="addBots" /> Boş yerleri botlarla
+          doldur</label
+        ><button class="gold" id="go21">MAÇA BAŞLA</button>
+      </div>
     </dialog>
     <dialog id="identity">
       <form method="dialog">
@@ -199,7 +209,7 @@
           <option>5</option>
           <option>10</option>
         </select></label
-      ><label>Çevrimiçi <b>En fazla 5 × 5 • Botsuz</b></label
+      ><label>Çevrimiçi <b>5 × 5 • İsteğe bağlı bot</b></label
       ><label
         >Zorluk<select id="level">
           <option>Kolay</option>
@@ -442,19 +452,21 @@
     <script src="vendor/app.js"></script>
     <script src="vendor/auth.js"></script>
     <script src="vendor/database.js"></script>
-    <script src="mahalle.js?v=20"></script>
-    <script src="arena.js?v=20"></script>
-    <script src="net.js?v=20"></script>
-    <script src="saha.js?v=20"></script>
-    <script src="terrain.js?v=20"></script>
-    <script src="combat.js?v=20"></script>
-    <script src="profiles.js?v=20"></script>
-    <script src="mac.js?v=20"></script>
-    <script src="mission.js?v=20"></script>
-    <script src="agents.js?v=20"></script>
-    <script src="rotalar.js?v=20"></script>
-    <script src="game.js?v=20"></script>
-    <script src="menu-audio.js?v=20"></script>
-    <script src="controls.js?v=20"></script>
+    <script src="mahalle.js?v=21"></script>
+    <script src="arena.js?v=21"></script>
+    <script src="net.js?v=21"></script>
+    <script src="saha.js?v=21"></script>
+    <script src="terrain.js?v=21"></script>
+    <script src="combat.js?v=21"></script>
+    <script src="profiles.js?v=21"></script>
+    <script src="mac.js?v=21"></script>
+    <script src="mission.js?v=21"></script>
+    <script src="agents.js?v=21"></script>
+    <script src="rotalar.js?v=21"></script>
+    <script src="anadolu.js?v=21"></script>
+    <script src="koruma.js?v=21"></script>
+    <script src="game.js?v=21"></script>
+    <script src="menu-audio.js?v=21"></script>
+    <script src="controls.js?v=21"></script>
   </body>
 </html>

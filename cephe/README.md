@@ -2,15 +2,15 @@
 
 **Baskın basanındır.**
 
-Hakan Aytaş • [Oyna](https://hakanaytas.github.io/cephe/?v=20)
+Hakan Aytaş • [Oyna](https://hakanaytas.github.io/cephe/?v=21)
 
-Tarayıcı tabanlı, 5’e 5 takım FPS oyunu. Klasörü bir HTTP sunucusuyla açın. WebGL bulunmadığında oyun otomatik olarak Canvas moduna geçer. Sekiz arena, üç pakette on iki silah ve üç bot zorluğu bulunur. Bölge maçında süre bittiğinde en çok takım puanı kazanan taraf galip gelir. Puanlar eşitse maç berabere biter. Dost ateşi kapalıdır.
+Tarayıcı tabanlı, 5’e 5 takım FPS oyunu. Klasörü bir HTTP sunucusuyla açın. WebGL bulunmadığında oyun otomatik olarak Canvas moduna geçer. 15 arena, beş grupta 20 silah ve üç bot zorluğu bulunur. Bölge maçında süre bittiğinde en çok takım puanı kazanan taraf galip gelir. Puanlar eşitse maç berabere biter. Dost ateşi kapalıdır.
 
 **Telefon** — Solda hareket edin, sağda sürükleyerek bakın. Büyük daire ateş eder, hedef simgesi yakınlaştırır, dairesel ok şarjör değiştirir. İlk dokunuşta tam ekran ve yatay kilit istenir. Yatay kilit desteklenmezse oyun dik ekranda yana döner.
 
 **Bilgisayar** — İlk tıklama fareyi yakalar. WASD, Shift, sol ve sağ tık, R, Esc.
 
-**Oda kurma** — Ev sahibi haritayı ve süreyi seçer. Oda Kur sekmesinde kodu boş bırakıp oda kurar. Davet bağlantısını veya kodu paylaşır. Lobide AKIN veya KALE takımını seçebilirsiniz. Seçmeyenler otomatik dağıtılır. Çevrimiçi odalarda yalnızca gerçek oyuncular vardır. Biri ayrılırsa yeri boş kalır. Devam eden maça yeni katılanlar önce eksik takıma girer. Her takım en fazla beş kişidir. Botlar yalnızca Bot Maçı seçildiğinde oynar. Ev sahibi sekmeyi açık ve ön planda tutmalıdır. Ayrılırsa oda kapanır. Duraklatma çevrimiçi maçın süresini durdurmaz.
+**Oda kurma** — Ev sahibi haritayı seçer. Süre ve zorluk Ayarlar bölümündedir. Oda Kur sekmesinde kodu boş bırakıp oda kurar. Davet bağlantısını veya kodu paylaşır. Lobide AKIN veya KALE takımını seçebilirsiniz. Seçmeyenler otomatik dağıtılır. Varsayılan olarak oyuncuların yeri boş kalır. Oda sahibi “Boş yerleri botlarla doldur” seçeneğini açarsa takımlar beşer kişiye tamamlanır. Yeni katılan oyuncuların yerini botlar otomatik olarak boşaltır. Devam eden maça yeni katılanlar önce eksik takıma girer. Her takım en fazla beş kişidir. Ev sahibi sekmeyi açık ve ön planda tutmalıdır. Ayrılırsa oda kapanır. Duraklatma çevrimiçi maçın süresini durdurmaz.
 
 Firebase anonim oturum, oda kimliği, takma ad, maç durumu ve oyuncu hareketlerini kullanır. Kişisel bilgi içermeyen takma adlar seçin. Herkese açık odalara kod gerekmeden katılabilirsiniz. Özel odanın kodunu yalnızca güvendiğiniz kişilerle paylaşın. Ev sahibi skoru ve görevi yürütür. İstemci hareketleri güvenilir varsayılır. Dereceli rekabet için hile koruması yoktur. Trafik ve gecikme oyuncu sayısına bağlıdır.
 
@@ -54,7 +54,7 @@ Maça Poyraz 9 tabancasıyla girersiniz. Her basış bir atış yapar. İlk yeni
 
 ## Maç kuralları
 
-Sarı Oyun Modu düğmesine dokunarak beş moddan birini seçin. Takım Ölüm Maçı takım elemelerini, Herkes Tek kişisel elemeleri sayar. Bomba modunda kurulum yeri serbesttir. Çift Hedef’te AKIN bir düzenek için iki bölgeden birini maç içinde seçer. Bölgeye gidip 3 saniye basılı tutun. KALE'nin 35 saniyelik geri sayım bitmeden 5 saniyelik imhayı tamamlaması gerekir.
+Maça Başla düğmesine dokunarak altı moddan birini seçin. Takım Ölüm Maçı takım elemelerini, Herkes Tek kişisel elemeleri sayar. Bomba modunda kurulum yeri serbesttir. Çift Hedef’te AKIN bir düzenek için iki bölgeden birini maç içinde seçer. Bölgeye gidip 3 saniye basılı tutun. KALE'nin 35 saniyelik geri sayım bitmeden 5 saniyelik imhayı tamamlaması gerekir.
 
 Eleme 100, kafadan eleme 150, asist 40 kişisel puandır. Arka arkaya 2, 3, 4, 5, 7 ve 10 elemede seri unvanları görünür. Ölünce seri sıfırlanır.
 
@@ -66,4 +66,11 @@ Boğaz’da feribotun yan güverteleri ve kapalı salon, İstasyon’da dar soka
 
 A ya da B çemberinde 3 saniye kalarak boş bölgeyi alın. Rakibin sahip olduğu bir bölgeyi önce tarafsız hale getirin. İki takım aynı anda çemberdeyken o bölgenin puanı ve ele geçirme süresi durur. Kontrol ettiğiniz her bölge 3 saniyede 1 takım puanı verir. Her eleme de 1 takım puanı kazandırır. Bomba modunda maçın sonucunu kurma ve imha görevi belirler.
 
-Güncellenen harita düzenlerini aynı şekilde görebilmek için tüm oyuncular v20 bağlantısını açmalıdır.
+Güncellenen harita düzenlerini aynı şekilde görebilmek için tüm oyuncular v21 bağlantısını açmalıdır.
+
+
+## Zırhlı Araç Koruma ve yedi yeni arena
+
+AKIN, araçla görüş hattını koruyarak 5 metre içinde hareket eder. Üç kişiye kadar eskort sayısı arttıkça araç hızlanır. KALE 3,6 metreye yaklaştığında ilerleme durur. AKIN aracı hedefe ulaştırırsa kazanır. Süre biterse KALE kazanır. Sarı rota, yükleme ekranında ve radarda görünür.
+
+Çanakkale Mevzisi, Galata Kulesi, Kız Kulesi, Nargile Kafe, AVM Otoparkı, Hudut Karakolu ve On Gözlü Köprü özgün oyun düzenleridir. Kapaklar temsili, kuş bakışı ön izlemeler sahneden üretilmiştir.

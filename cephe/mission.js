@@ -70,7 +70,7 @@ $("acceptMission").onclick = () => {
   mode = pendingMode;
   bombMode = true;
   $("mission").close();
-  $("ruleMenu").close();
+  if ($("ruleMenu").open) modeMenu();
   sync();
 };
 function updateRoster() {
@@ -293,6 +293,7 @@ function tickSite(elapsed) {
   left = 35;
 }
 function updateTask() {
+  if (mode === "V") return convoyHud();
   if (deathmatch()) {
     $("task").hidden = false;
     $("task").textContent = soloMode()
