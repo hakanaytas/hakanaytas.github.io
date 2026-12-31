@@ -1,478 +1,255 @@
-// Every row defines a visual theme, player clusters, sites and a flanking waypoint.
-const theme = (i) => [0, 1, 2, 3, 4, 5, 6, 7, 6, 0, 0, 1, 4, 5, 1, 5, 6, 1][i];
-for (const [city, title, sky, tint, A, B, sp, op, a, b, flank] of [
+// Positions in metres. Each arena uses its own entrances, districts and crossing.
+const theme = (i) => i;
+const routes25 = [
+  // spawn, first objective, alternate entry, overhead crossing
   [
-    "ÇANAKKALE",
-    "Çanakkale Mevzisi",
-    "#a4cae5",
-    "#c69863",
-    "Siper",
-    "Sırt",
-    [-24, 21],
-    [24, -21],
-    [-18, -9],
-    [18, 9],
-    [0, -12],
-  ],
-  [
-    "İSTANBUL",
-    "Galata Kulesi",
-    "#8ecbff",
-    "#ffc577",
-    "Yokuş",
-    "Pasaj",
     [0, 21],
-    [0, -21],
-    [-21, 0],
-    [21, 0],
-    [9, 0],
+    [-9, 0],
+    [0, -6],
+    [0, 0, 24],
   ],
   [
-    "İSTANBUL",
-    "Kız Kulesi",
-    "#8acbde",
-    "#edb574",
-    "İskele",
-    "Fener",
     [-24, 0],
-    [24, 0],
-    [-9, -9],
-    [9, 9],
-    [0, -9],
-  ],
-  [
-    "İSTANBUL",
-    "Nargile Kafe",
-    "#42364b",
-    "#bb793a",
-    "Şadırvan",
-    "Loca",
-    [-24, -18],
-    [24, 18],
-    [-18, 12],
-    [18, -12],
+    [-3, -18],
     [0, 9],
+    [0, 0, 7],
   ],
   [
-    "ANKARA",
-    "AVM Otoparkı",
-    "#435969",
-    "#d6b779",
-    "Asansör",
-    "Rampa",
-    [24, -21],
-    [-24, 21],
-    [-21, -12],
-    [21, 12],
-    [0, 6],
+    [-24, 19.5],
+    [-21, -10.5],
+    [12, 3],
+    [9, -4, 7],
   ],
   [
-    "ŞIRNAK",
-    "Hudut Karakolu",
-    "#a2cce4",
-    "#e6ac62",
-    "Kayalık",
-    "Avlu",
-    [-21, 21],
-    [21, -21],
-    [-21, -6],
-    [21, 6],
-    [0, -12],
-  ],
-  [
-    "DİYARBAKIR",
-    "On Gözlü Köprü",
-    "#98c5eb",
-    "#c4935e",
-    "Batı kıyısı",
-    "Doğu kıyısı",
-    [-25.5, 15],
-    [25.5, -15],
-    [-21, -9],
-    [21, 9],
+    [0, 21],
+    [-22.5, 3],
     [0, 0],
+    [0, 0, 11],
   ],
-]) {
-  maps.push([title, sky, tint, A, B]);
-  places.push(city);
-  layouts.push([sp, op, a, b, flank, [0, 0, 6]]);
-}
-function newPlan(i, block) {
-  bridges = [];
-  const rows = (arr, k = 0, kind = "") =>
-    arr.forEach(([x, z, w, d, h = 3]) =>
-      block(x, z, w, d, h, k, { type: kind }),
+  [
+    [24, 18],
+    [-15, 13.5],
+    [9, -9],
+    [-12, -5, 6],
+  ],
+  [
+    [-24, -15],
+    [-12, 15],
+    [6, -3],
+    [0, 0, 7],
+  ],
+  [
+    [-24, 9],
+    [6, 16.5],
+    [0, -12],
+    [0, 0, 16],
+  ],
+  [
+    [15, -21],
+    [-21, -6],
+    [6, 9],
+    [12, 3, 7],
+  ],
+];
+const layouts = routes25.map(([p, a, f, b]) => [
+  p,
+  p.map((v) => -v),
+  a,
+  a.map((v) => -v),
+  f,
+  b,
+]);
+function districts(i, block) {
+  const pair = (rows, fn) => {
+    for (const row of rows)
+      for (const s of [-1, 1]) {
+        let [x, z, ...args] = row;
+        fn(x * s, z * s, ...args);
+      }
+  };
+  const houses = (rows) =>
+    pair(rows, (x, z, w, d, h = 7, t) =>
+      block(x, z, w, d, h, 7, i === 2 ? { tile: t ?? 1 } : {}),
     );
-  const homes = (arr) => rows(arr, 7),
-    crates = (arr) =>
-      rows(
-        arr.map((v) => [...v, 2, 2, 2]),
-        4,
-      );
-  if (i === 10 || i === 14) {
-    const depth = i === 10 ? 29 : 16;
-    floorZones = [
-      [-22.5, 0, 15, 52],
-      [22.5, 0, 15, 52],
-      [0, 0, 30, depth],
-    ];
-    for (let s of [-1, 1]) {
-      block(0, (s * (26 + depth / 2)) / 2, 30, 26 - depth / 2, 1, 0, {
-        water: true,
-      });
-      block(s * 30, 0, 1, 52, 1, 0);
-      block(s * 22.5, s * 26, 15, 1, 1, 0);
-      block(s * 22.5, -s * 26, 15, 1, 1, 0);
+  const walls = (rows) =>
+    pair(rows, (x, z, w, d, h = 2.65) => block(x, z, w, d, h, 0));
+  const shops = (rows) =>
+    pair(rows, (x, z, w, d, type = "awning", skin = 9) =>
+      block(x, z, w, d, 2.35, 2, { type, skin }),
+    );
+  const center = (kind, w, d, h) => block(0, 0, w, d, h, 2, { kind });
+  const land = (kind, rows) =>
+    pair(rows, (x, z, w, d, h) => block(x, z, w, d, h, 2, { kind }));
+  if (!i) {
+    floorZones = [[0, 0, 26, 52]];
+    for (const s of [-1, 1]) {
+      block(s * 21.5, 0, 18, 52, 1, 0, { sea: true });
+      block(0, s * 26, 26, 1, 1, 0, { sea: true });
+      for (const z of [-8, 8]) block(s * 5, z, 1, 9, 3.5, 0, { cabin: true });
     }
-  } else
-    for (let s of [-1, 1]) {
-      block(30 * s, 0, 1, 52, 5, 0);
-      block(0, 26 * s, 60, 1, 5, 0);
-    }
+    pair(
+      [
+        [0, 16, 9, 2],
+        [10.6, 9, 3.8, 2],
+        [-11.1, 16, 2.6, 4.4],
+        [2.8, 5, 3, 1.8],
+      ],
+      (x, z, w, d) => block(x, z, w, d, 2.55, 0, { cargo: true }),
+    );
+    shops([[0, 1.3, 2.7, 2.6, "locker", 12]]);
+    return;
+  }
+  walls([
+    [30, 0, 1, 52, i === 1 ? 5 : 2.5],
+    [0, 26, 60, 1, i === 1 ? 5 : 2.5],
+  ]);
   switch (i) {
-    case 8:
-      rows(
+    case 1: // basalt bastions and two market courts
+      walls([
+        [-17, 0, 2, 15, 4],
+        [-12, -12, 13, 2, 4],
+        [-8, 7, 2, 13, 3.8],
+        [8, -22, 2, 7, 4],
+      ]);
+      land("tower", [
+        [-16, 8, 5, 5, 6],
+        [-10, -12, 5, 5, 6],
+        [25, 21, 8, 8, 8],
+      ]);
+      houses([
+        [-5, 22, 13, 7, 6],
+        [24, -14, 11, 7, 6],
+      ]);
+      shops([
+        [-3, -12, 5, 2.5, "gate", 16],
+        [-22, 16, 6, 3, "gate", 16],
+        [13, 2, 4, 3, "gate", 16],
+      ]);
+      break;
+    case 2: // apartment doglegs, service court and parked minibuses
+      houses([
+        [-25, 8, 9, 8, 9, 3],
+        [-10, 17, 6, 9, 6, 5],
+        [-10, 3, 8, 10, 8, 0],
+        [0, -6, 5, 7, 10, 4],
+        [-13, -16, 7, 11, 6, 1],
+        [24, 0, 11, 5, 5, 3],
+      ]);
+      pair(
         [
-          [-24, 12, 12, 4],
-          [-11, 18, 4, 14],
-          [1, 14, 12, 5],
-          [12, 18, 4, 15],
-          [23, 17, 13, 3],
-          [-21, 2, 16, 4],
-          [-3, 4, 4, 12],
-          [10, 1, 11, 4],
-          [24, -2, 11, 4],
-          [-23, -17, 14, 5],
-          [-11, -11, 4, 12],
-          [2, -18, 11, 4],
-          [13, -12, 4, 8],
-          [22, -13, 7, 3],
+          [-21, 14, 4.6, 2.1, 2],
+          [-4, 16, 2.1, 4.6, 4],
+          [14, -6, 2.1, 4.6, 2],
         ],
-        0,
-        "earth",
+        (x, z, w, d, car) =>
+          block(x, z, w, d, car === 2 ? 2.3 : 1.55, 2, { car, cross: w > d }),
       );
-      crates([
-        [-20, 7],
-        [4, -6],
-        [20, 4],
-        [-5, -21],
+      shops([
+        [-15, 8, 5, 2.4],
+        [-24, -19, 7, 3],
+        [-6, -8, 4, 2.5],
       ]);
       break;
-    case 9:
-      homes([
-        [-14, -14, 11, 12, 10],
-        [15, 14, 11, 12, 8],
-        [13, -15, 10, 13, 9],
-        [-15, 15, 10, 11, 9],
-        [-26, 7, 6, 11, 11],
-        [26, -7, 6, 11, 9],
-        [-3, 13, 5, 5, 6],
-        [3, -13, 5, 5, 6],
+    case 3: // steep switchbacks with a covered north/south shortcut
+      houses([
+        [0, 13, 17, 5, 5],
+        [14, 5, 5, 13, 7],
+        [23, -10, 13, 5, 6],
+        [-10, 1, 6, 7, 5],
+        [25, 20, 10, 11, 6],
       ]);
-      rows([[0, 0, 9, 9, 20]], 0, "galata");
-      rows([
-        [-13, 3, 6, 2],
-        [13, -3, 6, 2],
-        [-22, -14, 2, 8],
-        [22, 14, 2, 8],
+      walls([
+        [12, 18, 2, 10],
+        [19, -15, 13, 2],
+        [5, 6, 6, 1.5],
+        [-24, -1, 10, 1.7],
       ]);
-      crates([
-        [-7, -5],
-        [7, 5],
-        [5, 17],
-        [-5, -17],
+      shops([
+        [21, 15, 6, 2],
+        [-6, 8, 6, 2],
       ]);
       break;
-    case 10:
-      rows([[0, 0, 8, 8, 16]], 0, "maiden");
-      homes([
-        [-23, -16, 8, 12, 5],
-        [23, 16, 8, 12, 5],
-        [-23, 17, 10, 8, 5],
-        [23, -17, 10, 8, 5],
+    case 4: // tram loop around clock plaza
+      houses([
+        [24, 8, 11, 5, 6],
+        [10, 19, 6, 13, 8],
+        [7, 6, 6, 6, 5],
+        [-22, 21, 15, 9, 6],
       ]);
-      rows([
-        [-17, -3, 4, 10],
-        [17, 3, 4, 10],
-        [5, -9, 2, 7],
-        [-5, 9, 2, 7],
-        [-11, 4, 5, 2],
-        [11, -4, 5, 2],
+      land("tram", [[16, -4, 2.8, 7, 3]]);
+      center("clock", 4, 4, 11);
+      shops([
+        [16, 15, 3, 2, "kiosk"],
+        [-7, 15, 4, 3, "kiosk"],
+        [2, 12, 4, 3, "kiosk"],
       ]);
-      crates([
-        [-19, 7],
-        [19, -7],
-        [-5, -6],
-        [5, 6],
+      walls([
+        [23, -10, 13, 1.5],
+        [-12, 4, 9, 1.6],
+        [0, 22, 1.5, 7],
       ]);
       break;
-    case 13:
-      homes([
-        [-16, 12, 15, 6, 5],
-        [16, -12, 15, 6, 5],
-        [4, 6, 8, 7, 5],
-        [-5, -6, 8, 7, 6],
+    case 5: // winding canyon with split rock spires
+      land("cone", [
+        [-15, -12, 6, 6, 10],
+        [-7, -6, 4, 4, 9],
+        [-21, 9, 6, 6, 9],
+        [3, 18, 7, 7, 10],
+        [25, -1, 8, 8, 10],
       ]);
-      rows([
-        [-24, 2, 11, 3],
-        [-11, -16, 3, 11],
-        [24, -2, 11, 3],
-        [11, 16, 3, 11],
-        [-5, 18, 3, 13],
-        [5, -18, 3, 13],
+      shops([
+        [-24, -7, 10, 2, "rock", 22],
+        [-13, 2, 4, 3, "rock", 22],
+        [-7, 11, 3.5, 3, "rock", 22],
+        [-10, -22, 5, 6, "rock", 22],
       ]);
-      rows(
-        [
-          [-24, -18, 6, 6, 9],
-          [24, 18, 6, 6, 9],
-        ],
-        0,
-        "watch",
-      );
-      crates([
-        [0, 0],
-        [-14, 1],
-        [14, -1],
-        [2, 15],
-        [-2, -15],
+      houses([
+        [-24, 21, 11, 9, 4],
+        [15, 23, 8, 5, 4],
+      ]);
+      walls([
+        [-15, -5, 3, 9],
+        [-3, -15, 2, 9],
       ]);
       break;
-    case 14:
-      homes([
-        [-21, 5, 9, 6, 5],
-        [21, -5, 9, 6, 5],
-        [-24, -18, 9, 6, 6],
-        [24, 18, 9, 6, 6],
+    case 6: // ravine, log houses and forest track
+      houses([
+        [-17, 7, 6, 12, 5],
+        [-8, 19, 7, 13, 5],
+        [11, 1, 8, 7, 6],
+        [-23, -15, 13, 8, 6],
       ]);
-      rows([
-        [-11, -4, 2, 7, 2.2],
-        [0, 2, 3, 5, 2.4],
-        [11, 4, 2, 7, 2.2],
+      shops([
+        [-14, 16, 5, 3, "pine", 23],
+        [20, -2, 6, 3, "pine", 23],
+        [6, 9, 5, 3, "pine", 23],
+        [-7, -11, 5, 4, "pine", 23],
       ]);
-      crates([
-        [-6, 4],
-        [6, -4],
-        [-17, 16],
-        [17, -16],
-        [-24, -4],
-        [24, 4],
+      walls([
+        [0, 21, 2, 9],
+        [19, 9, 8, 2],
+        [26, 19, 7, 2],
+      ]);
+      break;
+    case 7: // marina, arcaded courtyard and zigzag alleys
+      houses([
+        [13, -13, 10, 4, 7],
+        [24, -5, 10, 9, 5],
+        [3, -17, 4, 10, 6],
+        [-10, -5, 7, 9, 6],
+        [-21, 13, 8, 6, 7],
+      ]);
+      walls([
+        [24, -17, 2, 5],
+        [6, 6, 1.8, 9],
+        [14, 8, 6, 2],
+        [22, 0, 15, 1.6],
+      ]);
+      center("fountain", 4, 4, 3);
+      shops([
+        [-14, -15, 6, 3, "kiosk"],
+        [11, -4, 6, 3, "kiosk"],
       ]);
       break;
   }
-}
-function landmarks(i, box) {
-  const brass = 0xd29847,
-    slate = 0x28333b,
-    cream = 0xf6ddb4;
-  scenery(i, box);
-  function cyl(x, y, z, r, R, h, col, n = 16) {
-    let o = new T.Mesh(
-      new T.CylinderGeometry(r, R, h, n),
-      new T.MeshStandardMaterial({ color: col }),
-    );
-    o.position.set(x, y, z);
-    o.castShadow = o.receiveShadow = true;
-    scene.add(o);
-    return o;
-  }
-  if ([10, 14].includes(i)) {
-    const water = new T.Mesh(
-      new T.PlaneGeometry(136, 136, 70, 70),
-      new T.MeshPhongMaterial({
-        color: i === 14 ? 0x166d78 : 0x1a729d,
-        flatShading: true,
-        shininess: 52,
-      }),
-    );
-    water.geometry.rotateX(-pi / 2);
-    water.position.y = -1.2;
-    scene.userData.sea = water;
-    scene.add(water);
-    const dz = i === 10 ? 14.5 : 8;
-    for (let s of [-1, 1]) {
-      for (let x = -14.5; x < 15; x++)
-        box(
-          x,
-          elevation(x, 0) + 0.36,
-          dz * s,
-          1,
-          0.73,
-          0.32,
-          i === 14 ? 0x544f48 : cream,
-          1,
-        );
-      for (let k = 0; k < 10; k++) {
-        let x = -13.5 + 3 * k,
-          y = elevation(x, 0);
-        if (i === 14) {
-          box(x - 1.45, (y - 1.45) / 2, 0, 0.36, y + 1.65, 16, 0x464442, 1);
-          for (let j = 0; j < 13; j++) {
-            let a = (pi * j) / 12;
-            box(
-              x + 1.35 * cos(a),
-              y - 1.65 + 1.3 * sin(a),
-              s * 7.94,
-              0.43,
-              0.46,
-              0.32,
-              0x877864,
-              1,
-            );
-          }
-        }
-        box(x, y - 0.2, s * (dz - 0.1), 3.12, 0.53, 0.35, 0x625d53, 1);
-      }
-    }
-  }
-  for (let b of blocks) {
-    const { x, z, w, d, h, type, car } = b,
-      y = groundAt(b);
-    if (type === "galata" || type === "maiden") {
-      const gal = type === "galata",
-        r = gal ? 5.1 : 3.05,
-        H = gal ? 15 : 10;
-      box(x, y + 2, z, w, 4, d, cream, 1, 4, 2);
-      cyl(
-        x,
-        y + H / 2,
-        z,
-        r * 0.98,
-        r,
-        H,
-        gal ? 0xb29b82 : cream,
-        gal ? 32 : 8,
-      );
-      for (let t of [4, 7, H - 1, H])
-        cyl(x, y + t, z, r + 0.25, r + 0.25, 0.31, slate);
-      for (let n = 0; n < 16; n++) {
-        let a = (n * pi) / 8;
-        for (let t of [5.6, H - 2.2])
-          cyl(
-            x + r * 0.98 * cos(a),
-            y + t,
-            z + r * 0.98 * sin(a),
-            0.36,
-            0.36,
-            1.34,
-            0x233340,
-            10,
-          );
-        cyl(
-          x + (r + 0.3) * cos(a),
-          y + H + 0.45,
-          z + (r + 0.3) * sin(a),
-          0.065,
-          0.065,
-          1,
-          brass,
-          6,
-        );
-      }
-      cyl(x, y + H + 0.95, z, r + 0.5, r + 0.5, 0.14, slate);
-      cyl(x, y + H + 1.5, z, r * 0.8, r * 0.84, 2.6, cream);
-      cyl(x, y + H + (gal ? 6 : 4), z, 0.08, r, gal ? 7 : 3, slate, 32);
-      let top = y + H + (gal ? 9.5 : 5.5);
-      cyl(x, top + 1, z, 0.045, 0.09, 3, brass);
-      box(x + 0.9, top + 1.9, z, 1.8, 1, 0.05, 0xcd1d28);
-      if (!gal) {
-        box(x, y + 4.1, z, 8.4, 0.25, 8.4, 0xb04224);
-        for (let s of [-1, 1])
-          for (let j of [-2, 0, 2])
-            box(x + j, y + 2, z + 4.04 * s, 0.96, 1.7, 0.12, slate);
-      }
-    }
-    if (type === "watch") {
-      box(x, y + 4.5, z, w, 9, d, 0xb6a17a, 1);
-      box(x, y + 9, z, 6.25, 1.4, 6.25, slate);
-      box(x, y + 10, z, 7, 0.5, 7, 0x7a7246);
-    }
-    if (type === "earth") {
-      let count = Math.ceil(Math.max(w, d) / 1.1);
-      for (let j = 0; j < count; j++) {
-        let t = (j + 0.5) / count - 0.5,
-          X = x + (w > d ? t * w : 0),
-          Z = z + (d > w ? t * d : 0),
-          Y = elevation(X, Z);
-        box(
-          X,
-          Y + 0.74,
-          Z,
-          w > d ? w / count + 0.01 : w + 0.12,
-          4.15,
-          w > d ? d + 0.12 : d / count + 0.01,
-          0x815534,
-          1,
-        );
-        for (let side of [-1, 1]) {
-          box(
-            X + (w > d ? 0 : (side * w) / 2),
-            Y + 1.35,
-            Z + (w > d ? (side * d) / 2 : 0),
-            0.2,
-            3.3,
-            0.2,
-            0x4e3321,
-          );
-          box(
-            X + (w > d ? 0 : side * (w / 2 - 0.24)),
-            Y + 3.1,
-            Z + (w > d ? side * (d / 2 - 0.24) : 0),
-            w > d ? 1.05 : 0.61,
-            0.39,
-            w > d ? 0.61 : 1.05,
-            0xb5a175,
-            1,
-          );
-        }
-      }
-    }
-    if (car) {
-      box(
-        x,
-        0.69,
-        z,
-        2.2,
-        0.85,
-        4.5,
-        [0, 0xd8dee0, 0xb93124, 0x2f455d, 0xdab028][car],
-      );
-      box(x, 1.38, z, 1.94, 0.65, 2.9, 0x173345);
-      box(x, 1.74, z, 2, 0.11, 3, 0xdedbd2);
-      for (let s of [-1, 1])
-        for (let q of [-1, 1]) {
-          cyl(
-            x + s * 1.04,
-            0.4,
-            z + q * 1.4,
-            0.4,
-            0.4,
-            0.26,
-            0x191c20,
-          ).rotation.z = pi / 2;
-          box(
-            x + s * 0.7,
-            0.8,
-            z + q * 2.26,
-            0.45,
-            0.23,
-            0.08,
-            q > 0 ? 0xf04a30 : cream,
-          );
-        }
-    }
-  }
-  if (i === 13 || i === 8)
-    for (let n = 0; n < 21; n++) {
-      let a = (2 * pi * n) / 21;
-      cyl(
-        48 * cos(a),
-        2,
-        48 * sin(a),
-        1,
-        15,
-        12 + (n % 5) * 4,
-        i === 13 ? 0x887765 : 0x536345,
-        7,
-      );
-    }
 }

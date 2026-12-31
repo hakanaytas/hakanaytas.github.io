@@ -7,72 +7,6 @@ function smooth(x) {
   return u * u * (3 - 2 * u);
 }
 // Positions are shared by collision, briefing, objective logic and pathfinding.
-const layouts = [
-  [
-    [0, 21],
-    [0, -21],
-    [-9, -6],
-    [9, 6],
-    [9, -12],
-    [0, 0, 24],
-  ],
-  [
-    [-24, 19.5],
-    [24, -19.5],
-    [-18, -12],
-    [18, 12],
-    [0, 0],
-    [0, 0, 7],
-  ],
-  [
-    [21, 21],
-    [-21, -21],
-    [-21, 6],
-    [21, -6],
-    [-6, 0],
-    [6, 4, 6],
-  ],
-  [
-    [-24, 21],
-    [24, -21],
-    [-18, -9],
-    [18, 9],
-    [12, 0],
-    [-2, -8, 8],
-  ],
-  [
-    [-24, 0],
-    [24, 0],
-    [-6, -18],
-    [6, 18],
-    [0, 12],
-    [0, -12, 6],
-  ],
-  [
-    [0, 21],
-    [0, -21],
-    [-21, 0],
-    [21, 0],
-    [12, 3],
-    [0, 0, 8],
-  ],
-  [
-    [-21, -21],
-    [21, 21],
-    [-18, 12],
-    [18, -12],
-    [0, 0],
-    [0, 0, 15],
-  ],
-  [
-    [24, -18],
-    [-24, 18],
-    [-12, -15],
-    [12, 15],
-    [18, 0],
-    [0, 0, 6],
-  ],
-];
 const point = ([x, z]) => ({ x, z });
 let squads = [];
 function organize() {
@@ -87,7 +21,7 @@ function organize() {
           (v) =>
             v.edges.length >= 5 &&
             dist(v, a) < 9 &&
-            sites.every((s) => dist(s, v) > 8) &&
+            sites.every((s) => dist(s, v) > 9 && !clear(v, s, 0.35)) &&
             !clear(v, point(layouts[mi][1 - side])),
         )
         .sort((u, v) => dist(u, a) - dist(v, a));
@@ -96,7 +30,13 @@ function organize() {
       if (picks.every((q) => dist(q, v) > 2.1)) picks.push({ x: v.x, z: v.z });
     if (picks.length < 7)
       for (let v of grid
-        .filter((v) => dist(v, a) < 10 && v.edges.length >= 4)
+        .filter(
+          (v) =>
+            dist(v, a) < 11 &&
+            v.edges.length >= 4 &&
+            sites.every((s) => dist(s, v) > 9 && !clear(v, s, 0.35)) &&
+            !clear(v, point(layouts[mi][1 - side])),
+        )
         .sort((u, v) => dist(u, a) - dist(v, a)))
         if (picks.every((q) => dist(q, v) > 2.1)) picks.push(v);
     return picks.slice(0, 7);
@@ -107,24 +47,6 @@ const entryPoints = (side) => squads[side || 0],
 function elevation(x, z) {
   const ridge = (u, c, w) => smooth(1 - Math.abs(u - c) / w);
   switch (mi) {
-    case 15:
-      return 2.9 * smooth((z + 20) / 40) + 0.7 * ridge(x, -14, 11);
-    case 16:
-      return 1.25 * smooth((x + 9) / 18);
-    case 17:
-      return 0;
-    case 8:
-      return 1.9 * ridge(z, -10, 18) + 1.1 * ridge(x, 19, 10);
-    case 9:
-      return 3.5 * smooth((26 - z) / 52);
-    case 10:
-    case 11:
-    case 12:
-      return 0;
-    case 13:
-      return 3 * ridge(x, 22, 16) + 2.1 * ridge(z, -19, 16);
-    case 14:
-      return 2.2 * smooth((22 - Math.abs(x)) / 14);
     case 0:
       return 0;
     case 1:
@@ -164,14 +86,6 @@ function plan(i) {
     def = layouts[i];
   const block = (x, z, w, d, h, k = 2, more = {}) =>
     a.push({ x, z, w, d, h, k, ...more });
-  const homes = (rows) =>
-    rows.forEach(([x, z, w, d, h = 7, t]) =>
-      block(x, z, w, d, h, 7, t == null ? {} : { tile: t }),
-    );
-  const walls = (rows) =>
-    rows.forEach(([x, z, w, d, h = 3]) => block(x, z, w, d, h, 0));
-  const crates = (rows) =>
-    rows.forEach(([x, z, w = 2, d = 2]) => block(x, z, w, d, 2, 4));
   const feature = (x, z, w, d, h, kind) => block(x, z, w, d, h, 2, { kind });
   floorZones = [[0, 0, 60, 52]];
   const [x, z, d] = def[5];
@@ -195,231 +109,15 @@ function plan(i) {
     charge: 0,
     name,
   }));
-  if (interior(i) || i >= 15) {
-    bridges = [];
-    venueLayout(i, block);
-    return a;
-  }
-  if (i >= 8) {
-    newPlan(i, block);
-    return dressPlan(i, a);
-  }
-  if (i === 0) {
-    floorZones = [[0, 0, 26, 52]];
-    for (const s of [-1, 1]) {
-      block(s * 21.5, 0, 18, 52, 1, 0, { sea: true });
-      block(0, s * 26, 26, 1, 1, 0, { sea: true });
-      for (const z of [-8, 8]) block(s * 5, z, 1, 9, 3.5, 0, { cabin: true });
-      block(s * 5, s * 15, 10, 2.5, 2.7, 0, { cargo: true });
-      block(s * 10.6, -s * 12, 3.6, 2, 2.6, 0, { cargo: true });
-      block(s * 11, s * 2, 3, 3, 2.7, 0, { cargo: true });
-    }
-    crates([
-      [-2, 5, 3, 2],
-      [2, -5, 3, 2],
-      [0, 0, 2, 3],
-      [-8, -19],
-      [8, 19],
-    ]);
-    return dressPlan(i, a);
-  }
-  for (const s of [-1, 1]) {
-    block(30 * s, 0, 1, 52, i === 1 ? 5 : 2.2, 0);
-    block(0, 26 * s, 60, 1, i === 1 ? 5 : i === 4 && s < 0 ? 1 : 2.4, 0);
-  }
-  switch (i) {
-    case 1: // divided fort and twin courtyards
-      homes([
-        [-23, 0, 11, 12],
-        [23, 0, 11, 12],
-        [-9, 12, 9, 12],
-        [9, -12, 9, 12],
-        [11, 5, 7, 6],
-        [-11, -5, 7, 6],
-      ]);
-      walls([
-        [0, -16, 3, 18, 5],
-        [0, 16, 3, 18, 5],
-        [-17, 14, 2, 10],
-        [17, -14, 2, 10],
-        [-18, -19, 13, 2],
-        [18, 19, 13, 2],
-        [-6, 0, 5, 2],
-        [6, 0, 5, 2],
-      ]);
-      crates([
-        [-13, -13],
-        [13, 13],
-        [22, -9],
-        [-22, 9],
-        [1, 4],
-      ]);
-      break;
-    case 2: // offset lanes
-      homes([
-        [-27, -10, 5, 25, 9, 1],
-        [-27, 16, 5, 16, 7, 6],
-        [-17, -13, 5, 15, 10, 7],
-        [-12, -2, 14, 6, 6, 4],
-        [-15, 13, 6, 17, 9, 3],
-        [-6, 16, 5, 12, 6, 5],
-        [-6, -17, 9, 9, 7, 2],
-        [4, -11, 5, 18, 9, 0],
-        [14, -14, 8, 17, 8, 8],
-        [15, 6, 6, 15, 7, 1],
-        [5, 17, 9, 8, 6, 4],
-        [27, 10, 5, 23, 8, 3],
-        [26, -16, 7, 12, 7, 2],
-        [-5, 6, 6, 3, 5, 5],
-      ]);
-      walls([
-        [0, 2, 3, 6],
-        [21, 16, 6, 1.5],
-        [-21, -9, 5, 1.5],
-      ]);
-      block(22, 6, 2, 4.4, 2, 2, { car: 2 });
-      block(-9, 7, 2, 4.4, 1.5, 2, { car: 1 });
-      break;
-    case 3: // terraces
-      homes([
-        [-18, 14, 22, 6],
-        [-15, 1, 19, 7],
-        [17, -14, 24, 6],
-        [16, -4, 15, 5],
-        [6, 14, 14, 6],
-        [-7, -18, 11, 7],
-        [23, 18, 6, 12],
-      ]);
-      walls([
-        [-22, -6, 14, 1.8],
-        [22, 4, 14, 2],
-        [3, 3, 2, 14],
-        [-7, 7, 2, 7],
-        [0, -14, 7, 2],
-      ]);
-      crates([
-        [-13, -10],
-        [12, 9],
-        [9, -20],
-        [-16, 21],
-      ]);
-      break;
-    case 4: // two seafront promenades
-      homes([
-        [-15, -10, 12, 9],
-        [15, 10, 12, 9],
-        [-15, 10, 10, 6],
-        [15, -10, 10, 6],
-        [0, 0, 12, 11, 9],
-      ]);
-      walls([
-        [-22, -19, 2, 12],
-        [22, 19, 2, 12],
-        [-20, 1, 9, 2],
-        [20, -1, 9, 2],
-        [-1, 15, 2, 9],
-        [1, -19, 2, 8],
-        [-9, 19, 2, 7],
-        [9, -19, 2, 7],
-      ]);
-      crates([
-        [10, 2],
-        [-10, -2],
-        [24, 8],
-        [-24, -8],
-        [-8, 8],
-        [8, -8],
-      ]);
-      break;
-    case 5:
-      for (let n = 0; n < 10; n++) {
-        let t = (pi * n) / 5;
-        feature(13 * cos(t), 12 * sin(t), 4.4, 4.4, 8, "cone");
-      }
-      for (let s of [-1, 1]) {
-        feature(22 * s, 13, 6, 6, 9, "cone");
-        feature(22 * s, -13, 6, 6, 9, "cone");
-        walls([
-          [s * 7, s * 20, 2, 10],
-          [s * 27, -s * 5, 5, 2],
-          [s * 6, 0, 2, 7],
-        ]);
-      }
-      walls([
-        [-3, -7, 6, 1.5],
-        [3, 7, 6, 1.5],
-      ]);
-      crates([
-        [0, 0, 3, 3],
-        [-17, 4],
-        [17, -4],
-        [6, -6],
-        [-6, 6],
-      ]);
-      break;
-    case 6:
-      homes([
-        [-14, -12, 13, 8],
-        [14, 12, 13, 8],
-        [-21, 3, 12, 6],
-        [21, -3, 12, 6],
-        [-8, 13, 6, 14],
-        [8, -13, 6, 14],
-        [21, -21, 8, 5],
-        [-21, 21, 8, 5],
-      ]);
-      walls([
-        [0, 15, 3, 11],
-        [0, -15, 3, 11],
-        [12, 0, 3, 10],
-        [-12, 0, 3, 10],
-        [-25, -15, 2, 12],
-        [25, 15, 2, 12],
-      ]);
-      crates([
-        [0, 4],
-        [1, -5],
-        [14, -14],
-        [-14, 14],
-      ]);
-      break;
-    case 7:
-      homes([
-        [0, 15, 8, 15],
-        [0, -15, 8, 15],
-        [-16, 0, 8, 13],
-        [16, 0, 8, 13],
-        [-23, -16, 9, 7],
-        [23, 16, 9, 7],
-        [-9, 8, 4, 4],
-        [9, -8, 4, 4],
-      ]);
-      walls([
-        [-25, 0, 9, 2],
-        [25, 0, 9, 2],
-        [-10, -6, 4, 2],
-        [10, 6, 4, 2],
-        [-17, 17, 2, 13],
-        [17, -17, 2, 13],
-        [0, 0, 2, 4],
-      ]);
-      crates([
-        [-7, -13],
-        [7, 13],
-        [11, 1],
-        [-11, -1],
-        [23, -11],
-        [-23, 11],
-      ]);
-      break;
-  }
+  districts(i, block);
+  if (!i) return a;
   for (const s of [-1, 1])
     for (const end of [-1, 1]) {
       const u = x + s * 4.26,
         v = z + end * (d / 2 - 0.28);
       feature(u, v, 0.42, 0.42, bridges[0].y - elevation(u, v), "pillar");
     }
-  return dressPlan(i, a);
+  return a;
 }
 function under(x, z) {
   return bridges.find(

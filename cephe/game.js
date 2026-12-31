@@ -1,6 +1,6 @@
 const guns = [
-  ["Poyraz 9", 15, 0.215, 26, "Tekli"],
-  ["Gümüş", 12, 0.25, 30, "Tekli"],
+  ["Poyraz 9", 15, 0.215, 26, "Tabanca"],
+  ["Gümüş", 12, 0.25, 30, "Tabanca"],
   ["Altıpatlar", 6, 0.48, 48, "Toplu"],
   ["Kum", 9, 0.325, 36, "Ağır tabanca"],
   ["Ceviz", 30, 0.129, 23, "Otomatik"],
@@ -125,7 +125,12 @@ function pick(map, pack = Math.floor(wp / 4)) {
     if (map) {
       pic.className = "pan";
       city(pic, i);
-      el.innerText = v[0] + " • " + places[i];
+      el.textContent = "";
+      const label = document.createElement("small"),
+        name = document.createElement("strong");
+      label.textContent = places[i];
+      name.textContent = v[0];
+      el.append(label, name);
     } else {
       pic.className = "gunpic";
       pic.style.backgroundPosition = gunPos(i);
@@ -162,7 +167,7 @@ const shell =
   !document.referrer.startsWith(location.origin + "/")
     ? window
     : window.parent;
-const gameLink = new URL("./?v=24", location.href).href;
+const gameLink = new URL("./?v=25", location.href).href;
 let entering = null;
 async function full() {
   if (entering) return entering;
@@ -200,7 +205,8 @@ function toggleScreen() {
 function firstTap(e) {
   if (!e.isTrusted) return;
   document.removeEventListener("click", firstTap, true);
-  if (!e.target.closest('[aria-label="Tam ekran"]')) full();
+  if (!e.target.closest('[aria-label="Tam ekran"],input,textarea,select'))
+    full();
 }
 document.addEventListener("click", firstTap, true);
 $("start").onclick = () =>
@@ -242,7 +248,7 @@ async function exit() {
   playing = false;
   if (joined) {
     ending = true;
-    await delist();
+    await Promise.race([delist(), new Promise((r) => setTimeout(r, 450))]);
     room.child("p").off();
     room.child("s").off();
     room.child("start").off();
@@ -793,13 +799,16 @@ function frame(t) {
       tapUntil = 0;
       if (ammo) {
         shoot(me, pitch);
-        if (wp < 4) fire = false;
       } else {
         reloadGun();
-        fire = false;
+        if (!reserve) fire = false;
       }
     }
   }
+  $("fire").classList.toggle(
+    "firing",
+    !!(fire && me.hp && !paused && !choosing),
+  );
   menuAudio.spatial();
   if (left > 0) combatTick(dt);
   if (left > 0) network(t);
@@ -987,6 +996,7 @@ function stopGame(reason) {
   closeTactical(false);
   if (!playing || (choosing && !reason)) return;
   if (reason) {
+    $("exit25").close();
     $("picker").close();
 
     choosing = false;
@@ -1030,7 +1040,6 @@ function stopGame(reason) {
   $("result").scrollTop = 0;
 }
 $("resume").onclick = () => {
-  full();
   paused = false;
   $("result").close();
   last = performance.now();
@@ -1072,6 +1081,9 @@ onkeydown = (e) => {
 };
 onkeyup = (e) => (keys[e.code] = 0);
 onblur = () => {
+  pointers = {};
+  tapUntil = 0;
+  $("pad").firstElementChild.style.transform = "none";
   stopUse();
   keys = {};
   fire = sprint = false;
@@ -1106,7 +1118,16 @@ onpointerdown = (e) => {
     stopGame();
     return;
   }
-  if (id === "pause" || !me.hp) return;
+  if (el.closest("#pause")) {
+    if (e.pointerType === "touch") stopGame();
+    return;
+  }
+  if (el.closest("#exit25")) return;
+  if (el.closest("#quickExit")) {
+    askExit();
+    return;
+  }
+  if (!me.hp) return;
   if (id === "interact") {
     el.setPointerCapture(e.pointerId);
     usePointer = e.pointerId;
@@ -1118,8 +1139,9 @@ onpointerdown = (e) => {
   if (id === "reload") return reloadGun();
   if (e.pointerType === "mouse" && !el.closest(".touchKey")) {
     if (e.button === 2) return scope();
+    if (e.button !== 0) return;
     if (!document.pointerLockElement) render.domElement.requestPointerLock?.();
-    if (wp < 4 && !loading) tapUntil = performance.now() + 135;
+    if (!loading && me.cd <= 0.1) tapUntil = performance.now() + 135;
     fire = true;
     return;
   }
@@ -1131,10 +1153,12 @@ onpointerdown = (e) => {
         : id === "pad" || controlLayout.moveArea(x)
           ? "move"
           : "look";
+  if (type === "move" && held("move")) type = "look";
   if (type === "fire") {
-    if (wp < 4 && !loading) tapUntil = performance.now() + 135;
+    if (!loading && me.cd <= 0.1) tapUntil = performance.now() + 135;
     fire = true;
   }
+  if (type === "look" && held("look")) return;
   if (type === "run") sprint = true;
   pointers[e.pointerId] = { type, x, y };
   el.setPointerCapture(e.pointerId);
@@ -1144,6 +1168,11 @@ onpointermove = (e) => {
   if (!p || paused) return;
   let x = e.clientX - p.x,
     y = e.clientY - p.y;
+  if (p.type === "fire" && held("look")) {
+    p.x = e.clientX;
+    p.y = e.clientY;
+    return;
+  }
   if (p.type === "move") {
     let d = Math.max(37, Math.hypot(x, y));
     jx = x / d;
@@ -1156,17 +1185,73 @@ onpointermove = (e) => {
     p.y = e.clientY;
   }
 };
-onpointerup = onpointercancel = (e) => {
+const held = (type) => Object.values(pointers).some((p) => p.type === type);
+function releasePointer(e) {
   let p = pointers[e.pointerId];
   if (e.pointerId === usePointer) usePointer = null;
-  if (e.pointerType === "mouse" || p?.type === "fire") fire = false;
+  delete pointers[e.pointerId];
+  if ((e.pointerType === "mouse" && e.button === 0) || p?.type === "fire")
+    fire = held("fire");
+  if (e.type === "pointercancel" && !fire) tapUntil = 0;
   if (p?.type === "move") {
     jx = jz = 0;
     $("pad").firstElementChild.style.transform = "none";
   }
-  if (p?.type === "run") sprint = false;
-  delete pointers[e.pointerId];
+  if (p?.type === "run") sprint = held("run");
+}
+onpointerup = onpointercancel = releasePointer;
+addEventListener("lostpointercapture", (e) => {
+  if (pointers[e.pointerId] || usePointer === e.pointerId) releasePointer(e);
+});
+for (const ev of [
+  "gesturestart",
+  "gesturechange",
+  "gestureend",
+  "dblclick",
+  "touchstart",
+  "touchmove",
+]) {
+  document.addEventListener(
+    ev,
+    (e) => {
+      if (
+        playing &&
+        !paused &&
+        !choosing &&
+        $("tac24").hidden &&
+        !e.target.closest("dialog") &&
+        e.cancelable &&
+        (!ev.startsWith("touch") || e.touches.length > 1)
+      )
+        e.preventDefault();
+    },
+    { passive: false },
+  );
+}
+function askExit() {
+  if (!playing || paused || choosing) return;
+  stopGame();
+  $("result").close();
+  $("exitInfo").textContent =
+    joined && host
+      ? "Oda kapanacak ve herkesin maçı sona erecek."
+      : joined
+        ? "Takımından ayrılacaksın. Maç devam ediyor."
+        : "Bu maç kariyerine kaydedilmeyecek.";
+  $("exit25").showModal();
+}
+$("stay25").onclick = () => {
+  $("exit25").close();
+  if (!ending) {
+    paused = false;
+    last = performance.now();
+  }
 };
+$("exit25").oncancel = (e) => {
+  e.preventDefault();
+  $("stay25").click();
+};
+$("leave25").onclick = exit;
 
 function openLink() {
   $("gameURL").value = gameLink;

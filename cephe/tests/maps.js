@@ -10,6 +10,8 @@
     crates = [];
     objective = null;
     prepareMap();
+    check(maps.length === 8 && layouts.length === 8, "map rotation");
+    check(convoy.radius >= 1.14, "vehicle width");
     makeCrates();
     check(crates.length === 6, "pickups");
     check(
@@ -30,7 +32,15 @@
             "facing a wall",
           );
         }
-        for (const s of sites) check(!clear(v, s, 0.35), "direct run to site");
+        for (const s of sites) {
+          check(!clear(v, s, 0.35), "direct run to site");
+          check(
+            !grid.some(
+              (n) => dist(n, s) < 3.25 && clear(n, s) && clear(v, n, 0.35),
+            ),
+            "straight route to scoring area",
+          );
+        }
       }
       for (const site of sites) {
         const path = routeLine(side, site),
@@ -48,7 +58,7 @@
       4.6;
     check(gap < 1.1, "arrival time");
     for (let bots of [0, 1]) {
-      const id = "T" + version24[Math.floor(mi / 4) + bots * 5] + "VABCDEF";
+      const id = "T" + version25[Math.floor(mi / 4) + bots * 2] + "VABCDEF";
       check(
         mapFrom(id, i % 4) === i &&
           botRoom(id) === !!bots &&

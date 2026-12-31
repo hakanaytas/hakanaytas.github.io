@@ -2,14 +2,14 @@
 <html lang="tr">
   <meta charset="utf-8" /><meta
     name="viewport"
-    content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"
+    content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
   /><title>BASKIN • Hakan Aytaş</title>
   <link rel="icon" type="image/svg+xml" href="cephe.svg" />
   <link rel="apple-touch-icon" href="cephe-180.png" />
   <meta name="apple-mobile-web-app-title" content="Baskın" /><meta
     name="description"
     content="Baskın basanındır. AKIN ve KALE ile çevrimiçi takım maçı ve bomba modu."
-  /><link rel="manifest" href="manifest.webmanifest?v=24" /><meta
+  /><link rel="manifest" href="manifest.webmanifest?v=25" /><meta
     name="theme-color"
     content="#061620"
   />
@@ -22,7 +22,7 @@
       width: 100%;
       overflow: hidden;
       background: #061620;
-      overscroll-behavior: none;
+      overscroll-behavior: none;touch-action:none;
     }
     iframe {
       position: fixed;
@@ -52,7 +52,7 @@
     ></iframe>
     <script>
       const stage = document.querySelector("iframe");
-      stage.src = "oyun.html?v=24" + location.hash;
+      stage.src = "oyun.html?v=25" + location.hash;
       stage.onload = () => stage.focus();
     </script>
   </body>

@@ -242,7 +242,7 @@ function briefing(side) {
     $("briefWay").textContent =
       "3 sn kurulum   /   35 sn geri sayım   /   5 sn imha";
   aerial.onload = () => tacticalPreview(side);
-  aerial.src = "rota23-" + mi + ".webp?v=24";
+  aerial.src = "rota25-" + mi + ".webp?v=25";
   if (mode !== "V" && !deathmatch() && !freeBomb()) {
     $("briefWay").textContent = sites
       .filter((s) => mode !== "B" || s.name === config.site)
@@ -263,6 +263,16 @@ function briefing(side) {
   if (mode === "V")
     $("briefWay").textContent =
       "Koru 5 m · Durdur 3,6 m · " + Math.round(convoy.total) + " m güzergâh";
+  $("briefHint").textContent = [
+    "Kapalı salon iki yan güverteyi birbirine bağlar.",
+    "İkiz burçların arasından geçebilir veya dış avluyu dolaşabilirsin.",
+    "Minibüslerin arkasındaki dar sokak iki avluya açılır.",
+    "Yokuştan inenleri görmek için taş geçidin iki çıkışını da kontrol et.",
+    "Saat kulesi çevresinde tramvayları siper olarak kullan.",
+    "Kaya bacalarının arası kısa, dış kanyon yolu daha geniş.",
+    "Dere yatağı alçakta kalır. Köprü altından diğer yakaya geçebilirsin.",
+    "Çeşmeli avludan iki yana ayrılan sokakları takip et.",
+  ][mi];
   dialog.showModal();
 }
 function laneArt(box, i, tileRoof) {

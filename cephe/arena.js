@@ -5,14 +5,14 @@ const T = THREE,
   cos = Math.cos,
   dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const maps = [
-  ["Boğaz • Feribot", "#a6dafa", "#ffac69", "İskele güverte", "Sancak güverte"],
-  ["Sur", "#b1d2e4", "#d99652", "Burç", "Çarşı"],
-  ["İstasyon • Dar Sokak", "#99d6ff", "#dcaa7e", "Avlu", "Minibüs"],
-  ["Taş Teras", "#f9bea1", "#f58c47", "Abbara", "Seyir terası"],
-  ["Kordon", "#8fcff8", "#e3bf82", "Rıhtım", "Saat Kulesi"],
-  ["Kapadokya", "#ffd6ba", "#ffa65b", "Kaya avlusu", "Balon vadisi"],
-  ["Uzungöl", "#b8d7dd", "#a1b283", "Yayla", "Dere köprüsü"],
-  ["Kaleiçi", "#96d5ed", "#df9860", "Yat limanı", "Sarnıç"],
+  ["Boğaz • Yük Vapuru", "#a6dafa", "#ffac69", "İskele güverte", "Sancak güverte"],
+  ["Sur • İkiz Burç", "#b1d2e4", "#d99652", "Burç", "Çarşı"],
+  ["İstasyon • Arka Sokak", "#99d6ff", "#dcaa7e", "Avlu", "Minibüs"],
+  ["Abbara • Taş Yokuş", "#f9bea1", "#f58c47", "Abbara", "Seyir terası"],
+  ["Kordon • Son Tramvay", "#8fcff8", "#e3bf82", "Rıhtım", "Saat Kulesi"],
+  ["Göreme • Kızıl Geçit", "#ffd6ba", "#ffa65b", "Kaya avlusu", "Balon vadisi"],
+  ["Uzungöl • Dere Yatağı", "#b8d7dd", "#a1b283", "Yayla", "Dere köprüsü"],
+  ["Kaleiçi • Sarnıç", "#96d5ed", "#df9860", "Yat limanı", "Sarnıç"],
 ];
 let blocks,
   scene,
@@ -196,9 +196,8 @@ async function setup(i, w) {
     20,
     20,
   );
-  if (i >= 8 && i < 15 && !interior(i)) landmarks(i, box);
-  else if (i === 0) ferry(box);
-  else if (i < 8) scenery(i, box);
+  if (i === 0) ferry(box);
+  else scenery(i, box);
   const tileRoof = await new T.TextureLoader().loadAsync("kiremit18.webp");
   tileRoof.colorSpace = T.SRGBColorSpace;
   tileRoof.wrapS = tileRoof.wrapT = T.RepeatWrapping;
