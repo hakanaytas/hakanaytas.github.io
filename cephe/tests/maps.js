@@ -10,7 +10,7 @@
     crates = [];
     objective = null;
     prepareMap();
-    check(maps.length === 8 && layouts.length === 8, "map rotation");
+    check(maps.length === 12 && layouts.length === 12, "map rotation");
     check(convoy.radius >= 1.14, "vehicle width");
     makeCrates();
     check(crates.length === 6, "pickups");
@@ -58,7 +58,7 @@
       4.6;
     check(gap < 1.1, "arrival time");
     for (let bots of [0, 1]) {
-      const id = "T" + version25[Math.floor(mi / 4) + bots * 2] + "VABCDEF";
+      const id = "T" + version26[Math.floor(mi / 4) + bots * 3] + "VABCDEF";
       check(
         mapFrom(id, i % 4) === i &&
           botRoom(id) === !!bots &&

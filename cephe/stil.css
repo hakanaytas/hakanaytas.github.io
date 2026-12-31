@@ -2825,3 +2825,122 @@ body > canvas {
     padding: 3vw;
   }
 }
+#hud #ammo {
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: none;
+}
+#hud #ammo.base26 {
+  border: 1px solid #ffc34d;
+  border-radius: 6px;
+  background: #081725ed;
+}
+#ammo.base26::after {
+  content: "SİLAH DEĞİŞTİR · B";
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.2px;
+  color: #ffcd70;
+  padding: 3px 0;
+}
+#picker:has(.weapons)[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  width: min(95vw, 930px);
+  max-height: 94dvh;
+}
+#picker #cards.weapons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  min-height: 0;
+  overflow-y: auto;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  margin: 0 0 8px;
+}
+#picker #cards.weapons button {
+  display: block;
+  min-height: 72px;
+  text-align: left;
+  font-size: clamp(12px, 1.6vw, 16px);
+  padding: 6px;
+  color: #fff;
+  touch-action: pan-y;
+}
+#picker #cards.weapons .gunpic {
+  width: 34%;
+  height: 60px;
+  float: left;
+  margin: 0 6px 0 0;
+  pointer-events: none;
+}
+#cards.weapons .gunInfo {
+  font-size: 11px;
+  line-height: 1.25;
+  margin-top: 4px;
+  color: #bacfdc;
+}
+#picker #cards.weapons .on {
+  background: #3e3021;
+  border-color: #ffca72;
+}
+#picker #packTabs button {
+  padding: 7px 2px;
+  font-size: clamp(10px, 1.45vw, 14px);
+}
+#picker #gunOptions button {
+  font-size: 11px;
+  padding: 8px;
+  height: 36px;
+}
+#picker #gunOptions span {
+  font-size: 10px;
+}
+#picker #keep26 {
+  color: #ffce70;
+}
+#picker:has(#cards:not(.weapons))[open] {
+  display: flex;
+  flex-direction: column;
+  max-height: 94dvh;
+  overflow: hidden;
+}
+#picker #cards:not(.weapons) {
+  overflow: auto;
+  touch-action: pan-y;
+  min-height: 0;
+}
+#picker #backMap {
+  align-self: flex-start;
+}
+@media (max-width: 740px) {
+  #picker #cards.weapons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #picker #gunOptions span {
+    display: none;
+  }
+}
+#picker #cards:not(.weapons) button {
+  position: relative;
+  touch-action: pan-y;
+  gap: 0;
+  padding: 4px;
+}
+#picker #cards:not(.weapons) small {
+  position: absolute;
+  left: 5px;
+  top: 5px;
+  background: #081525e8;
+  padding: 3px 5px;
+  border-radius: 2px;
+  font-size: 10px;
+}
+#picker #cards:not(.weapons) .pan {
+  height: clamp(36px, calc(30dvh - 70px), 136px);
+}
+#picker #cards:not(.weapons) strong {
+  font-size: clamp(11px, 1.48vw, 16px);
+}

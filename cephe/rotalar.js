@@ -242,7 +242,7 @@ function briefing(side) {
     $("briefWay").textContent =
       "3 sn kurulum   /   35 sn geri sayım   /   5 sn imha";
   aerial.onload = () => tacticalPreview(side);
-  aerial.src = "rota25-" + mi + ".webp?v=25";
+  aerial.src = (mi < 8 ? "rota25-" : "rota26-") + mi + ".webp?v=26";
   if (mode !== "V" && !deathmatch() && !freeBomb()) {
     $("briefWay").textContent = sites
       .filter((s) => mode !== "B" || s.name === config.site)
@@ -272,6 +272,10 @@ function briefing(side) {
     "Kaya bacalarının arası kısa, dış kanyon yolu daha geniş.",
     "Dere yatağı alçakta kalır. Köprü altından diğer yakaya geçebilirsin.",
     "Çeşmeli avludan iki yana ayrılan sokakları takip et.",
+    "Çizgili revaktan geç veya dükkânların arkasındaki yolu kullan.",
+    "Konakların arasındaki kestirme, taş duvarın öbür ucuna açılır.",
+    "Üst teras avluya bakar. Beyaz evlerin arası daha korunaklıdır.",
+    "Çınarlı meydanı dükkânların arkasından dolaşabilirsin.",
   ][mi];
   dialog.showModal();
 }
@@ -325,7 +329,7 @@ function laneArt(box, i, tileRoof) {
       }
     }
     if (k === 7 && b.tile == null) {
-      if ([0, 6, 7].includes(i)) {
+      if ([0, 6, 7, 9, 11].includes(i)) {
         const roof = cyl(
           x,
           y + h + 0.88,
@@ -424,7 +428,7 @@ function laneArt(box, i, tileRoof) {
     }
   }
   const bridge = bridges[0];
-  if (i !== 0 && i < 8)
+  if (i !== 0)
     for (const s of [-1, 1]) {
       for (const end of [-1, 1]) {
         const x = bridge.x + s * 4.26,
@@ -455,6 +459,10 @@ function laneArt(box, i, tileRoof) {
           "VADİ",
           "DERE",
           "KALEİÇİ",
+          "REVAK",
+          "KONAK",
+          "TERAS",
+          "MEYDAN",
         ][i],
         "#153945",
         s > 0 ? 0 : pi,
@@ -481,7 +489,7 @@ function laneArt(box, i, tileRoof) {
       if (mode === "H") hotRings.push(ring);
       scene.add(ring);
     }
-  if (i !== 0 && i < 8)
+  if (i !== 0)
     for (const s of [-1, 1])
       for (let n = 0; n < 7; n++) {
         const x = s * 31.5,
@@ -507,7 +515,7 @@ function cityFinish(i, box) {
     if (k !== 7) continue;
     const y = groundAt(b),
       e = y + h;
-    if (![0, 6, 7].includes(i)) {
+    if (![0, 6, 7, 9, 11].includes(i)) {
       box(x, e + 0.105, z, w - 0.35, 0.13, d - 0.35, 0xe9cfb0, 1, 2, 2);
       for (let s of [-1, 1]) {
         box(x + s * (w / 2 - 0.16), e + 0.25, z, 0.2, 0.4, d, 0xb69971);

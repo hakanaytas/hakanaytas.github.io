@@ -2,7 +2,7 @@
 
 **Baskın basanındır.**
 
-Hakan Aytaş • [Oyna](https://hakanaytas.github.io/cephe/?v=25)
+Hakan Aytaş • [Oyna](https://hakanaytas.github.io/cephe/?v=26)
 
 Tarayıcı tabanlı, 5’e 5 takım FPS oyunu. Klasörü bir HTTP sunucusuyla açın. WebGL bulunmadığında oyun otomatik olarak Canvas moduna geçer. 8 arena, beş grupta 20 silah ve üç bot zorluğu bulunur. Bölge maçında süre bittiğinde en çok takım puanı kazanan taraf galip gelir. Puanlar eşitse maç berabere biter. Dost ateşi kapalıdır.
 
@@ -50,7 +50,7 @@ Otomatik seçeneği fareli bilgisayarlarda dokunmatik tuşları gizler. Göster 
 
 Adınız ajanı otomatik belirler. Hakan ve Şükran için özel portreler vardır. Aynı adı kullanan kişiler aynı ajanı alır. Profilden çerçeve seçebilir veya skor satırında kişisel fotoğrafınızı kullanabilirsiniz. Ajanlar yalnızca görünüşü değiştirir.
 
-Maça Poyraz 9 tabancasıyla girersiniz. Kısa dokunuş tek atış yapar. Basılı tutunca silahın kendi atış hızında ateş devam eder. İlk yeniden doğuşta beş gruptan bir silah seçin. Sürekli kullan seçeneği maç boyunca geçerlidir. Beş grupta 20 ayrı PNG bulunur. Bazı modeller ortak gövde ve farklı yüzeyler kullanır. Özel grubundaki Havai Fişek darbe anında renkli bir alan etkisi oluşturur.
+İlk doğuşta 20 silah listelenir. Mevcutla Başla düğmesi Poyraz 9 ile başlatır. Kısa dokunuş tek atış yapar. Basılı tutunca silahın kendi atış hızında ateş devam eder. Kendi doğuş alanınıza geri geldiğinizde sağ alttaki mermi sayısına dokunun veya B tuşuna basın. Silah değiştirince can ve koruma yenilenmez. Aynı silaha dönünce kalan mühimmat korunur. Sürekli kullan seçeneği maç boyunca geçerlidir. Beş grupta 20 ayrı PNG bulunur. Bazı modeller ortak gövde ve farklı yüzeyler kullanır. Özel grubundaki Havai Fişek darbe anında renkli bir alan etkisi oluşturur.
 
 ## Maç kuralları
 
@@ -62,11 +62,13 @@ Menü müziği ve ortama özgü sesler ilk dokunuşla başlar. Ayarlar ekranınd
 
 ## Bölge 5v5 ve yeni haritalar
 
-Sekiz yeni yerleşim (v25) • Boğaz Yük Vapuru, Sur İkiz Burç, İstasyon Arka Sokak, Abbara Taş Yokuş, Kordon Son Tramvay, Göreme Kızıl Geçit, Uzungöl Dere Yatağı ve Kaleiçi Sarnıç.
+v26 ile eklenen dört özgün harita Ulu Cami • Revak, Safranbolu • Konaklar, Midyat • Beyaz Teras ve Üsküdar • Çınaraltı. Maçtan çıkınca menü tam ekranda kalır. Tam ekrandan çıkmak için menüdeki Tam ekran düğmesini kullanın.
+
+Önceki sekiz yerleşim • Boğaz Yük Vapuru, Sur İkiz Burç, İstasyon Arka Sokak, Abbara Taş Yokuş, Kordon Son Tramvay, Göreme Kızıl Geçit, Uzungöl Dere Yatağı ve Kaleiçi Sarnıç.
 
 A ya da B çemberinde 3 saniye kalarak boş bölgeyi alın. Rakibin sahip olduğu bir bölgeyi önce tarafsız hale getirin. İki takım aynı anda çemberdeyken o bölgenin puanı ve ele geçirme süresi durur. Kontrol ettiğiniz her bölge 3 saniyede 1 takım puanı verir. Elemeler ayrıca sayılır. Bomba modunda maçın sonucunu kurma ve imha görevi belirler.
 
-Güncellenen harita düzenlerini aynı şekilde görebilmek için tüm oyuncular v25 bağlantısını açmalıdır.
+Güncellenen harita düzenlerini aynı şekilde görebilmek için tüm oyuncular v26 bağlantısını açmalıdır.
 
 
 ## Zırhlı Araç Koruma

@@ -59,7 +59,8 @@ function skyRect(img, i) {
   return [(i % 2) * w + 3, Math.floor(i / 2) * h + 3, w - 6, h - 6];
 }
 function city(el, i) {
-  el.style.backgroundImage = "url(manzara/" + i + ".webp)";
+  el.style.backgroundImage =
+    "url(manzara/" + (i >= 8 ? "v26-" : "") + i + ".webp)";
   el.style.backgroundSize = "cover";
   el.style.backgroundPosition = "center";
 }
@@ -96,13 +97,14 @@ if (location.hash.length === 10) {
 }
 sync();
 initProfile();
-function pick(map, pack = Math.floor(wp / 4)) {
+function pick(map, pack = -1) {
   $("backMap").hidden = !map;
   $("gunOptions").hidden = map;
   $("packTabs").hidden = map;
   $("packTabs").replaceChildren();
   if (!map)
-    packs.forEach((name, i) => {
+    ["Tümü", ...packs].forEach((name, index) => {
+      const i = index - 1;
       let b = document.createElement("button");
       b.textContent = name;
       b.classList.toggle("on", pack === i);
@@ -112,12 +114,14 @@ function pick(map, pack = Math.floor(wp / 4)) {
   $("cards").classList.toggle("weapons", !map);
   $("title").innerText = map
     ? "Harita seç"
-    : me?.life > 1
-      ? "Yeniden doğ • Silah seç"
-      : "Silahını seç";
+    : swapping
+      ? "Doğuş bölgesi • Silah değiştir"
+      : me?.life > 1
+        ? "Yeniden doğ • Silah seç"
+        : "Silahını seç";
   $("cards").replaceChildren();
   (map ? maps : guns).forEach((v, i) => {
-    if (!map && Math.floor(i / 4) !== pack) return;
+    if (!map && pack !== -1 && Math.floor(i / 4) !== pack) return;
     let el = document.createElement("button");
     el.innerText = v[0];
     el.className = i === (map ? mi : wp) ? "on" : "";
@@ -136,7 +140,8 @@ function pick(map, pack = Math.floor(wp / 4)) {
       pic.style.backgroundPosition = gunPos(i);
       pic.style.backgroundImage = sheet(i);
       pic.style.filter = finish(i);
-      el.innerText += " • " + v[1] + " mermi";
+      el.innerText += "  ·  " + v[1];
+      el.dataset.gun = i;
       let info = document.createElement("div");
       info.className = "gunInfo";
       info.textContent =
@@ -145,6 +150,10 @@ function pick(map, pack = Math.floor(wp / 4)) {
     }
     el.prepend(pic);
     el.onclick = () => {
+      if (!map && swapping) {
+        changeAtBase(i);
+        return;
+      }
       if (map) {
         mi = i;
         menuAudio.update();
@@ -159,6 +168,9 @@ function pick(map, pack = Math.floor(wp / 4)) {
     $("cards").append(el);
   });
   if (!$("picker").open) panel("picker");
+  $("cards").scrollTop = 0;
+  $("picker").scrollTop = 0;
+  $("keep26").textContent = swapping ? "VAZGEÇ" : "MEVCUTLA BAŞLA";
 }
 $("choose").onclick = () => pick(true);
 
@@ -167,7 +179,7 @@ const shell =
   !document.referrer.startsWith(location.origin + "/")
     ? window
     : window.parent;
-const gameLink = new URL("./?v=25", location.href).href;
+const gameLink = new URL("./?v=26", location.href).href;
 let entering = null;
 async function full() {
   if (entering) return entering;
@@ -258,9 +270,9 @@ async function exit() {
       new Promise((r) => setTimeout(r, 450)),
     ]);
   }
-  await leaveScreen();
-  shell.history.replaceState(null, "", gameLink);
-  shell.location.reload();
+  document.exitPointerLock?.();
+  if (shell.returnToMenu) shell.returnToMenu();
+  else location.replace(gameLink);
 }
 for (let id of ["lobby", "result"]) $(id).oncancel = (e) => e.preventDefault();
 function audio(vol, dur, freq) {
@@ -492,6 +504,7 @@ function spawn(p) {
       p.z = spot.z;
     }
   }
+  p.origin = [p.x, p.z];
   p.a = spawnHeading(p);
   p.goal = null;
   p.flank = null;
@@ -512,6 +525,7 @@ function spawn(p) {
   p.seq = 0;
   p.path = 0;
   if (p === me) {
+    if (swapping) endSwap();
     $("last24").textContent = "";
     stopUse();
     resetGun();
@@ -775,7 +789,7 @@ function frame(t) {
     for (let p of Object.values(team))
       if ((host || p === me) && p.hp && !p.wait) separateEscort(p);
   kick = Math.max(0, kick - 8 * dt);
-  if (me.hp && !paused && !choosing && left > 0) {
+  if (me.hp && !paused && !choosing && !swapping && left > 0) {
     let x = jx + (keys.KeyD || 0) - (keys.KeyA || 0),
       z = jz + (keys.KeyS || 0) - (keys.KeyW || 0),
       speed = zoom ? 2.6 : sprint || keys.ShiftLeft ? 7 : 4.6;
@@ -858,6 +872,8 @@ function hudUpdate() {
     $("guard").textContent = "KORUMA  " + me.immune.toFixed(1) + " sn";
   $("status").style.setProperty("--hp", me.hp + "%");
   $("status").innerText = "✚ " + me.hp;
+  if (swapping && !atBase(me)) endSwap();
+  $("ammo").classList.toggle("base26", atBase(me) && !choosing);
   $("ammo").textContent = ammo + " / " + reserve;
   $("bombCount").textContent = me.frags ?? 3;
   $("fragInfo").textContent = "G · " + (me.frags ?? 3);
@@ -997,6 +1013,7 @@ function stopGame(reason) {
   if (!playing || (choosing && !reason)) return;
   if (reason) {
     $("exit25").close();
+    swapping = false;
     $("picker").close();
 
     choosing = false;
@@ -1055,6 +1072,24 @@ function look(x, y) {
   pitch = Math.max(-1, Math.min(1, pitch - y * s));
 }
 onkeydown = (e) => {
+  if (swapping) {
+    if (e.code === "Escape" || e.code === "KeyB") {
+      e.preventDefault();
+      endSwap();
+    }
+    return;
+  }
+  if (
+    e.code === "KeyB" &&
+    !e.repeat &&
+    playing &&
+    !choosing &&
+    !paused &&
+    $("tac24").hidden
+  ) {
+    openSwap();
+    return;
+  }
   if (playing && !paused && !choosing && e.code === "KeyM" && !e.repeat) {
     toggleTactical();
     return;
@@ -1088,17 +1123,25 @@ onblur = () => {
   keys = {};
   fire = sprint = false;
   jx = jz = 0;
+  if (swapping) endSwap();
   if (playing && !joined) stopGame();
 };
 oncontextmenu = (e) => e.preventDefault();
 onmousemove = (e) => {
-  if (playing && !paused && !choosing && document.pointerLockElement)
+  if (
+    playing &&
+    !paused &&
+    !choosing &&
+    !swapping &&
+    document.pointerLockElement
+  )
     look(e.movementX, e.movementY);
 };
 document.addEventListener("pointerlockchange", () => {
   if (
     $("tac24").hidden &&
     !document.pointerLockElement &&
+    !swapping &&
     playing &&
     !paused &&
     !choosing
@@ -1107,7 +1150,8 @@ document.addEventListener("pointerlockchange", () => {
 });
 let pointers = {};
 onpointerdown = (e) => {
-  if (!playing || paused || choosing) return;
+  if (!playing || paused || choosing || swapping) return;
+  if (e.target === $("ammo")) return;
   if (e.target === $("radar")) return toggleTactical();
   if (!$("tac24").hidden) return;
   let el = e.target,

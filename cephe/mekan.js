@@ -1,4 +1,4 @@
-const interior = (i) => i === 11 || i === 12;
+const interior = () => false;
 const groundTile = (i) => (i === 11 ? 11 : i === 12 ? 13 : i === 15 ? 20 : 21);
 async function venueImages() {
   const img = new Image();
@@ -31,7 +31,7 @@ async function buildVenue(i, tex, box) {
     tex[n + 8] = t;
   }
   const indoor = interior(i),
-    cafe = i === 11,
+    cafe = false,
     park = i === 12;
   const wood = 0x472719,
     gold = 0xcd9946,
@@ -489,7 +489,20 @@ async function buildVenue(i, tex, box) {
           z + d / 2 + 0.025,
           w * 0.9,
           0.48,
-          ["BÜFE","HAN","BAKKAL","BAKIRCI","SİMİT","VADİ","YAYLA","KAHVE"][i],
+          [
+            "BÜFE",
+            "HAN",
+            "BAKKAL",
+            "BAKIRCI",
+            "SİMİT",
+            "VADİ",
+            "YAYLA",
+            "KAHVE",
+            "BAKIRCI",
+            "LOKUM",
+            "TELKÂRİ",
+            "SİMİT",
+          ][i],
           "#294652",
         );
       } else if (type === "revet") {

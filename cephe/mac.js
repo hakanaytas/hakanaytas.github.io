@@ -35,7 +35,7 @@ const soloMode = () => mode === "F",
   deathmatch = () => mode === "F" || mode === "D";
 const enemies = (a, b) => a.id !== b.id && (soloMode() || a.side !== b.side);
 const roomMode = (id) =>
-  version25.includes(id?.[1]) && modes[id[2]]
+  version26.includes(id?.[1]) && modes[id[2]]
     ? id[2]
     : id?.startsWith("B")
       ? "B"
@@ -100,8 +100,8 @@ function chooseEquipment(first) {
   if (first) {
     hasAgent = true;
     wp = 0;
-    deploy();
-  } else pick(false);
+  }
+  pick(false);
 }
 function releasePlayer(p, w, j) {
   p.w = w;
@@ -112,6 +112,7 @@ function releasePlayer(p, w, j) {
   p.seq = 0;
 }
 function deploy() {
+  ammoBank.clear();
   autoWeapon = $("keepGun").checked;
   releasePlayer(me, wp, agentId);
   resetGun();
@@ -257,3 +258,72 @@ function botAI(p, dt) {
   p.cd = Math.max(p.cd, [0.32, 0.21, 0.148][skill]);
   if (!--p.burst) p.cd += [0.57, 0.36, 0.23][skill] + Math.random() * 0.18;
 }
+
+// A change of loadout during a life never grants another spawn shield or fresh ammo.
+let swapping = false;
+const ammoBank = new Map();
+function atBase(p) {
+  if (!p?.hp || p.wait || !p.life || !playing || ending) return false;
+  const nearby = (v) => dist(v, p) <= 4.8 && clear(p, v, 0.32);
+  if (p.origin && nearby({ x: p.origin[0], z: p.origin[1] })) return true;
+  return !soloMode() && entryPoints(p.side).some(nearby);
+}
+function openSwap() {
+  if (!atBase(me)) {
+    message("Silah değiştirmek için doğuş bölgene dön");
+    return;
+  }
+  if (actionTime > 0 || loading > 0 || usingSite()) {
+    message("Önce işlemi tamamla");
+    return;
+  }
+  swapping = true;
+  fire = sprint = zoom = false;
+  tapUntil = jx = jz = 0;
+  keys = {};
+  pointers = {};
+  stopUse();
+  $("pad").firstElementChild.style.transform = "none";
+  $("scope").classList.remove("on");
+  document.exitPointerLock?.();
+  pick(false);
+}
+function endSwap() {
+  swapping = false;
+  $("picker").close();
+  $("keepGun").checked = autoWeapon;
+}
+function keepCurrent() {
+  if (swapping) return endSwap();
+  $("picker").close();
+  deploy();
+}
+function changeAtBase(i) {
+  if (!atBase(me) || !guns[i]) return endSwap();
+  autoWeapon = $("keepGun").checked;
+  if (i !== wp) {
+    ammoBank.set(wp, [ammo, reserve]);
+    const counter = serial;
+    wp = me.w = i;
+    resetGun();
+    serial = counter;
+    if (ammoBank.has(i)) [ammo, reserve] = ammoBank.get(i);
+    me.cd = Math.max(me.cd, 0.28);
+    if (joined) network(performance.now() + 90);
+  }
+  endSwap();
+  message(guns[i][0] + " • Hazır");
+}
+$("picker").addEventListener("cancel", (e) => {
+  if (swapping) {
+    e.preventDefault();
+    endSwap();
+  }
+});
+$("ammo").onkeydown = (e) => {
+  if (e.key === "Enter" && !paused && !choosing && !swapping) openSwap();
+};
+$("ammo").onclick = () => {
+  if (playing && !paused && !choosing && !swapping && $("tac24").hidden)
+    openSwap();
+};

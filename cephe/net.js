@@ -29,9 +29,9 @@ let room,
   lastPacket = 0,
   config;
 let ownerId;
-const version25 = "EFGH";
-const mapFrom = (id, k) => k + 4 * (version25.indexOf(id[1]) % 2);
-const botRoom = (id) => version25.indexOf(id[1]) >= 2;
+const version26 = "JKMNPQ";
+const mapFrom = (id, k) => k + 4 * (version26.indexOf(id[1]) % 3);
+const botRoom = (id) => version26.indexOf(id[1]) >= 3;
 function miniRooms() {
   if (listRef21 || playing || joined) return;
   db.ref(".info/serverTimeOffset")
@@ -48,7 +48,7 @@ function miniRooms() {
         const rows = Object.entries(snap.val() || {})
           .filter(
             ([id, v]) =>
-              version25.includes(id[1]) &&
+              version26.includes(id[1]) &&
               Number.isInteger(v.m) &&
               v.m >= 0 &&
               v.m < 4 &&
@@ -198,7 +198,7 @@ async function browse() {
           let rows = Object.entries(snap.val() || {})
             .filter(
               ([id, v]) =>
-                version25.includes(id[1]) &&
+                version26.includes(id[1]) &&
                 Number.isInteger(v.m) &&
                 v.m >= 0 &&
                 v.m < 4 &&
@@ -318,7 +318,7 @@ async function connect() {
   host = !$("code").value.trim();
   let id = host
     ? (config.site ? "B" : "T") +
-      version25[Math.floor(mi / 4) + ($("addBots").checked ? 2 : 0)] +
+      version26[Math.floor(mi / 4) + ($("addBots").checked ? 3 : 0)] +
       mode +
       Array.from(
         crypto.getRandomValues(new Uint8Array(6)),
@@ -326,7 +326,7 @@ async function connect() {
       ).join("")
     : $("code").value.trim().toUpperCase();
   if (!/^[A-Z0-9]{9}$/.test(id)) throw Error("9 karakterli oda kodunu gir.");
-  if (!version25.includes(id[1]))
+  if (!version26.includes(id[1]))
     throw Error("Oda sürümü farklı. Yeni bir oda kurun.");
   uid = await login();
   room = db.ref("rooms/" + id);
@@ -474,6 +474,7 @@ async function connect() {
         else {
           stopUse();
           resetGun();
+          if (swapping) endSwap();
           if (old.life > 0) rearm();
         }
         if (me.hp < old.hp) hurt(me.hitDir);
@@ -503,6 +504,10 @@ function network(t) {
       if (p.wait) {
         if (!Number.isInteger(v.j) || !agents[v.j] || !guns[v.w]) continue;
         releasePlayer(p, v.w, v.j);
+      }
+      if (p.w !== v.w && Number.isInteger(v.w) && guns[v.w] && atBase(p)) {
+        p.w = v.w;
+        p.cd = Math.max(p.cd, 0.28);
       }
       if (free(v.x, v.z) && clear(p, v, 0.32)) {
         p.x = v.x;
@@ -554,6 +559,7 @@ function network(t) {
         agent,
         stock,
         frags,
+        origin: team[id].origin,
         hitDir: team[id].hitDir,
         assist: team[id].row.assist,
         heads: team[id].row.heads,

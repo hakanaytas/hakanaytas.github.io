@@ -8,6 +8,10 @@ const places = [
   "NEVŞEHİR",
   "TRABZON",
   "ANTALYA",
+  "DİYARBAKIR",
+  "KARABÜK",
+  "MARDİN",
+  "İSTANBUL",
 ];
 const poses = new Map();
 function pose(p, t) {

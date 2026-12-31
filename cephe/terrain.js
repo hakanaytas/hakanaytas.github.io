@@ -47,6 +47,14 @@ const entryPoints = (side) => squads[side || 0],
 function elevation(x, z) {
   const ridge = (u, c, w) => smooth(1 - Math.abs(u - c) / w);
   switch (mi) {
+    case 8:
+      return 0.4 * ridge(z, 0, 21);
+    case 9:
+      return 2.6 * smooth((z + 20) / 40) + 1.2 * ridge(x, 15, 13);
+    case 10:
+      return 2.9 * smooth((x + 6) / 13) + 0.6 * ridge(z, -20, 14);
+    case 11:
+      return 1.5 * smooth((z + 22) / 44);
     case 0:
       return 0;
     case 1:
@@ -159,7 +167,7 @@ function addTerrain(tex, box, i) {
         tex[
           interior(i) || i >= 15
             ? groundTile(i)
-            : [0, 21, 0, 21, 21, 20, 20, 21, 20, 21, 21, 0, 0, 20, 21][i]
+            : [0, 21, 0, 21, 21, 20, 20, 21, 21, 21, 20, 21, 0, 20, 21][i]
         ].clone();
     map.repeat.set(w / 3.5, d / 3.5);
     map.needsUpdate = true;

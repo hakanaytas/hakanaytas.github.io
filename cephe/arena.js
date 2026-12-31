@@ -5,7 +5,13 @@ const T = THREE,
   cos = Math.cos,
   dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const maps = [
-  ["Boğaz • Yük Vapuru", "#a6dafa", "#ffac69", "İskele güverte", "Sancak güverte"],
+  [
+    "Boğaz • Yük Vapuru",
+    "#a6dafa",
+    "#ffac69",
+    "İskele güverte",
+    "Sancak güverte",
+  ],
   ["Sur • İkiz Burç", "#b1d2e4", "#d99652", "Burç", "Çarşı"],
   ["İstasyon • Arka Sokak", "#99d6ff", "#dcaa7e", "Avlu", "Minibüs"],
   ["Abbara • Taş Yokuş", "#f9bea1", "#f58c47", "Abbara", "Seyir terası"],
@@ -13,6 +19,10 @@ const maps = [
   ["Göreme • Kızıl Geçit", "#ffd6ba", "#ffa65b", "Kaya avlusu", "Balon vadisi"],
   ["Uzungöl • Dere Yatağı", "#b8d7dd", "#a1b283", "Yayla", "Dere köprüsü"],
   ["Kaleiçi • Sarnıç", "#96d5ed", "#df9860", "Yat limanı", "Sarnıç"],
+  ["Ulu Cami • Revak", "#a3cde2", "#f5b269", "Han Kapısı", "Şadırvan"],
+  ["Safranbolu • Konaklar", "#afd1ef", "#df9a67", "Taş Han", "Arasta"],
+  ["Midyat • Beyaz Teras", "#c3e1f7", "#fad48a", "Kemer", "Seyirlik"],
+  ["Üsküdar • Çınaraltı", "#9ed9ff", "#ddad84", "Çeşme", "Çarşı"],
 ];
 let blocks,
   scene,
@@ -182,6 +192,7 @@ async function setup(i, w) {
     );
   }
   await buildVenue(i, tex, box);
+  if (i >= 8) district26(i, box);
   if (i === 2) await districtArt(tex, box, i);
   addTerrain(tex, box, i);
   box(
