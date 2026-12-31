@@ -1,5 +1,5 @@
 // Every row defines a visual theme, player clusters, sites and a flanking waypoint.
-const theme = (i) => [0, 1, 2, 3, 4, 5, 6, 7, 6, 0, 0, 1, 4, 5, 1][i];
+const theme = (i) => [0, 1, 2, 3, 4, 5, 6, 7, 6, 0, 0, 1, 4, 5, 1, 5, 6, 1][i];
 for (const [city, title, sky, tint, A, B, sp, op, a, b, flank] of [
   [
     "ÇANAKKALE",
@@ -206,60 +206,6 @@ function newPlan(i, block) {
         [5, 6],
       ]);
       break;
-    case 11:
-      rows(
-        [
-          [-19, -10, 18, 2, 5],
-          [19, 10, 18, 2, 5],
-          [-7, -16, 2, 14, 5],
-          [7, 16, 2, 14, 5],
-          [14, -17, 2, 14, 5],
-          [-14, 17, 2, 14, 5],
-          [0, 0, 7, 6, 4],
-          [-21, 1, 11, 3, 4],
-          [21, -1, 11, 3, 4],
-        ],
-        0,
-        "lounge",
-      );
-      rows(
-        [
-          [-8, 5, 5, 2, 2],
-          [8, -5, 5, 2, 2],
-          [0, 15, 5, 3, 2],
-          [0, -15, 5, 3, 2],
-          [-23, 16, 4, 3, 2],
-          [23, -16, 4, 3, 2],
-          [-11, -4, 3, 3, 2],
-          [11, 4, 3, 3, 2],
-        ],
-        0,
-        "table",
-      );
-      break;
-    case 12:
-      for (let x of [-15, -6, 6, 15])
-        for (let z of [-17, -7, 7, 17])
-          block(x, z, 1.3, 1.3, 5, 0, { type: "column" });
-      for (let x of [-20, -10, 0, 10, 20])
-        for (let s of [-1, 1]) {
-          const z = s * (x === 0 ? 14 : x === 10 || x === -10 ? 10 : 6);
-          block(x, z, 2.2, 4.5, 1.75, 2, {
-            car: 1 + (Math.abs(x / 10 + s) % 4),
-          });
-        }
-      rows(
-        [
-          [0, 0, 9, 3, 5],
-          [-20, 16, 10, 2, 5],
-          [20, -16, 10, 2, 5],
-          [-12, -2, 5, 2, 4],
-          [12, 2, 5, 2, 4],
-        ],
-        0,
-        "column",
-      );
-      break;
     case 13:
       homes([
         [-16, 12, 15, 6, 5],
@@ -378,28 +324,6 @@ function landmarks(i, box) {
       }
     }
   }
-  if (i === 11 || i === 12) {
-    let cafe = i === 11;
-    const roof = new T.Mesh(
-      new T.BoxGeometry(60, 0.4, 52),
-      new T.MeshBasicMaterial({ color: cafe ? 0x442222 : 0x41464a }),
-    );
-    roof.position.y = 5.1;
-    roof.name = "ceiling";
-    scene.add(roof);
-    for (let x = -25; x <= 25; x += 10)
-      for (let z = -20; z <= 20; z += 10) {
-        box(x, 4.72, z, 9.96, 0.28, 0.38, cafe ? 0x622c16 : 0x55585b);
-        box(x, 4.51, z, cafe ? 0.12 : 3.6, 0.1, 0.25, cafe ? brass : 0xe8ffff);
-        if (cafe) {
-          box(x, 4.2, z, 0.045, 0.94, 0.045, brass);
-          cyl(x, 3.7, z, 0.27, 0.39, 0.53, 0xffb447, 8);
-          cyl(x, 3.31, z, 0.39, 0.04, 0.28, brass, 8);
-        } else
-          for (let s of [-1, 1])
-            box(x + s * 2.4, 0.024, z, 0.085, 0.03, 5.3, 0xffe598);
-      }
-  }
   for (let b of blocks) {
     const { x, z, w, d, h, type, car } = b,
       y = groundAt(b);
@@ -501,50 +425,6 @@ function landmarks(i, box) {
           );
         }
       }
-    }
-    if (type === "table") {
-      box(x, 1, z, w, 2, d, 0x6f291d);
-      box(x, 2, z, w + 0.08, 0.12, d + 0.08, brass);
-      cyl(x, 2.3, z, 0.12, 0.32, 0.51, 0x167876);
-      cyl(x, 2.82, z, 0.055, 0.08, 0.68, brass);
-      cyl(x, 3.16, z, 0.22, 0.12, 0.13, brass);
-      const hose = new T.CatmullRomCurve3([
-        new T.Vector3(x, 2.7, z),
-        new T.Vector3(x + 0.6, 2.92, z),
-        new T.Vector3(x + 0.83, 2.14, z + 0.28),
-      ]);
-      scene.add(
-        new T.Mesh(
-          new T.TubeGeometry(hose, 14, 0.047, 6),
-          new T.MeshBasicMaterial({ color: 0x2e1f14 }),
-        ),
-      );
-    }
-    if (
-      type === "lounge" ||
-      type === "column" ||
-      ([11, 12].includes(i) && !type && !car)
-    ) {
-      box(
-        x,
-        h / 2,
-        z,
-        w + 0.06,
-        h,
-        d + 0.06,
-        i === 11 ? 0x732524 : 0x767f82,
-        1,
-      );
-      for (let t of [0.42, 1.47, 3.55])
-        box(
-          x,
-          t,
-          z,
-          w + 0.11,
-          0.21,
-          d + 0.11,
-          i === 11 ? brass : t > 3 ? 0x22758c : 0xf5b620,
-        );
     }
     if (car) {
       box(

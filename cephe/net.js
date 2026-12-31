@@ -29,9 +29,9 @@ let room,
   lastPacket = 0,
   config;
 let ownerId;
-const version22 = "JKLMNPQR";
-const mapFrom = (id, k) => k + 4 * (version22.indexOf(id[1]) % 4);
-const botRoom = (id) => version22.indexOf(id[1]) >= 4;
+const version23 = "STUVWXYZ23";
+const mapFrom = (id, k) => k + 4 * (version23.indexOf(id[1]) % 5);
+const botRoom = (id) => version23.indexOf(id[1]) >= 5;
 function miniRooms() {
   if (listRef21 || playing || joined) return;
   db.ref(".info/serverTimeOffset")
@@ -48,7 +48,7 @@ function miniRooms() {
         const rows = Object.entries(snap.val() || {})
           .filter(
             ([id, v]) =>
-              version22.includes(id[1]) &&
+              version23.includes(id[1]) &&
               Number.isInteger(v.m) &&
               v.m >= 0 &&
               v.m < 4 &&
@@ -198,7 +198,7 @@ async function browse() {
           let rows = Object.entries(snap.val() || {})
             .filter(
               ([id, v]) =>
-                version22.includes(id[1]) &&
+                version23.includes(id[1]) &&
                 Number.isInteger(v.m) &&
                 v.m >= 0 &&
                 v.m < 4 &&
@@ -318,7 +318,7 @@ async function connect() {
   host = !$("code").value.trim();
   let id = host
     ? (config.site ? "B" : "T") +
-      version22[Math.floor(mi / 4) + ($("addBots").checked ? 4 : 0)] +
+      version23[Math.floor(mi / 4) + ($("addBots").checked ? 5 : 0)] +
       mode +
       Array.from(
         crypto.getRandomValues(new Uint8Array(6)),
@@ -326,7 +326,7 @@ async function connect() {
       ).join("")
     : $("code").value.trim().toUpperCase();
   if (!/^[A-Z0-9]{9}$/.test(id)) throw Error("9 karakterli oda kodunu gir.");
-  if (!version22.includes(id[1]))
+  if (!version23.includes(id[1]))
     throw Error("Oda sürümü farklı. Yeni bir oda kurun.");
   uid = await login();
   room = db.ref("rooms/" + id);

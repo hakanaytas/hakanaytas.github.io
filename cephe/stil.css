@@ -2493,7 +2493,7 @@ h1 {
 #modeCards button[data-mode="V"] {
   background:
     linear-gradient(100deg, #041320eb, #06131d95),
-    url(manzara/15.webp) center/cover;
+    url(manzara/devriye.webp) center/cover;
 }
 #modeCards button.on {
   box-shadow: inset 0 0 0 1px #ffba44;

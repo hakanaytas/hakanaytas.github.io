@@ -2,9 +2,9 @@
 
 **Baskın basanındır.**
 
-Hakan Aytaş • [Oyna](https://hakanaytas.github.io/cephe/?v=22)
+Hakan Aytaş • [Oyna](https://hakanaytas.github.io/cephe/?v=23)
 
-Tarayıcı tabanlı, 5’e 5 takım FPS oyunu. Klasörü bir HTTP sunucusuyla açın. WebGL bulunmadığında oyun otomatik olarak Canvas moduna geçer. 15 arena, beş grupta 20 silah ve üç bot zorluğu bulunur. Bölge maçında süre bittiğinde en çok takım puanı kazanan taraf galip gelir. Puanlar eşitse maç berabere biter. Dost ateşi kapalıdır.
+Tarayıcı tabanlı, 5’e 5 takım FPS oyunu. Klasörü bir HTTP sunucusuyla açın. WebGL bulunmadığında oyun otomatik olarak Canvas moduna geçer. 18 arena, beş grupta 20 silah ve üç bot zorluğu bulunur. Bölge maçında süre bittiğinde en çok takım puanı kazanan taraf galip gelir. Puanlar eşitse maç berabere biter. Dost ateşi kapalıdır.
 
 **Telefon** — Solda hareket edin, sağda sürükleyerek bakın. Büyük daire ateş eder, hedef simgesi yakınlaştırır, dairesel ok şarjör değiştirir. İlk dokunuşta tam ekran ve yatay kilit istenir. Yatay kilit desteklenmezse oyun dik ekranda yana döner.
 
@@ -64,9 +64,9 @@ Menü müziği ve ortama özgü sesler ilk dokunuşla başlar. Ayarlar ekranınd
 
 Boğaz’da feribotun yan güverteleri ve kapalı salon, İstasyon’da dar sokaklar, Sur’da iki avlu bulunur. Diğer beş harita Taş Teras, Kordon, Kapadokya, Uzungöl ve Kaleiçi. Bölge maçında üst skor takım elemelerini sayar. Bölge modunda maç sonucunu görev satırında ayrı gösterilen bölge puanları belirler.
 
-A ya da B çemberinde 3 saniye kalarak boş bölgeyi alın. Rakibin sahip olduğu bir bölgeyi önce tarafsız hale getirin. İki takım aynı anda çemberdeyken o bölgenin puanı ve ele geçirme süresi durur. Kontrol ettiğiniz her bölge 3 saniyede 1 takım puanı verir. Her eleme de 1 takım puanı kazandırır. Bomba modunda maçın sonucunu kurma ve imha görevi belirler.
+A ya da B çemberinde 3 saniye kalarak boş bölgeyi alın. Rakibin sahip olduğu bir bölgeyi önce tarafsız hale getirin. İki takım aynı anda çemberdeyken o bölgenin puanı ve ele geçirme süresi durur. Kontrol ettiğiniz her bölge 3 saniyede 1 takım puanı verir. Elemeler ayrıca sayılır. Bomba modunda maçın sonucunu kurma ve imha görevi belirler.
 
-Güncellenen harita düzenlerini aynı şekilde görebilmek için tüm oyuncular v22 bağlantısını açmalıdır.
+Güncellenen harita düzenlerini aynı şekilde görebilmek için tüm oyuncular v23 bağlantısını açmalıdır.
 
 
 ## Zırhlı Araç Koruma ve yedi yeni arena
@@ -74,3 +74,9 @@ Güncellenen harita düzenlerini aynı şekilde görebilmek için tüm oyuncular
 AKIN, araçla görüş hattını koruyarak 5 metre içinde hareket eder. Üç kişiye kadar eskort sayısı arttıkça araç hızlanır. KALE 3,6 metreye yaklaştığında ilerleme durur. Araç 1,5 saniye eskortsuz kaldığında aynı güzergâhtan geri çekilir. AKIN döndüğünde geri hareket kesilir. AKIN aracı hedefe ulaştırırsa kazanır. Süre biterse KALE kazanır. Sarı rota, yükleme ekranında ve radarda görünür.
 
 Çanakkale Mevzisi, Galata Kulesi, Kız Kulesi, Nargile Kafe, AVM Otoparkı, Hudut Karakolu ve On Gözlü Köprü özgün oyun düzenleridir. Kapaklar temsili, kuş bakışı ön izlemeler sahneden üretilmiştir.
+
+## v23 • Mekân ve başlangıç kontrolleri
+
+Ahlat Mezarlığı, Yeşil Cami Bahçesi ve Ulu Cami Avlusu, mimari özelliklerden esinlenen kurgusal düzenlerdir. Nargile Kafe ve AVM Otoparkı yeniden tasarlandı. Diğer haritalarda girişlere farklı siperler eklendi. İlk yedi doğuş noktası başına rakip görünürlüğü, görüş yönü ve yürüyüş bağlantıları sınanır. Takımın ilk çıkışları tutulduğunda yeniden doğma sistemi yakınlarda korunaklı bir yer arar.
+
+Otomatik kontrol için yeni bir oyun sayfasında oyun çerçevesinin Playwright evaluate işlevine tests/maps.js içeriğini verin. Test maç durumunu değiştirdiğinden test sayfasını sonrasında kapatın. Her satırdaki dört mesafe iki takımın ana başlangıcından A ve B noktalarına en kısa yürüyüş mesafeleridir. Son sütun ekiplerin kendilerine en yakın hedefe 4,6 m/sn ile engelsiz yürüyüş süreleri arasındaki farktır. Test ilk yolun başlangıçtan 7 metreyi geçtiği noktanın 2 metre yakınındaki düğümleri kaldırıp alternatif bağlantıyı kontrol eder. Bu ölçüm canlı maçlarda takım dengesi garantisi vermez.

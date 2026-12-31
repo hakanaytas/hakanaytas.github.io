@@ -235,7 +235,7 @@ function briefing(side) {
     $("briefWay").textContent =
       "3 sn kurulum   /   35 sn geri sayım   /   5 sn imha";
   aerial.onload = () => tacticalPreview(side);
-  aerial.src = "rota20-" + mi + ".webp?v=22";
+  aerial.src = "rota23-" + mi + ".webp?v=23";
   if (mode !== "V" && !deathmatch() && !freeBomb()) {
     $("briefWay").textContent = sites
       .filter((s) => mode !== "B" || s.name === config.site)
@@ -582,7 +582,7 @@ function spawnHeading(p) {
       if (!clear(p, { x: p.x - sin(a) * reach, z: p.z - cos(a) * reach }, 0.36))
         break;
     const score =
-      Math.min(4, reach) + 2.3 * cos(a - aim) - (reach < 2.5 ? 6 : 0);
+      Math.min(5.5, reach) + 2.6 * cos(a - aim) - (reach < 3.5 ? 8 : 0);
     if (score > best) {
       best = score;
       yaw = a;

@@ -86,9 +86,11 @@ async function setup(i, w) {
   render.shadowMap.autoUpdate = false;
   render.shadowMap.needsUpdate = true;
   let [atlas, homes, panorama] = await Promise.all(
-    ["zemin18.webp", "cephe17.webp", "ufuk17.webp"].map((url) =>
-      new T.TextureLoader().loadAsync(url),
-    ),
+    [
+      "zemin18.webp",
+      "cephe17.webp",
+      i >= 15 || i === 13 ? "ufuk23.webp" : "ufuk17.webp",
+    ].map((url) => new T.TextureLoader().loadAsync(url)),
   );
   let strip = document.createElement("canvas");
   strip.width = 884;
@@ -179,6 +181,7 @@ async function setup(i, w) {
       new T.Matrix4().makeScale(w, h, d).setPosition(x, y, z),
     );
   }
+  await buildVenue(i, tex, box);
   if (i === 2) await districtArt(tex, box, i);
   addTerrain(tex, box, i);
   box(
@@ -193,9 +196,9 @@ async function setup(i, w) {
     20,
     20,
   );
-  if (i >= 8) landmarks(i, box);
+  if (i >= 8 && i < 15 && !interior(i)) landmarks(i, box);
   else if (i === 0) ferry(box);
-  else scenery(i, box);
+  else if (i < 8) scenery(i, box);
   const tileRoof = await new T.TextureLoader().loadAsync("kiremit18.webp");
   tileRoof.colorSpace = T.SRGBColorSpace;
   tileRoof.wrapS = tileRoof.wrapT = T.RepeatWrapping;
@@ -326,13 +329,64 @@ async function setupCanvas(index) {
   };
   onresize();
   let [tex, homes, pano] = await Promise.all(
-    ["zemin18.webp", "cephe17.webp", "ufuk17.webp"].map(async (src) => {
+    [
+      "zemin18.webp",
+      "cephe17.webp",
+      index >= 15 || index === 13 ? "ufuk23.webp" : "ufuk17.webp",
+    ].map(async (src) => {
       let img = new Image();
       img.src = src;
       await img.decode();
       return img;
     }),
   );
+  const detail = await venueImages();
+  // Floor casting for devices without WebGL. Sample a half-resolution buffer.
+  const floorTex =
+    detail[
+      (interior(index) || index >= 15
+        ? groundTile(index)
+        : [5, 6, 8, 13].includes(index)
+          ? 20
+          : 21) - 8
+    ];
+  const pixels = new Uint32Array(
+    floorTex.getContext("2d").getImageData(0, 0, 300, 300).data.buffer,
+  );
+  const floor = document.createElement("canvas");
+  floor.width = 400;
+  floor.height = 225;
+  const fg = floor.getContext("2d"),
+    bitmap = fg.createImageData(400, 225),
+    colors23 = new Uint32Array(bitmap.data.buffer);
+  function floorCast(w, h, f, mid, S, C) {
+    const start = Math.max(0, Math.floor((225 * (mid + f * 0.03)) / h));
+    if (start >= 225) return;
+    for (let row = start; row < 225; row++) {
+      const d = (1.52 * f) / Math.max(0.1, ((row + 0.5) * h) / 225 - mid),
+        step = (d * w) / (400 * f),
+        k = 300 / 3.5;
+      let x = (me.x - S * d - C * step * 200) * k + 90000,
+        z = (me.z - C * d + S * step * 200) * k + 90000;
+      for (let u = 0; u < 400; u++, x += C * step * k, z -= S * step * k)
+        colors23[row * 400 + u] =
+          pixels[((z | 0) % 300) * 300 + ((x | 0) % 300)];
+    }
+    fg.putImageData(bitmap, 0, 0, 0, start, 400, 225 - start);
+    g.globalAlpha = 0.68;
+    g.drawImage(
+      floor,
+      0,
+      start,
+      400,
+      225 - start,
+      0,
+      (start * h) / 225,
+      w,
+      ((225 - start) * h) / 225,
+    );
+    g.globalAlpha = 1;
+  }
   const tiles = index === 2 ? await neighborhoodTiles() : null;
 
   let [, sky, tint] = maps[index],
@@ -448,8 +502,15 @@ async function setupCanvas(index) {
       fade.addColorStop(1, sky + "00");
       g.fillStyle = fade;
       g.fillRect(0, 0, W, Math.max(0, top + 0.22 * sh));
+      if (interior(index)) {
+        g.fillStyle = index === 11 ? "#391e15" : "#364149";
+        g.fillRect(0, 0, W, Math.max(0, mid));
+      }
       let ground = g.createLinearGradient(0, mid, 0, mid + H * 0.65);
-      ground.addColorStop(0, "#b3aa97");
+      ground.addColorStop(
+        0,
+        interior(index) ? (index === 11 ? "#9e573e" : "#606875") : "#b3aa97",
+      );
       ground.addColorStop(1, index === 2 ? "#dae1ed" : "#493f36");
       g.fillStyle = ground;
       g.fillRect(0, mid, W, H * 4);
@@ -457,6 +518,7 @@ async function setupCanvas(index) {
         g.fillStyle = "#0002";
         g.fillRect(0, mid + (1.52 * f) / k, W, 1);
       }
+      if (index !== 0) floorCast(W, H, f, mid, S, C);
       const stride = 2;
       for (let u = 0; u < W; u += stride) {
         let t = (u - W / 2) / f,
@@ -486,7 +548,21 @@ async function setupCanvas(index) {
           y = mid + ((1.52 + groundAt(me) - groundAt(obj) - h) * f) / best;
         let a = side ? (me.z + best * dz - z) / d : (me.x + best * dx - x) / w;
         let sx = (a + 0.5) * (crate ? 1 : Math.ceil((side ? d : w) / 4));
-        if (obj.car) {
+        if (obj.skin != null) {
+          const img = detail[obj.skin - 8],
+            r = (a + 0.5) * Math.max(1, Math.round((side ? d : w) / 3.5));
+          g.drawImage(
+            img,
+            Math.min(img.width - 2, (r % 1) * img.width),
+            0,
+            2,
+            img.height,
+            u,
+            y,
+            stride,
+            height,
+          );
+        } else if (obj.car) {
           let u0 = a + 0.5;
           let front = side === !!obj.cross;
           let van = obj.car === 2;

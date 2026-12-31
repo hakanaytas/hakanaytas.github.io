@@ -50,6 +50,9 @@ function panel(id) {
   $(id).showModal();
 }
 function skyRect(img, i) {
+  if (i === 13) i = 15;
+  if (i >= 15)
+    return [0, ((i - 15) * img.height) / 3 + 4, img.width, img.height / 3 - 8];
   i = theme(i);
   const w = img.width / 2,
     h = img.height / 4;
@@ -159,7 +162,7 @@ const shell =
   !document.referrer.startsWith(location.origin + "/")
     ? window
     : window.parent;
-const gameLink = new URL("./?v=22", location.href).href;
+const gameLink = new URL("./?v=23", location.href).href;
 let entering = null;
 async function full() {
   if (entering) return entering;
@@ -423,6 +426,25 @@ function spawn(p) {
   let base = entryPoints(p.side);
   if (soloMode())
     base = grid.filter((v) => Math.abs(v.x) > 20 || Math.abs(v.z) >= 13);
+  // If the original pocket is occupied, try a covered secondary exit on our half.
+  if (!soloMode() && p.life > 0) {
+    const threats = Object.values(team).filter(
+      (q) => q !== p && q.hp && !q.wait && enemies(p, q),
+    );
+    if (
+      threats.length &&
+      base.every((v) => threats.some((q) => dist(v, q) < 7 || clear(v, q)))
+    ) {
+      const reserve = grid.filter(
+        (v) =>
+          v.edges.length >= 5 &&
+          dist(v, baseAt(p.side)) < 14 &&
+          sites.every((s) => dist(v, s) > 8) &&
+          threats.every((q) => dist(v, q) > 7 && !clear(v, q)),
+      );
+      if (reserve.length) base = reserve;
+    }
+  }
   let best = -Infinity;
   const offset = Math.floor(Math.random() * base.length);
   for (let j = 0; j < (soloMode() ? 42 : base.length); j++) {
@@ -440,11 +462,11 @@ function spawn(p) {
         (k) => enemies(p, k) && k.hp && !k.wait && clear(spot, k),
       )
     )
-      d -= 16;
+      d -= 85;
     if (
       Object.values(team).some((k) => k !== p && k.hp && dist(spot, k) < 0.75)
     )
-      d -= 40;
+      d -= 300;
     if (mode === "V") {
       const r = dist(spot, convoy);
       if (r < 2.75) d -= 100;
@@ -489,16 +511,7 @@ function spawn(p) {
     rearm();
   }
 }
-async function begin(ids) {
-  started = true;
-  const mySide = online
-    ? (ids[uid] ?? null)
-    : mode === "V"
-      ? $("escortSide").selectedIndex
-      : config.site
-        ? $("role").selectedIndex
-        : 0;
-  const since = performance.now();
+function prepareMap() {
   blocks = plan(mi);
   grid = [];
 
@@ -512,6 +525,18 @@ async function begin(ids) {
   distanceFields.clear();
   organize();
   if (mode === "V") planConvoy();
+}
+async function begin(ids) {
+  started = true;
+  const mySide = online
+    ? (ids[uid] ?? null)
+    : mode === "V"
+      ? $("escortSide").selectedIndex
+      : config.site
+        ? $("role").selectedIndex
+        : 0;
+  const since = performance.now();
+  prepareMap();
   briefing(mySide);
   try {
     await new Promise((r) =>

@@ -80,14 +80,25 @@ function organize() {
   if (!costs.has(grid.find((v) => dist(v, sites[1]) < 0.01)))
     throw Error("Bağlantısız hedef");
   grid = grid.filter((v) => costs.has(v));
-  squads = layouts[mi].slice(0, 2).map((p) => {
+  squads = layouts[mi].slice(0, 2).map((p, side) => {
     const a = point(p),
       pool = grid
-        .filter((v) => v.edges.length >= 4 && dist(v, a) < 9)
+        .filter(
+          (v) =>
+            v.edges.length >= 5 &&
+            dist(v, a) < 9 &&
+            sites.every((s) => dist(s, v) > 8) &&
+            !clear(v, point(layouts[mi][1 - side])),
+        )
         .sort((u, v) => dist(u, a) - dist(v, a));
     let picks = [];
     for (const v of pool)
       if (picks.every((q) => dist(q, v) > 2.1)) picks.push({ x: v.x, z: v.z });
+    if (picks.length < 7)
+      for (let v of grid
+        .filter((v) => dist(v, a) < 10 && v.edges.length >= 4)
+        .sort((u, v) => dist(u, a) - dist(v, a)))
+        if (picks.every((q) => dist(q, v) > 2.1)) picks.push(v);
     return picks.slice(0, 7);
   });
 }
@@ -96,6 +107,12 @@ const entryPoints = (side) => squads[side || 0],
 function elevation(x, z) {
   const ridge = (u, c, w) => smooth(1 - Math.abs(u - c) / w);
   switch (mi) {
+    case 15:
+      return 2.9 * smooth((z + 20) / 40) + 0.7 * ridge(x, -14, 11);
+    case 16:
+      return 1.25 * smooth((x + 9) / 18);
+    case 17:
+      return 0;
     case 8:
       return 1.9 * ridge(z, -10, 18) + 1.1 * ridge(x, 19, 10);
     case 9:
@@ -178,9 +195,14 @@ function plan(i) {
     charge: 0,
     name,
   }));
+  if (interior(i) || i >= 15) {
+    bridges = [];
+    venueLayout(i, block);
+    return a;
+  }
   if (i >= 8) {
     newPlan(i, block);
-    return a;
+    return dressPlan(i, a);
   }
   if (i === 0) {
     floorZones = [[0, 0, 26, 52]];
@@ -199,7 +221,7 @@ function plan(i) {
       [-8, -19],
       [8, 19],
     ]);
-    return a;
+    return dressPlan(i, a);
   }
   for (const s of [-1, 1]) {
     block(30 * s, 0, 1, 52, i === 1 ? 5 : 2.2, 0);
@@ -397,7 +419,7 @@ function plan(i) {
         v = z + end * (d / 2 - 0.28);
       feature(u, v, 0.42, 0.42, bridges[0].y - elevation(u, v), "pillar");
     }
-  return a;
+  return dressPlan(i, a);
 }
 function under(x, z) {
   return bridges.find(
@@ -413,7 +435,7 @@ function addTerrain(tex, box, i) {
       v.setY(k, elevation(x + v.getX(k), z + v.getZ(k)));
     mesh.computeVertexNormals();
     let map = tex[0].clone();
-    if (!i || i === 12) {
+    if (!i) {
       const panel = document.createElement("canvas");
       panel.width = panel.height = 512;
       const g = panel.getContext("2d");
@@ -434,6 +456,13 @@ function addTerrain(tex, box, i) {
       map.colorSpace = T.SRGBColorSpace;
       map.wrapS = map.wrapT = T.RepeatWrapping;
     }
+    if (i && i !== 2)
+      map =
+        tex[
+          interior(i) || i >= 15
+            ? groundTile(i)
+            : [0, 21, 0, 21, 21, 20, 20, 21, 20, 21, 21, 0, 0, 20, 21][i]
+        ].clone();
     map.repeat.set(w / 3.5, d / 3.5);
     map.needsUpdate = true;
     let surface = new T.Mesh(
