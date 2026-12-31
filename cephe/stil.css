@@ -2532,3 +2532,176 @@ h1 {
     line-height: 1.18;
   }
 }
+#home header #careerBtn {
+  color: #ffca66;
+  border-color: #f7b64880;
+}
+#career24 {
+  width: min(94vw, 860px);
+  max-height: 93dvh;
+  border: 1px solid #536573;
+  background: linear-gradient(125deg, #172c39, #08131e 70%);
+  color: white;
+  padding: clamp(12px, 3vh, 26px);
+  overflow: auto;
+  touch-action: pan-y;
+}
+#career24::backdrop {
+  background: #02101bd9;
+}
+.cHead,
+.cRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cHead h2 {
+  margin: 3px 0 9px;
+  font-size: clamp(20px, 5vh, 32px);
+}
+.cHead button {
+  font-size: 12px;
+  width: auto;
+  padding: 8px 13px;
+  height: 36px;
+}
+#career24 small {
+  display: block;
+  color: #b8cbd7;
+  font-size: clamp(9px, 1.3vw, 12px);
+}
+#career24 h4 {
+  letter-spacing: 2px;
+  font-size: 12px;
+  margin: 14px 0 7px;
+}
+.cStats,
+.cBadges {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 5px;
+}
+.cStats > div,
+.cBadges > div {
+  padding: clamp(5px, 1.2vw, 13px);
+  background: #96b2cc14;
+  border-radius: 5px;
+}
+.cStats b {
+  display: block;
+  color: #ffc054;
+  font-size: clamp(17px, 2.5vw, 26px);
+  margin-top: 5px;
+}
+.cBadges {
+  grid-template-columns: repeat(5, 1fr);
+  font-size: clamp(11px, 1.6vw, 15px);
+  color: #b8cbd7;
+}
+.cBadges small {
+  margin-top: 5px;
+}
+.cBadges .earned {
+  background: #ffbc441a;
+  color: #ffca66;
+  box-shadow: inset 0 0 0 1px #ffbb445c;
+}
+.cRow {
+  padding: 9px 0;
+  border-top: 1px solid #ffffff26;
+  font-size: clamp(11px, 1.7vw, 15px);
+  gap: 6px;
+}
+.cRow > * {
+  flex: 1;
+}
+.cRow span:first-of-type {
+  flex: 3;
+}
+.res1 {
+  color: #73efbb;
+}
+.res-1 {
+  color: #ff8565;
+}
+#hud #radar {
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: none;
+}
+#tac24:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4vw;
+  background: #03111de6;
+}
+#big24 {
+  width: min(82vh, 48vw);
+  height: min(82vh, 48vw);
+  cursor: crosshair;
+  touch-action: none;
+  background: #071722;
+  border: 1px solid #8aa4b9;
+}
+#tac24 section {
+  width: min(34vw, 260px);
+  display: grid;
+  gap: 2vh;
+  color: white;
+}
+#tac24 small {
+  color: #afc5d2;
+}
+#tac24 button {
+  height: clamp(34px, 11vh, 56px);
+  font-size: clamp(12px, 3.6vh, 18px);
+}
+#join24.picked {
+  border-color: #71ffbc;
+  color: #71ffbc;
+  background: #163430;
+}
+#warn24.picked {
+  border-color: #ff724c;
+  color: #ff8660;
+  background: #3f2425;
+}
+#hit24 {
+  opacity: 0;
+  left: 50%;
+  top: 50%;
+  width: 120px;
+  height: 120px;
+  pointer-events: none;
+  border-top: 6px solid #ff423d;
+  border-radius: 50%;
+  filter: drop-shadow(0 0 6px #fb2525);
+}
+#last24 {
+  font-size: clamp(12px, 3.5vh, 18px);
+  color: #ffca66;
+  text-align: center;
+}
+#modeCards {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+#modeCards button[data-mode="H"] {
+  grid-column: span 2;
+  background:
+    linear-gradient(90deg, #041725fa, #07243984),
+    url(manzara/9.webp) center/cover;
+}
+@media (max-height: 460px) {
+  #modeCards button {
+    padding: 7px;
+    min-height: 74px;
+  }
+  #modeCards small {
+    font-size: 11px;
+    line-height: 1.17;
+  }
+}

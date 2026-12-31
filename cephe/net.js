@@ -29,9 +29,9 @@ let room,
   lastPacket = 0,
   config;
 let ownerId;
-const version23 = "STUVWXYZ23";
-const mapFrom = (id, k) => k + 4 * (version23.indexOf(id[1]) % 5);
-const botRoom = (id) => version23.indexOf(id[1]) >= 5;
+const version24 = "456789ABCD";
+const mapFrom = (id, k) => k + 4 * (version24.indexOf(id[1]) % 5);
+const botRoom = (id) => version24.indexOf(id[1]) >= 5;
 function miniRooms() {
   if (listRef21 || playing || joined) return;
   db.ref(".info/serverTimeOffset")
@@ -48,7 +48,7 @@ function miniRooms() {
         const rows = Object.entries(snap.val() || {})
           .filter(
             ([id, v]) =>
-              version23.includes(id[1]) &&
+              version24.includes(id[1]) &&
               Number.isInteger(v.m) &&
               v.m >= 0 &&
               v.m < 4 &&
@@ -198,7 +198,7 @@ async function browse() {
           let rows = Object.entries(snap.val() || {})
             .filter(
               ([id, v]) =>
-                version23.includes(id[1]) &&
+                version24.includes(id[1]) &&
                 Number.isInteger(v.m) &&
                 v.m >= 0 &&
                 v.m < 4 &&
@@ -318,7 +318,7 @@ async function connect() {
   host = !$("code").value.trim();
   let id = host
     ? (config.site ? "B" : "T") +
-      version23[Math.floor(mi / 4) + ($("addBots").checked ? 5 : 0)] +
+      version24[Math.floor(mi / 4) + ($("addBots").checked ? 5 : 0)] +
       mode +
       Array.from(
         crypto.getRandomValues(new Uint8Array(6)),
@@ -326,7 +326,7 @@ async function connect() {
       ).join("")
     : $("code").value.trim().toUpperCase();
   if (!/^[A-Z0-9]{9}$/.test(id)) throw Error("9 karakterli oda kodunu gir.");
-  if (!version23.includes(id[1]))
+  if (!version24.includes(id[1]))
     throw Error("Oda sürümü farklı. Yeni bir oda kurun.");
   uid = await login();
   room = db.ref("rooms/" + id);
@@ -444,6 +444,8 @@ async function connect() {
         let data = JSON.parse(snap.val());
         lastPacket = performance.now();
         left = data.time;
+        if (mode === "H" && data.hot) [hotRound, occupied] = data.hot;
+        signals = data.marks || [null, null];
         let old = me;
         if (!data.team[uid]) {
           if (!window.waiting) window.waiting = performance.now();
@@ -474,7 +476,7 @@ async function connect() {
           resetGun();
           if (old.life > 0) rearm();
         }
-        if (me.hp < old.hp) hurt();
+        if (me.hp < old.hp) hurt(me.hitDir);
         else if (me.hp > old.hp && old.life === me.life)
           message("İlk yardım • " + me.hp + " can");
 
@@ -508,6 +510,7 @@ function network(t) {
         p.a = v.a;
       }
       if (left <= 0) continue;
+      acceptMark(p, v.ping);
       specialAttack(p, v.cmd, v.y);
       if (
         p.delay <= 0 &&
@@ -551,6 +554,7 @@ function network(t) {
         agent,
         stock,
         frags,
+        hitDir: team[id].hitDir,
         assist: team[id].row.assist,
         heads: team[id].row.heads,
         respawn: hp ? undefined : respawn,
@@ -569,6 +573,10 @@ function network(t) {
       .set(
         JSON.stringify({
           time: left,
+          hot: mode === "H" ? [hotRound, occupied] : undefined,
+          marks: signals.some((_, side) => activeSignal(side))
+            ? [activeSignal(0), activeSignal(1)]
+            : undefined,
           vehicle: convoy ? [convoy.travel, convoy.state] : undefined,
           events: recentKills,
           kills: bombKills,
@@ -592,6 +600,7 @@ function network(t) {
           x: +x.toFixed(2),
           z: +z.toFixed(2),
           a: +(a % (2 * pi)).toFixed(4),
+          ping: pending24 && pending24.at - left < 1 ? pending24.m : undefined,
           cmd: special,
           u: usingSite() ? 1 : 0,
           r: reserve < guns[wp][1] * 3 ? 1 : 0,

@@ -66,11 +66,14 @@ function tacticalBot(p, dt, enemy) {
     matchElapsed > 4
   )
     return false;
-  const goal = freeBomb()
-    ? mobileGoal(p, slot)
-    : dualOpen()
-      ? sites[(slot + p.side) % 2]
-      : objective || sites[(slot + p.side) % 2];
+  const goal =
+    mode === "H"
+      ? hotSite()
+      : freeBomb()
+        ? mobileGoal(p, slot)
+        : dualOpen()
+          ? sites[(slot + p.side) % 2]
+          : objective || sites[(slot + p.side) % 2];
   const working =
     objective &&
     p.side === Number(objective.armed) &&
@@ -80,7 +83,11 @@ function tacticalBot(p, dt, enemy) {
   const planting = freeBomb() && working && !objective.armed;
   if (working && eligible(p) && (!objective.actor || objective.actor === p.id))
     return true;
-  if (enemy) return false;
+  if (
+    enemy &&
+    !(mode === "H" && slot < 2 && dist(p, goal) > 3.1 && dist(p, enemy) > 7)
+  )
+    return false;
   if (!p.entered && slot === 2 && !freeBomb()) {
     p.entered = true;
     const wing = point(layouts[mi][4]),
@@ -217,7 +224,7 @@ function briefing(side) {
     (soloMode() ? "" : " • " + (colors[side] || "5v5"));
   $("briefName").textContent = maps[mi][0];
   $("briefTask").textContent =
-    deathmatch() || mode === "V" || mode === "X" || freeBomb()
+    deathmatch() || mode === "H" || mode === "V" || mode === "X" || freeBomb()
       ? modes[mode][1]
       : config.site && side === null
         ? config.site + " • AKIN kurar, KALE imha eder."
@@ -235,7 +242,7 @@ function briefing(side) {
     $("briefWay").textContent =
       "3 sn kurulum   /   35 sn geri sayım   /   5 sn imha";
   aerial.onload = () => tacticalPreview(side);
-  aerial.src = "rota23-" + mi + ".webp?v=23";
+  aerial.src = "rota23-" + mi + ".webp?v=24";
   if (mode !== "V" && !deathmatch() && !freeBomb()) {
     $("briefWay").textContent = sites
       .filter((s) => mode !== "B" || s.name === config.site)
@@ -461,6 +468,7 @@ function laneArt(box, i, tileRoof) {
         new T.MeshBasicMaterial({ color: 0xff7623, side: T.DoubleSide }),
       );
       ring.position.set(site.x, 0, site.z);
+      if (mode === "H") hotRings.push(ring);
       scene.add(ring);
     }
   if (i !== 0 && i < 8)
@@ -541,6 +549,7 @@ function cityFinish(i, box) {
 // Choose the next visible section of the shortest walkable path, including
 // when an objective is between navigation nodes or behind a building.
 function guidance(p) {
+  if (mode === "H") return hotSite();
   if (mode === "V") return convoy;
   if (objective?.armed) return objective;
   if (freeBomb() && !p.side && objective) {

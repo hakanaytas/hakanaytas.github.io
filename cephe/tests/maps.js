@@ -48,7 +48,7 @@
       4.6;
     check(gap < 1.1, "arrival time");
     for (let bots of [0, 1]) {
-      const id = "T" + version23[Math.floor(mi / 4) + bots * 5] + "VABCDEF";
+      const id = "T" + version24[Math.floor(mi / 4) + bots * 5] + "VABCDEF";
       check(
         mapFrom(id, i % 4) === i &&
           botRoom(id) === !!bots &&
@@ -74,5 +74,50 @@
     team.test.hp = 100;
     for (let j = 0; j < 1800 && left; j++) step();
     check(scores[0] === 1, "convoy");
+    mode = "H";
+    config.min = 3;
+    left = 180;
+    hotRound = 0;
+    pulse.fill(0);
+    scores = [0, 0];
+    team = {
+      a: { ...sites[0], side: 0, hp: 100 },
+      b: { ...sites[0], side: 0, hp: 100 },
+    };
+    const advance = (dt) => {
+      left -= dt;
+      tickHot(dt);
+    };
+    advance(3);
+    check(scores[0] === 3, "stacked point");
+    team.b.side = 1;
+    advance(2);
+    check(occupied === 2 && scores[0] === 3 && scores[1] === 0, "contest");
+    Object.assign(team.b, { x: sites[1].x, z: sites[1].z });
+    advance(28);
+    check(hotRound === 1 && scores[0] === 28 && scores[1] === 3, "rotation");
+    const wire = profiles.packet({
+      n: "Deneme",
+      w: 0,
+      x: 2,
+      z: 3,
+      a: 1,
+      cmd: 0,
+      u: 0,
+      r: 1,
+      life: 1,
+      y: 0,
+      shot: 3,
+      ping: [1, 1, 4, 6],
+    });
+    const guest = profiles.read("test", JSON.parse(wire));
+    check(wire.length <= 180 && guest.x === 2 && guest.shot === 3, "packet");
+    signals = [null, null];
+    acceptMark(team.b, guest.ping);
+    check(activeSignal(1)?.t === 1 && !activeSignal(0), "signal side");
+    left -= 8;
+    acceptMark(team.b, guest.ping);
+    check(!activeSignal(1), "expired signal");
+    hotRound = 0;
     return [name, ...costs.map(Math.round), +gap.toFixed(2)];
   });

@@ -162,7 +162,7 @@ const shell =
   !document.referrer.startsWith(location.origin + "/")
     ? window
     : window.parent;
-const gameLink = new URL("./?v=23", location.href).href;
+const gameLink = new URL("./?v=24", location.href).href;
 let entering = null;
 async function full() {
   if (entering) return entering;
@@ -506,6 +506,7 @@ function spawn(p) {
   p.seq = 0;
   p.path = 0;
   if (p === me) {
+    $("last24").textContent = "";
     stopUse();
     resetGun();
     rearm();
@@ -569,6 +570,7 @@ async function begin(ids) {
   playing = true;
   menuAudio.update();
   last = lastPacket = performance.now();
+  if (mode === "H") syncRings();
   draw();
   hudUpdate();
   chooseEquipment(true);
@@ -581,7 +583,14 @@ function move(p, x, z, d) {
   if (free(a, p.z)) p.x = a;
   if (free(p.x, b)) p.z = b;
 }
-function hurt() {
+function hurt(dir) {
+  if (Number.isFinite(dir)) {
+    const h = $("hit24");
+    h.style.transform =
+      "translate(-50%,-50%) rotate(" + (me.a - dir / 100) + "rad)";
+    h.getAnimations().forEach((a) => a.cancel());
+    h.animate([{ opacity: 1 }, { opacity: 0 }], 780);
+  }
   $("hud").animate(
     [{ boxShadow: "inset 0 0 110px #f20404" }, { boxShadow: "none" }],
     450,
@@ -596,7 +605,8 @@ function message(s) {
 }
 function damage(p, q, n, method = guns[p.w][0], head = false) {
   if (!enemies(p, q) || q.wait || q.immune > 0 || q.hp <= 0) return;
-  if (q === me) hurt();
+  q.hitDir = Math.round(100 * Math.atan2(q.x - p.x, q.z - p.z));
+  if (q === me) hurt(q.hitDir);
   if (p === me) {
     $("aim").animate(
       [
@@ -741,8 +751,9 @@ function frame(t) {
     const played = Math.min(left, elapsed);
     left = Math.max(0, left - elapsed);
     if (mode === "V") tickConvoy(Math.min(0.5, played));
+    else if (mode === "H") tickHot(played);
     else if (objective) tickSite(played);
-    else if (!deathmatch()) advanceZones(dt);
+    else if (!deathmatch()) advanceZones(Math.min(0.5, played));
   }
   for (let p of Object.values(team)) {
     p.cd -= dt;
@@ -799,6 +810,7 @@ function frame(t) {
     }
     return stopGame("Maç sonu");
   }
+  if (mode === "H") syncRings();
   draw();
   fieldOverlay();
   hudUpdate();
@@ -810,7 +822,7 @@ function hudUpdate() {
   let seconds = Math.ceil(left);
   $("timer").textContent =
     Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
-  const shown = objective ? scores : bombKills;
+  const shown = objective || mode === "H" ? scores : bombKills;
   $("blue").textContent = shown[0];
   $("red").textContent = shown[1];
   $("mySide").textContent =
@@ -869,10 +881,12 @@ function hudUpdate() {
       g.fillStyle = c.med ? "#55ffc2" : "#ffdf75";
       g.fillRect(c.x - 1, c.z - 1, 2, 2);
     }
-  if (mode === "V") convoyRadar(g);
+  if (mode === "H") zoneIcon(g, hotSite());
+  else if (mode === "V") convoyRadar(g);
   else if (objective) radarSite(g);
   else if (!deathmatch()) for (const s of sites) zoneIcon(g, s);
   radarGuide(g);
+  drawSignals(g);
   g.translate(me.x, me.z);
   g.rotate(-me.a);
   g.fillStyle = "#fff";
@@ -886,6 +900,7 @@ function hudUpdate() {
   g.stroke();
   g.fill();
   g.restore();
+  updateTactical();
 }
 const rankName = (p) =>
   ["Er", "Onbaşı", "Çavuş", "Teğmen", "Yüzbaşı", "Albay", "Mareşal"][
@@ -938,7 +953,7 @@ function scoreBoard() {
             : "1 – 5"
           : colors[side] +
             " · " +
-            (objective ? scores[side] + " P · " : "") +
+            (objective || mode === "H" ? scores[side] + " P · " : "") +
             bombKills[side] +
             " E",
         "Rütbe",
@@ -969,6 +984,7 @@ function scoreBoard() {
   }
 }
 function stopGame(reason) {
+  closeTactical(false);
   if (!playing || (choosing && !reason)) return;
   if (reason) {
     $("picker").close();
@@ -1030,6 +1046,14 @@ function look(x, y) {
   pitch = Math.max(-1, Math.min(1, pitch - y * s));
 }
 onkeydown = (e) => {
+  if (playing && !paused && !choosing && e.code === "KeyM" && !e.repeat) {
+    toggleTactical();
+    return;
+  }
+  if (!$("tac24").hidden) {
+    if (e.code === "Escape") closeTactical();
+    return;
+  }
   if (e.code === "Tab" && playing && !choosing) {
     e.preventDefault();
     if (!e.repeat) {
@@ -1060,12 +1084,20 @@ onmousemove = (e) => {
     look(e.movementX, e.movementY);
 };
 document.addEventListener("pointerlockchange", () => {
-  if (!document.pointerLockElement && playing && !paused && !choosing)
+  if (
+    $("tac24").hidden &&
+    !document.pointerLockElement &&
+    playing &&
+    !paused &&
+    !choosing
+  )
     stopGame();
 });
 let pointers = {};
 onpointerdown = (e) => {
   if (!playing || paused || choosing) return;
+  if (e.target === $("radar")) return toggleTactical();
+  if (!$("tac24").hidden) return;
   let el = e.target,
     id = el.closest(".touchKey")?.id || el.id,
     x = e.clientX,

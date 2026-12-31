@@ -67,6 +67,7 @@ function showReport(data) {
     par.append(el);
     return el;
   }
+  saveCareer(data, node);
   const rows = data.rows,
     lookup = new Map(rows.map((p) => [p.id, p]));
   const points = personal;
@@ -125,7 +126,12 @@ function showReport(data) {
               ? scores[s]
                 ? "KAZANDI"
                 : ""
-              : scores[s] + (mode === "T" ? " bölge puanı" : " eleme")),
+              : scores[s] +
+                (mode === "H"
+                  ? " saniye"
+                  : mode === "T"
+                    ? " bölge puanı"
+                    : " eleme")),
         part,
       );
       node(
@@ -517,7 +523,12 @@ function fieldOverlay() {
       g.strokeRect(left, y - size, size, size);
     }
   }
-  if (dualOpen())
+  signalOverlay(project, tag);
+  if (mode === "H") {
+    const s = hotSite(),
+      p = project(s, groundAt(s) + 1);
+    if (p) tag(p, s.name + " · " + Math.round(dist(me, s)) + " m", "#ffcd48");
+  } else if (dualOpen())
     for (const site of sites) drawSite(g, project, tag, scale, site);
   else if (mode === "V") convoyOverlay(g, project, tag, scale);
   else if (objective) drawSite(g, project, tag, scale);

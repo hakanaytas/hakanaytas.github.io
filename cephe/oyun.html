@@ -4,13 +4,13 @@
     name="viewport"
     content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"
   /><title>BASKIN • Hakan Aytaş</title
-  ><link rel="stylesheet" href="stil.css?v=23" />
+  ><link rel="stylesheet" href="stil.css?v=24" />
   <link rel="icon" type="image/svg+xml" href="cephe.svg" />
   <link rel="apple-touch-icon" href="cephe-180.png" />
   <meta name="apple-mobile-web-app-title" content="Baskın" /><meta
     name="description"
     content="Baskın basanındır. AKIN ve KALE ile çevrimiçi takım maçı ve bomba modu."
-  /><link rel="manifest" href="manifest.webmanifest?v=23" /><meta
+  /><link rel="manifest" href="manifest.webmanifest?v=24" /><meta
     name="theme-color"
     content="#061620"
   />
@@ -35,6 +35,13 @@
             >
           </div>
         </div>
+        <button id="careerBtn" onclick="openCareer()" aria-label="Kariyer">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M6 3h12v4c0 6-2 8-6 8s-6-2-6-8zM6 5H2q0 7 5 7m11-7h4q0 7-5 7M12 15v5m-5 1h10"
+            /></svg
+          >KARİYER
+        </button>
         <button
           id="linkBtn"
           aria-label="Oyun bağlantısını paylaş"
@@ -95,6 +102,26 @@
         <div id="roomMini">Bağlantı bekleniyor…</div>
       </aside>
     </main>
+    <dialog id="career24">
+      <div class="cHead">
+        <div>
+          <small>BASKIN / BU CİHAZ</small>
+          <h2>Kariyer</h2>
+        </div>
+        <button onclick="$('career24').close()">KAPAT ×</button>
+      </div>
+      <div id="careerBody"></div>
+    </dialog>
+    <div id="tac24" hidden>
+      <canvas width="160" height="160" id="big24"></canvas>
+      <section>
+        <b>TAKIM İŞARETİ</b
+        ><small>Bir komut seç ve haritaya dokun. Maç devam ediyor.</small
+        ><button id="join24">◆ &nbsp; TOPLAN</button
+        ><button id="warn24">! &nbsp; TEHLİKE</button
+        ><button id="back24">KAPAT ×</button>
+      </section>
+    </div>
     <dialog id="ruleMenu">
       <h2>Oyun modu</h2>
       <div id="modeCards"></div>
@@ -249,7 +276,8 @@
       <p>
         Hareket çubuğunu sürükle. Diğer tarafta parmağını kaydırarak bak. Ateş
         tuşunu sürükleyerek nişan al. Bilgisayarda WASD, fare, sağ tık, R, Shift
-        ve Esc. G ile bomba at, V ile bıçak kullan. Sarı radar işaretleri ikmal
+        ve Esc. G ile bomba at, V ile bıçak kullan. Radara dokunarak veya M ile
+        takımına 8 saniyelik işaret bırak. Sarı radar işaretleri ikmal
         sandıklarını gösterir. Sandığa yaklaşınca bir şarjör ve bir bomba
         alırsın.
       </p>
@@ -372,11 +400,18 @@
         ><kbd>V</kbd>
       </button>
       <div id="revive" hidden>
+        <div id="last24"></div>
         YENİDEN DOĞUŞ <b id="seconds"></b>
         <div id="progress"></div>
       </div>
       <div id="optic" hidden></div>
-      <canvas id="radar" width="160" height="160"></canvas>
+      <div id="hit24"></div>
+      <canvas
+        title="Takım işareti (M)"
+        id="radar"
+        width="160"
+        height="160"
+      ></canvas>
       <div id="clock" title="Skor tablosu (Tab)">
         <div id="roster0" class="roster t0"></div>
         <div id="roster1" class="roster t1"></div>
@@ -453,22 +488,23 @@
     <script src="vendor/app.js"></script>
     <script src="vendor/auth.js"></script>
     <script src="vendor/database.js"></script>
-    <script src="mahalle.js?v=23"></script>
-    <script src="arena.js?v=23"></script>
-    <script src="net.js?v=23"></script>
-    <script src="saha.js?v=23"></script>
-    <script src="terrain.js?v=23"></script>
-    <script src="combat.js?v=23"></script>
-    <script src="profiles.js?v=23"></script>
-    <script src="mac.js?v=23"></script>
-    <script src="mission.js?v=23"></script>
-    <script src="agents.js?v=23"></script>
-    <script src="rotalar.js?v=23"></script>
-    <script src="anadolu.js?v=23"></script>
-    <script src="koruma.js?v=23"></script>
-    <script src="mekan.js?v=23"></script>
-    <script src="game.js?v=23"></script>
-    <script src="menu-audio.js?v=23"></script>
-    <script src="controls.js?v=23"></script>
+    <script src="mahalle.js?v=24"></script>
+    <script src="arena.js?v=24"></script>
+    <script src="net.js?v=24"></script>
+    <script src="saha.js?v=24"></script>
+    <script src="terrain.js?v=24"></script>
+    <script src="combat.js?v=24"></script>
+    <script src="profiles.js?v=24"></script>
+    <script src="mac.js?v=24"></script>
+    <script src="mission.js?v=24"></script>
+    <script src="agents.js?v=24"></script>
+    <script src="rotalar.js?v=24"></script>
+    <script src="anadolu.js?v=24"></script>
+    <script src="koruma.js?v=24"></script>
+    <script src="mekan.js?v=24"></script>
+    <script src="takim.js?v=24"></script>
+    <script src="game.js?v=24"></script>
+    <script src="menu-audio.js?v=24"></script>
+    <script src="controls.js?v=24"></script>
   </body>
 </html>

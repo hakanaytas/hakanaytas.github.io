@@ -1,5 +1,9 @@
 // Match rules shared by the game loop, briefing, network host and scoreboard.
 const modes = {
+  H: [
+    "Sıcak Nokta",
+    "Hedef 30 saniyede bir A ve B arasında değişir. Bölgede rakipsiz kaldığınız her saniye +1 puan.",
+  ],
   V: [
     "Zırhlı Araç Koruma",
     "AKIN aracı hedefe götürür. KALE yolu keser. Eskortsuz araç geri gider.",
@@ -31,7 +35,7 @@ const soloMode = () => mode === "F",
   deathmatch = () => mode === "F" || mode === "D";
 const enemies = (a, b) => a.id !== b.id && (soloMode() || a.side !== b.side);
 const roomMode = (id) =>
-  version23.includes(id?.[1]) && modes[id[2]]
+  version24.includes(id?.[1]) && modes[id[2]]
     ? id[2]
     : id?.startsWith("B")
       ? "B"
@@ -126,6 +130,9 @@ function announce(event) {
   if (!event || event[0] <= seenEvent) return;
   seenEvent = event[0];
   const [, who, victim, streak, head, killer] = event;
+  if (event[7] === uid)
+    $("last24").textContent =
+      who + "  ·  " + event[6] + (head ? "  ·  Kafa" : "");
   const line = document.createElement("div");
   line.className =
     "kill" + (event[7] === uid ? " victim" : killer === uid ? " killer" : "");
@@ -186,7 +193,10 @@ function botAI(p, dt) {
       !patrolCover(p, o, groundAt(o) + 1.4),
   );
   if (
-    mode === "V" ? convoyBot(p, dt, q) : !deathmatch() && tacticalBot(p, dt, q)
+    rallyBot(p, dt, q) ||
+    (mode === "V"
+      ? convoyBot(p, dt, q)
+      : !deathmatch() && tacticalBot(p, dt, q))
   )
     return;
   if (!q) {

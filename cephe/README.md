@@ -2,7 +2,7 @@
 
 **Baskın basanındır.**
 
-Hakan Aytaş • [Oyna](https://hakanaytas.github.io/cephe/?v=23)
+Hakan Aytaş • [Oyna](https://hakanaytas.github.io/cephe/?v=24)
 
 Tarayıcı tabanlı, 5’e 5 takım FPS oyunu. Klasörü bir HTTP sunucusuyla açın. WebGL bulunmadığında oyun otomatik olarak Canvas moduna geçer. 18 arena, beş grupta 20 silah ve üç bot zorluğu bulunur. Bölge maçında süre bittiğinde en çok takım puanı kazanan taraf galip gelir. Puanlar eşitse maç berabere biter. Dost ateşi kapalıdır.
 
@@ -54,7 +54,7 @@ Maça Poyraz 9 tabancasıyla girersiniz. Her basış bir atış yapar. İlk yeni
 
 ## Maç kuralları
 
-Maça Başla düğmesine dokunarak altı moddan birini seçin. Takım Ölüm Maçı takım elemelerini, Herkes Tek kişisel elemeleri sayar. Bomba modunda kurulum yeri serbesttir. Çift Hedef’te AKIN bir düzenek için iki bölgeden birini maç içinde seçer. Bölgeye gidip 3 saniye basılı tutun. KALE'nin 35 saniyelik geri sayım bitmeden 5 saniyelik imhayı tamamlaması gerekir.
+Maça Başla düğmesine dokunarak yedi moddan birini seçin. Takım Ölüm Maçı takım elemelerini, Herkes Tek kişisel elemeleri sayar. Bomba modunda kurulum yeri serbesttir. Çift Hedef’te AKIN bir düzenek için iki bölgeden birini maç içinde seçer. Bölgeye gidip 3 saniye basılı tutun. KALE'nin 35 saniyelik geri sayım bitmeden 5 saniyelik imhayı tamamlaması gerekir.
 
 Eleme 100, kafadan eleme 150, asist 40 kişisel puandır. Arka arkaya 2, 3, 4, 5, 7 ve 10 elemede seri unvanları görünür. Ölünce seri sıfırlanır.
 
@@ -66,7 +66,7 @@ Boğaz’da feribotun yan güverteleri ve kapalı salon, İstasyon’da dar soka
 
 A ya da B çemberinde 3 saniye kalarak boş bölgeyi alın. Rakibin sahip olduğu bir bölgeyi önce tarafsız hale getirin. İki takım aynı anda çemberdeyken o bölgenin puanı ve ele geçirme süresi durur. Kontrol ettiğiniz her bölge 3 saniyede 1 takım puanı verir. Elemeler ayrıca sayılır. Bomba modunda maçın sonucunu kurma ve imha görevi belirler.
 
-Güncellenen harita düzenlerini aynı şekilde görebilmek için tüm oyuncular v23 bağlantısını açmalıdır.
+Güncellenen harita düzenlerini aynı şekilde görebilmek için tüm oyuncular v24 bağlantısını açmalıdır.
 
 
 ## Zırhlı Araç Koruma ve yedi yeni arena
@@ -80,3 +80,10 @@ AKIN, araçla görüş hattını koruyarak 5 metre içinde hareket eder. Üç ki
 Ahlat Mezarlığı, Yeşil Cami Bahçesi ve Ulu Cami Avlusu, mimari özelliklerden esinlenen kurgusal düzenlerdir. Nargile Kafe ve AVM Otoparkı yeniden tasarlandı. Diğer haritalarda girişlere farklı siperler eklendi. İlk yedi doğuş noktası başına rakip görünürlüğü, görüş yönü ve yürüyüş bağlantıları sınanır. Takımın ilk çıkışları tutulduğunda yeniden doğma sistemi yakınlarda korunaklı bir yer arar.
 
 Otomatik kontrol için yeni bir oyun sayfasında oyun çerçevesinin Playwright evaluate işlevine tests/maps.js içeriğini verin. Test maç durumunu değiştirdiğinden test sayfasını sonrasında kapatın. Her satırdaki dört mesafe iki takımın ana başlangıcından A ve B noktalarına en kısa yürüyüş mesafeleridir. Son sütun ekiplerin kendilerine en yakın hedefe 4,6 m/sn ile engelsiz yürüyüş süreleri arasındaki farktır. Test ilk yolun başlangıçtan 7 metreyi geçtiği noktanın 2 metre yakınındaki düğümleri kaldırıp alternatif bağlantıyı kontrol eder. Bu ölçüm canlı maçlarda takım dengesi garantisi vermez.
+
+## v24 • Sıcak Nokta, işaretler ve kariyer
+
+- Maça Başla → Sıcak Nokta. Hedef her 30 saniyede A ve B arasında değişir. Bir takım içeride tek başınaysa saniyede bir puan alır. Oyuncu sayısı puanı çarpmaz. İki takım da içerideyken süre işler, puan durur.
+- Takım maçlarında radara dokunun veya M tuşuna basın. Toplan ya da Tehlike seçip haritada konuma dokunun. İşaret sekiz saniye görünür. Yeni işaret eskisinin yerini alır. Takım Ölüm Maçı ve Bölge modlarında çatışmada olmayan bazı botlar Toplan komutuna yanıt verir.
+- Kariyer son sekiz sonucu, toplamları ve beş rozeti aynı tarayıcıda saklar. Bu cihazdaki farklı takma adların sonuçları birleştirilir. Tarayıcı verileri silinirse geçmiş kaybolur. Yarım bırakılan maçlar kaydedilmez.
+- Hasar yönü kırmızı yayla, eleyen oyuncu ve silah yeniden doğuş sayacında gösterilir.

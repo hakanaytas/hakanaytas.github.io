@@ -331,6 +331,7 @@ function tickSite(elapsed) {
   o.fuse = 35;
 }
 function updateTask() {
+  if (mode === "H") return hotHUD();
   if (mode === "V") return convoyHud();
   if (deathmatch()) {
     $("task").hidden = false;
