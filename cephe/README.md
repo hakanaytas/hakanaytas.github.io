@@ -2,7 +2,7 @@
 
 **Baskın basanındır.**
 
-Hakan Aytaş • [Oyna](https://hakanaytas.github.io/cephe/?v=21)
+Hakan Aytaş • [Oyna](https://hakanaytas.github.io/cephe/?v=22)
 
 Tarayıcı tabanlı, 5’e 5 takım FPS oyunu. Klasörü bir HTTP sunucusuyla açın. WebGL bulunmadığında oyun otomatik olarak Canvas moduna geçer. 15 arena, beş grupta 20 silah ve üç bot zorluğu bulunur. Bölge maçında süre bittiğinde en çok takım puanı kazanan taraf galip gelir. Puanlar eşitse maç berabere biter. Dost ateşi kapalıdır.
 
@@ -33,9 +33,9 @@ Maç sonunda takım karşılaştırması, oyuncu tablosu ve açılır eleme kayd
 
 ## Bomba modu
 
-Bomba modunda tek düzenek hazır AKIN oyuncularından birine rastgele verilir. Taşıyıcı elenirse veya odadan ayrılırsa bir AKIN oyuncusu üzerinden geçerek düzeneği alabilir. Herhangi bir yürünebilir noktada durup 3 saniye basılı tutarak kurun. Çift Hedef modunda kurulum A veya B bölgesinde yapılır. KALE süre dolana kadar kurulumu engellerse kazanır. Kurulum tamamlandığında maç saati 35 saniyelik geri sayıma geçer. KALE bu sürede 5 saniye basılı tutarak imha ederse kazanır. Bomba patlarsa AKIN kazanır. Bilgisayarda E tuşunu, telefonda hedefin yakınındaki eylem düğmesini kullanın. El bombaları bu görevden bağımsızdır.
+Bomba modunda tek düzenek hazır AKIN oyuncularından birine rastgele verilir. Taşıyıcı elenirse veya odadan ayrılırsa bir AKIN oyuncusu üzerinden geçerek düzeneği alabilir. Herhangi bir yürünebilir noktada durup 3 saniye basılı tutarak kurun. Çift Hedef modunda kurulum A veya B bölgesinde yapılır. Her kurulumda ayrı bir 35 saniyelik sayaç başlar. Patlama AKIN’a, 5 saniyelik imha KALE’ye bir puan kazandırır. 4 saniye sonra yeni bomba gelir. Maç saati bittiğinde tamamlanmamış işlem puan getirmez. Eşitlikte maç berabere biter. Bilgisayarda E tuşunu, telefonda hedefin yakınındaki eylem düğmesini kullanın. El bombaları bu görevden bağımsızdır.
 
-Üstteki sayaca veya rütbeye dokunarak ya da Tab tuşuyla maç tablosunu açın. Çevrimiçi oyun devam eder. Bomba ve Çift Hedef modlarında sayaç yanındaki sayılar takım elemeleridir. Kazananı görev sonucu belirler. Maç rütbesi eleme sayısına göre yükselir. Er (0), Onbaşı (2), Çavuş (4), Teğmen (7), Yüzbaşı (10), Albay (15), Mareşal (25).
+Üstteki sayaca veya rütbeye dokunarak ya da Tab tuşuyla maç tablosunu açın. Çevrimiçi oyun devam eder. Bomba ve Çift Hedef modlarında sayaç yanındaki sayılar görev puanlarıdır. Maç tablosunda P görev puanını, E elemeleri gösterir. Maç rütbesi eleme sayısına göre yükselir. Er (0), Onbaşı (2), Çavuş (4), Teğmen (7), Yüzbaşı (10), Albay (15), Mareşal (25).
 
 Profil resimleri skorun iki yanında tek sıra hâlinde görünür. Kendi portrenizin altında altın renkli bir çizgi bulunur. Elenen oyuncunun yanında yeniden doğana kadar çarpı ve kalan saniye gösterilir. İlk girişte seçilen ad o tarayıcıda saklanır. Menüdeki kalem simgesiyle değiştirebilirsiniz.
 
@@ -62,15 +62,15 @@ Menü müziği ve ortama özgü sesler ilk dokunuşla başlar. Ayarlar ekranınd
 
 ## Bölge 5v5 ve yeni haritalar
 
-Boğaz’da feribotun yan güverteleri ve kapalı salon, İstasyon’da dar sokaklar, Sur’da iki avlu bulunur. Diğer beş harita Taş Teras, Kordon, Kapadokya, Uzungöl ve Kaleiçi. Üst skor takım elemelerini sayar. Bölge modunda maç sonucunu görev satırında ayrı gösterilen bölge puanları belirler.
+Boğaz’da feribotun yan güverteleri ve kapalı salon, İstasyon’da dar sokaklar, Sur’da iki avlu bulunur. Diğer beş harita Taş Teras, Kordon, Kapadokya, Uzungöl ve Kaleiçi. Bölge maçında üst skor takım elemelerini sayar. Bölge modunda maç sonucunu görev satırında ayrı gösterilen bölge puanları belirler.
 
 A ya da B çemberinde 3 saniye kalarak boş bölgeyi alın. Rakibin sahip olduğu bir bölgeyi önce tarafsız hale getirin. İki takım aynı anda çemberdeyken o bölgenin puanı ve ele geçirme süresi durur. Kontrol ettiğiniz her bölge 3 saniyede 1 takım puanı verir. Her eleme de 1 takım puanı kazandırır. Bomba modunda maçın sonucunu kurma ve imha görevi belirler.
 
-Güncellenen harita düzenlerini aynı şekilde görebilmek için tüm oyuncular v21 bağlantısını açmalıdır.
+Güncellenen harita düzenlerini aynı şekilde görebilmek için tüm oyuncular v22 bağlantısını açmalıdır.
 
 
 ## Zırhlı Araç Koruma ve yedi yeni arena
 
-AKIN, araçla görüş hattını koruyarak 5 metre içinde hareket eder. Üç kişiye kadar eskort sayısı arttıkça araç hızlanır. KALE 3,6 metreye yaklaştığında ilerleme durur. AKIN aracı hedefe ulaştırırsa kazanır. Süre biterse KALE kazanır. Sarı rota, yükleme ekranında ve radarda görünür.
+AKIN, araçla görüş hattını koruyarak 5 metre içinde hareket eder. Üç kişiye kadar eskort sayısı arttıkça araç hızlanır. KALE 3,6 metreye yaklaştığında ilerleme durur. Araç 1,5 saniye eskortsuz kaldığında aynı güzergâhtan geri çekilir. AKIN döndüğünde geri hareket kesilir. AKIN aracı hedefe ulaştırırsa kazanır. Süre biterse KALE kazanır. Sarı rota, yükleme ekranında ve radarda görünür.
 
 Çanakkale Mevzisi, Galata Kulesi, Kız Kulesi, Nargile Kafe, AVM Otoparkı, Hudut Karakolu ve On Gözlü Köprü özgün oyun düzenleridir. Kapaklar temsili, kuş bakışı ön izlemeler sahneden üretilmiştir.

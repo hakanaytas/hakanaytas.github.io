@@ -93,10 +93,12 @@ function showReport(data) {
   if (objective)
     node(
       "p",
-      (freeBomb() ? "Serbest kurulum • " : objective.name + " bölgesi • ") +
-        [objective.planter && "Kuran • " + objective.planter, objective.result]
-          .filter(Boolean)
-          .join(" / "),
+      "AKIN  " +
+        scores[0] +
+        " patlama   /   KALE  " +
+        scores[1] +
+        " imha" +
+        (objective.armed ? " · Süre doldu, son bomba sayılmadı" : ""),
     );
   let high = node("div", "", out, "mvp");
   node("small", "MAÇIN EN YÜKSEK PUANI", high);
@@ -117,11 +119,13 @@ function showReport(data) {
         "strong",
         colors[s] +
           "   " +
-          (objective || mode === "V"
-            ? scores[s]
-              ? "KAZANDI"
-              : ""
-            : scores[s] + (mode === "T" ? " bölge puanı" : " eleme")),
+          (objective
+            ? scores[s] + " puan"
+            : mode === "V"
+              ? scores[s]
+                ? "KAZANDI"
+                : ""
+              : scores[s] + (mode === "T" ? " bölge puanı" : " eleme")),
         part,
       );
       node(
@@ -527,7 +531,7 @@ function fieldOverlay() {
     if (p === me || p.wait || !p.hp || (!enemies(me, p) && dist(me, p) < 1.15))
       continue;
     let pos = render.paint ? p : poses.get(p.id) || p;
-    if (!clear(me, pos)) continue;
+    if (!clear(me, pos) || patrolCover(me, pos, groundAt(pos) + 1.8)) continue;
     let v = project(pos, groundAt(pos) + 2.04);
     if (v) tag(v, p.n, enemies(p, me) ? "#ff8179" : "#66d6ff", p);
   }

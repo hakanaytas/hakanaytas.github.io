@@ -159,7 +159,7 @@ const shell =
   !document.referrer.startsWith(location.origin + "/")
     ? window
     : window.parent;
-const gameLink = new URL("./?v=21", location.href).href;
+const gameLink = new URL("./?v=22", location.href).href;
 let entering = null;
 async function full() {
   if (entering) return entering;
@@ -445,20 +445,26 @@ function spawn(p) {
       Object.values(team).some((k) => k !== p && k.hp && dist(spot, k) < 0.75)
     )
       d -= 40;
+    if (mode === "V") {
+      const r = dist(spot, convoy);
+      if (r < 2.75) d -= 100;
+      if (p.id === uid && !p.side && convoy.travel < 1) {
+        const forward =
+          (spot.x - convoy.x) * sin(convoy.angle) +
+          (spot.z - convoy.z) * cos(convoy.angle);
+        d -=
+          Math.abs(r - 4.5) * 4 +
+          Math.max(0, forward) * 5 +
+          (clear(spot, convoy) ? 0 : 30);
+      }
+    }
     if (d > best) {
       best = d;
       p.x = spot.x;
       p.z = spot.z;
     }
   }
-  const goal = mode === "V" ? convoy : sites[Number(p.x > 0)];
-  const facing =
-    mode === "V" && clear(p, convoy) && dist(p, convoy) > 0.25
-      ? convoy
-      : soloMode()
-        ? { x: 0, z: 0 }
-        : route(p, goal);
-  p.a = Math.atan2(p.x - facing.x, p.z - facing.z);
+  p.a = spawnHeading(p);
   p.goal = null;
   p.flank = null;
   p.entered = false;
@@ -638,7 +644,8 @@ function shoot(p, y) {
       side < (h >= 1.56 ? 0.207 : h < 0.75 ? 0.29 : 0.34) &&
       h > 0 &&
       h < 1.97 &&
-      clear(p, q)
+      clear(p, q) &&
+      !patrolCover(p, q, groundAt(q) + h)
     ) {
       target = q;
       len = l;
@@ -706,9 +713,10 @@ function frame(t) {
   }
   if (host) {
     matchElapsed += elapsed;
+    const played = Math.min(left, elapsed);
     left = Math.max(0, left - elapsed);
-    if (mode === "V") tickConvoy(Math.min(0.25, elapsed));
-    else if (objective) tickSite(elapsed);
+    if (mode === "V") tickConvoy(Math.min(0.5, played));
+    else if (objective) tickSite(played);
     else if (!deathmatch()) advanceZones(dt);
   }
   for (let p of Object.values(team)) {
@@ -721,6 +729,9 @@ function frame(t) {
     }
     if (p.bot && left > 0) botAI(p, dt);
   }
+  if (mode === "V")
+    for (let p of Object.values(team))
+      if ((host || p === me) && p.hp && !p.wait) separateEscort(p);
   kick = Math.max(0, kick - 8 * dt);
   if (me.hp && !paused && !choosing && left > 0) {
     let x = jx + (keys.KeyD || 0) - (keys.KeyA || 0),
@@ -774,7 +785,7 @@ function hudUpdate() {
   let seconds = Math.ceil(left);
   $("timer").textContent =
     Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
-  const shown = bombKills;
+  const shown = objective ? scores : bombKills;
   $("blue").textContent = shown[0];
   $("red").textContent = shown[1];
   $("mySide").textContent =
@@ -836,13 +847,18 @@ function hudUpdate() {
   if (mode === "V") convoyRadar(g);
   else if (objective) radarSite(g);
   else if (!deathmatch()) for (const s of sites) zoneIcon(g, s);
+  radarGuide(g);
   g.translate(me.x, me.z);
   g.rotate(-me.a);
   g.fillStyle = "#fff";
   g.beginPath();
-  g.moveTo(0, -2);
+  g.moveTo(0, -3);
   g.lineTo(1.35, 1);
   g.lineTo(-1.35, 1);
+  g.closePath();
+  g.strokeStyle = "#001321";
+  g.lineWidth = 0.55;
+  g.stroke();
   g.fill();
   g.restore();
 }
@@ -895,7 +911,11 @@ function scoreBoard() {
           ? side
             ? "6 – 10"
             : "1 – 5"
-          : colors[side] + " · " + bombKills[side],
+          : colors[side] +
+            " · " +
+            (objective ? scores[side] + " P · " : "") +
+            bombKills[side] +
+            " E",
         "Rütbe",
         "E",
         "Ö",
@@ -931,20 +951,6 @@ function stopGame(reason) {
     choosing = false;
   }
   if (reason) {
-    if (objective?.result === "Bomba patladı") {
-      audio(0.45, 0.7);
-      audio(0.28, 0.65, 70);
-      if ($("vibrate").checked) {
-        navigator.vibrate?.(125);
-        render.domElement.animate(
-          [
-            { filter: "brightness(3)", transform: "scale(1.06)" },
-            { filter: "brightness(1)", transform: "none" },
-          ],
-          450,
-        );
-      }
-    }
     playing = false;
     ending = true;
     menuAudio.update();

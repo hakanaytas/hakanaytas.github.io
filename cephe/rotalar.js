@@ -57,6 +57,7 @@ function zoneHUD() {
 }
 function tacticalBot(p, dt, enemy) {
   const slot = Number(p.id.slice(3)) % 5;
+  if (objective?.reset) return false;
   if (
     freeBomb() &&
     !objective.armed &&
@@ -104,7 +105,8 @@ function tacticalBot(p, dt, enemy) {
     dist(p, goal) <
       (recover || planting ? 1.1 : working ? 1.6 : objective ? 4.3 : 2.3)
   ) {
-    p.a = p.side ? Math.PI : 0;
+    const threat = baseAt(1 - p.side);
+    p.a = Math.atan2(p.x - threat.x, p.z - threat.z);
     return true;
   }
   if ((p.path -= dt) <= 0 || !p.goal || dist(p, p.goal) < 0.25) {
@@ -233,7 +235,7 @@ function briefing(side) {
     $("briefWay").textContent =
       "3 sn kurulum   /   35 sn geri sayım   /   5 sn imha";
   aerial.onload = () => tacticalPreview(side);
-  aerial.src = "rota20-" + mi + ".webp?v=21";
+  aerial.src = "rota20-" + mi + ".webp?v=22";
   if (mode !== "V" && !deathmatch() && !freeBomb()) {
     $("briefWay").textContent = sites
       .filter((s) => mode !== "B" || s.name === config.site)
@@ -253,7 +255,7 @@ function briefing(side) {
   }
   if (mode === "V")
     $("briefWay").textContent =
-      "Eşlik mesafesi 5 m   •   " + Math.round(convoy.total) + " m güzergâh";
+      "Koru 5 m · Durdur 3,6 m · " + Math.round(convoy.total) + " m güzergâh";
   dialog.showModal();
 }
 function laneArt(box, i, tileRoof) {
@@ -534,4 +536,95 @@ function cityFinish(i, box) {
       }
     }
   }
+}
+
+// Choose the next visible section of the shortest walkable path, including
+// when an objective is between navigation nodes or behind a building.
+function guidance(p) {
+  if (mode === "V") return convoy;
+  if (objective?.armed) return objective;
+  if (freeBomb() && !p.side && objective) {
+    if (objective.dropped) return objective;
+    const carrier = team[objective.carrier];
+    if (carrier && carrier !== p) return carrier;
+  }
+  if (deathmatch() || freeBomb()) return baseAt(1 - p.side);
+  const v = nearestWalk(p);
+  const cost = (s) =>
+    (fieldFor(s)?.cost.get(v) ?? Infinity) +
+    (mode === "T" && s.owner === p.side ? 100 : 0);
+  return cost(sites[0]) <= cost(sites[1]) ? sites[0] : sites[1];
+}
+function nearestWalk(p) {
+  let best = null,
+    d = Infinity;
+  for (let v of grid) {
+    let s = dist(v, p);
+    if (s < d && clear(p, v, 0.37)) {
+      best = v;
+      d = s;
+    }
+  }
+  return best;
+}
+function spawnHeading(p) {
+  const goal = guidance(p),
+    toward = clear(p, goal, 0.38) ? goal : route(p, goal);
+  let aim = Math.atan2(p.x - toward.x, p.z - toward.z);
+  if (dist(p, toward) < 0.3)
+    aim = Math.atan2(p.x - baseAt(1 - p.side).x, p.z - baseAt(1 - p.side).z);
+  let yaw = aim,
+    best = -Infinity;
+  for (let j = -12; j <= 12; j++) {
+    const a = aim + (j * pi) / 12;
+    let reach = 0.5;
+    for (; reach <= 6; reach += 0.5)
+      if (!clear(p, { x: p.x - sin(a) * reach, z: p.z - cos(a) * reach }, 0.36))
+        break;
+    const score =
+      Math.min(4, reach) + 2.3 * cos(a - aim) - (reach < 2.5 ? 6 : 0);
+    if (score > best) {
+      best = score;
+      yaw = a;
+    }
+  }
+  return yaw;
+}
+let guideAt = -Infinity,
+  guidePath = [];
+function radarGuide(g) {
+  if (
+    !me.hp ||
+    deathmatch() ||
+    objective?.reset ||
+    (freeBomb() && !objective.armed && (me.side || objective.carrier === me.id))
+  )
+    return;
+  const now = performance.now();
+  if (now - guideAt > 190) {
+    guideAt = now;
+    guidePath = [];
+    const goal = guidance(me),
+      end = nearestWalk(goal),
+      from = nearestWalk(me);
+    if (!from || !end || dist(me, goal) < 2) return;
+    const next = fieldFor(end).next;
+    let v = from;
+    while (next.has(v) && clear(me, next.get(v), 0.38)) v = next.get(v);
+    while (v) {
+      guidePath.push(v);
+      v = next.get(v);
+    }
+    guidePath.push(goal);
+  }
+  if (!guidePath.length) return;
+  g.save();
+  g.strokeStyle = "#70faff";
+  g.lineWidth = 0.64;
+  g.setLineDash([1.1, 0.62]);
+  g.beginPath();
+  g.moveTo(me.x, me.z);
+  for (const v of guidePath) g.lineTo(v.x, v.z);
+  g.stroke();
+  g.restore();
 }

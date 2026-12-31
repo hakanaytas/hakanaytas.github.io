@@ -203,6 +203,8 @@ function setupSite() {
     progress: 0,
     planter: "",
     result: "",
+    fuse: 0,
+    reset: 0,
   };
 }
 function stopUse() {
@@ -230,7 +232,8 @@ function atSite(p) {
   return p.hp && !p.wait && dist(p, dest) <= 2.65 && clear(p, dest);
 }
 function eligible(p) {
-  if (!atSite(p) || p.side !== Number(objective.armed)) return false;
+  if (objective.reset || !atSite(p) || p.side !== Number(objective.armed))
+    return false;
   if (freeBomb() && !objective.armed) {
     if (p.bot)
       return !!(botPlant && dist(p, botPlant) < 1.65 && clear(p, botPlant));
@@ -242,17 +245,46 @@ function eligible(p) {
   return v?.u === 1 && v.life === p.life && performance.now() - v.seen < 850;
 }
 function finishSite(side, result) {
-  objective.result = result;
-  scores[side] = 1;
-  left = 0;
+  const o = objective;
+  if (!o.armed || o.reset) return;
+  scores[side]++;
+  if (!side)
+    flames.push({
+      id: ++nextId,
+      x: o.x,
+      z: o.z,
+      y: groundAt(o) + 0.55,
+      ttl: 0.62,
+    });
+  Object.assign(o, {
+    result,
+    reset: 4,
+    armed: false,
+    actor: "",
+    progress: 0,
+    carrier: "",
+    fuse: 0,
+  });
+  stopUse();
 }
 function tickSite(elapsed) {
   const o = objective;
-  if (o.result) return;
-  if (left <= 0)
-    return o.armed
-      ? finishSite(0, "Bomba patladı")
-      : finishSite(1, "Süre doldu • Bölge korundu");
+  if (o.reset > 0) {
+    o.reset = Math.max(0, o.reset - elapsed);
+    if (o.reset < 1e-8) o.reset = 0;
+    if (o.reset || !left) return;
+    setupSite();
+    botPlant = null;
+    for (const p of Object.values(team)) {
+      p.goal = p.flank = null;
+      p.path = 0;
+    }
+    deviceStep();
+    return;
+  }
+  // Advance only the part of the frame inside match time. A tie goes to the fuse.
+  const remaining = o.fuse;
+  if (o.armed) o.fuse = Math.max(0, remaining - elapsed);
   deviceStep();
   let actor = team[o.actor];
   if (actor && dualOpen() && targetFor(actor).name !== o.name) actor = null;
@@ -274,8 +306,14 @@ function tickSite(elapsed) {
       o.z = v.z;
     }
   }
+  if (
+    o.armed &&
+    o.fuse <= 1e-8 &&
+    (!actor || remaining <= (1 - o.progress) * 5 + 1e-8)
+  )
+    return finishSite(0, "Bomba patladı");
   if (!actor) return;
-  o.progress += Math.min(0.2, elapsed) / (o.armed ? 5 : 3);
+  o.progress += elapsed / (o.armed ? 5 : 3);
   if (o.progress < 1 - 1e-8) return;
   if (o.armed) return finishSite(1, actor.n + " bombayı imha etti");
   o.armed = true;
@@ -290,7 +328,7 @@ function tickSite(elapsed) {
   o.actor = "";
   o.progress = 0;
   o.planter = actor.n;
-  left = 35;
+  o.fuse = 35;
 }
 function updateTask() {
   if (mode === "V") return convoyHud();
@@ -333,7 +371,7 @@ function updateTask() {
   }
   $("task").classList.toggle("armed", o.armed);
   let button = $("interact");
-  button.hidden = !me.hp || choosing || !working || !atSite(me);
+  button.hidden = !!o.reset || !me.hp || choosing || !working || !atSite(me);
   if (!button.hidden && !actor && $("hud").classList.contains("hideKeys"))
     $("task").textContent = action + " • E BASILI TUT";
   button.textContent =
@@ -341,12 +379,24 @@ function updateTask() {
       ? actor.n + " • " + Math.floor(o.progress * 100) + "%"
       : action + " • BASILI TUT [E]";
   button.style.setProperty("--done", o.progress * 100 + "%");
-  if (o.armed && lastBeep !== Math.ceil(left)) {
-    lastBeep = Math.ceil(left);
-    audio(0.06, 0.09, left < 10 ? 1120 : 810);
+  if (o.reset) {
+    $("task").textContent =
+      o.result + " · Yeni bomba " + Math.ceil(o.reset) + " sn";
+    stopUse();
+    lastBeep = -1;
+    return;
+  }
+  if (o.armed) {
+    $("task").textContent =
+      "BOMBA " + Math.ceil(o.fuse) + " sn  ·  " + $("task").textContent;
+    if (lastBeep !== Math.ceil(o.fuse)) {
+      lastBeep = Math.ceil(o.fuse);
+      audio(0.06, 0.09, o.fuse < 10 ? 1120 : 810);
+    }
   }
 }
 function radarSite(g) {
+  if (objective.reset) return;
   if (freeBomb() && !objective.armed) {
     if (me.side !== 0) return;
     const loc = objective.dropped ? objective : team[objective.carrier];
@@ -377,6 +427,7 @@ function radarSite(g) {
   g.restore();
 }
 function drawSite(g, project, tag, scale, o = objective) {
+  if (objective.reset) return;
   if (freeBomb() && !o.armed) {
     if (me.side !== 0 || o.carrier === me.id) return;
     if (!o.dropped) {
@@ -402,7 +453,7 @@ function drawSite(g, project, tag, scale, o = objective) {
   g.fillStyle = color;
   g.font = "bold " + Math.max(9, w * 0.36) + "px Arial";
   g.textAlign = "center";
-  g.fillText(o.armed ? Math.ceil(left) : o.name, 0, w * 0.13);
+  g.fillText(o.armed ? Math.ceil(o.fuse) : o.name, 0, w * 0.13);
   g.restore();
   tag(
     { ...v, y: v.y - w * 0.3 - 4 },

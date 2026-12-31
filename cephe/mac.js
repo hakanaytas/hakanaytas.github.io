@@ -2,7 +2,7 @@
 const modes = {
   V: [
     "Zırhlı Araç Koruma",
-    "AKIN zırhlıya eşlik eder. KALE aracı durdurup sürenin bitmesini bekler.",
+    "AKIN aracı hedefe götürür. KALE yolu keser. Eskortsuz araç geri gider.",
   ],
   T: ["Bölge", "A ve B’yi ele geçir. Her bölge üç saniyede bir puan verir."],
   D: [
@@ -12,11 +12,11 @@ const modes = {
   F: ["Herkes Tek", "Takım yok. Herkes rakibin. En çok eleme yapan kazanır."],
   B: [
     "Bomba",
-    "Bomba rastgele bir AKIN oyuncusuna gider. Her yerde kurabilirsin. KALE kurulan bombayı imha eder.",
+    "AKIN her yerde kurabilir. Her patlama AKIN’a, her imha KALE’ye 1 puan.",
   ],
   X: [
     "Çift Hedef",
-    "AKIN, A veya B’ye tek düzenek kurar. KALE aktif noktaya gidip imha eder.",
+    "A veya B’ye kur. Her patlama AKIN’a, her imha KALE’ye 1 puan.",
   ],
 };
 let readyTime = 0;
@@ -31,7 +31,7 @@ const soloMode = () => mode === "F",
   deathmatch = () => mode === "F" || mode === "D";
 const enemies = (a, b) => a.id !== b.id && (soloMode() || a.side !== b.side);
 const roomMode = (id) =>
-  version21.includes(id?.[1]) && modes[id[2]]
+  version22.includes(id?.[1]) && modes[id[2]]
     ? id[2]
     : id?.startsWith("B")
       ? "B"
@@ -179,7 +179,12 @@ function botAI(p, dt) {
   const foes = Object.values(team)
     .filter((q) => q.hp && !q.wait && enemies(p, q))
     .sort((a, b) => dist(a, p) - dist(b, p) + (a.hp - b.hp) * 0.028);
-  const q = foes.find((o) => o.immune <= 0 && clear(p, o, 0.06));
+  const q = foes.find(
+    (o) =>
+      o.immune <= 0 &&
+      clear(p, o, 0.06) &&
+      !patrolCover(p, o, groundAt(o) + 1.4),
+  );
   if (
     mode === "V" ? convoyBot(p, dt, q) : !deathmatch() && tacticalBot(p, dt, q)
   )
